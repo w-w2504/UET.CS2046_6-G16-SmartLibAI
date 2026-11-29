@@ -17,4 +17,4 @@
 - [x] 3.3 Verify all preexisting files except the intended README link unchanged, 51 protected quality files and source hashes unchanged; stop the two owned servers and verify ports 3000/8000 free.
 - [ ] 3.4 P3 performs cross-test and returns actual results/comments/evidence; do not archive this change before that handoff is resolved.
 - [x] 3.5 Upload the evidence ZIP to the verified restricted team folder; record actual URL, check user-only permissions and current-account round-trip SHA/47-file validation. Other members' actual downloads are not verified; P3 cross-testing remains open.
-- [ ] 3.6 Create the scoped public C48 PR and record real PR/evidence links in Coreach when authorized; do not include private artifacts or unrelated C40/evaluation changes.
+- [x] 3.6 Create scoped PR #34 (nine files), stacked on C44 #33, and prepare Coreach text with real PR/private evidence URLs locally. No Coreach post or member message was sent. Private artifacts and unrelated evaluation/C40 changes remain outside Git; P3 cross-test remains open.
