@@ -216,6 +216,9 @@ C44: [báo cáo hiệu năng Recommendation/Similar](documents/C44.md) và công
 sau 10 warm-up mỗi case. Mục tiêu latency đã đạt local trên 289 sách; chưa chốt
 N01 đầy đủ vì còn điều kiện 300 sách, VM và P1 test chéo. Không chạy lại metric C40.
 
+C48: [kiểm thử UX Recommendation Mobile/Desktop](documents/C48.md), gồm
+Back/Forward, trạng thái lỗi, bug log và checklist P3 test chéo còn mở.
+
 #### Frontend (React + Vite):
 
 ```bash
