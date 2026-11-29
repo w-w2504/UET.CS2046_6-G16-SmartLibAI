@@ -34,4 +34,4 @@ verification is a separate pending C44 task, not a new C40 metric run.
 
 - [x] 5.1 Validate 330/507 labels, 66/102 review pairs, freeze 21 pins/five code groups and receipt hashes; copy without a new official metric run.
 - [x] 5.2 Upload the 94-file ZIP and integrity record to the verified user-only Drive folder; current-account download/hash checks passed. Do not claim peer downloads or change sharing.
-- [ ] 5.3 Publish the scoped C40 documentation PR separately from C44/C48 and prepare Coreach with actual private handoff URLs; no unsolicited member messages.
+- [x] 5.3 Publish PR #35 into develop from an isolated C40 worktree (ten documentation files), separately from C44/C48; prepare Coreach locally with actual private handoff URLs. No Coreach post/member message or report acceptance was fabricated.

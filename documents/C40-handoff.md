@@ -57,4 +57,5 @@ bằng extended Win32 path sau đó đạt.
    official metric. P02 không tự điền người duyệt/ngày duyệt thay người nhận.
 
 Theo dõi tại [OpenSpec C40](../openspec/changes/c40-recommendation-quality-report/tasks.md).
-PR chỉ tài liệu tổng hợp/hồ sơ bổ sung phù hợp public; dữ liệu ở Drive hạn chế.
+[PR C40 #35](https://github.com/w-w2504/UET.CS2046_6-G16-SmartLibAI/pull/35)
+chỉ có tài liệu tổng hợp/hồ sơ bổ sung phù hợp public; dữ liệu ở Drive hạn chế.
