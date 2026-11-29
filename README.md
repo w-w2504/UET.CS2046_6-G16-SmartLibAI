@@ -144,19 +144,22 @@ Hồ sơ `openspec/` được giữ local qua `.git/info/exclude`.
 ## 4. Hướng dẫn cài đặt và Chạy thử nghiệm
 
 ### 4.1. Chuẩn bị biến môi trường
-Tạo tệp `.env` từ `.env.example`:
+Catalog, Search, Recommendation và Reader chạy được khi thiếu `.env`. Khi cần cấu hình runtime, chép `.env.example` thành `.env`:
 ```bash
 cp .env.example .env
 # Chỉnh sửa GEMINI_API_KEY nếu cần kiểm thử tính năng RAG
 ```
 
 ### 4.2. Chạy toàn bộ hệ thống bằng Docker Compose (Khuyên dùng)
+
+Từ thư mục gốc, kiểm cấu hình và dựng ảnh API/web:
+
 ```bash
-docker compose up --build
+docker compose config --quiet
+docker compose build api web
 ```
-* **Frontend Web:** Truy cập tại `http://localhost` (hoặc domain cấu hình qua HTTPS)
-* **Backend API Docs:** `http://localhost/docs`
-* **Health Check:** `http://localhost/api/v1/health`
+
+Khi dùng dữ liệu demo nội bộ, áp dụng cấu hình cổng loopback trong [hướng dẫn C46](specs/p4/week-03/C46.md). Mở trang chủ và `/api/v1/health` qua HTTPS của Caddy. Cổng 8000 của API nằm trong mạng Compose. Tập dữ liệu, model E5 và trạng thái sẵn sàng của từng chức năng được xác nhận riêng khi chạy.
 
 ### 4.3. Chạy từng phân hệ ở môi trường Local Development
 

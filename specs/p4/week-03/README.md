@@ -1,12 +1,12 @@
 # P4 — Tuần 3: FAISS, Reader và môi trường sạch
 
-Cập nhật 22/11/2026, mốc tuần 21–27/11. OpenSpec giữ local; thư mục tuần chỉ chứa task và nghiệm thu.
+Cập nhật 30/11/2026, mốc tuần 21–27/11. OpenSpec giữ local. Tài liệu tuần gồm đặc tả task và nghiệm thu.
 
 | Task | Ngày | Phụ thuộc | Trạng thái kiểm chứng |
 | --- | --- | --- | --- |
 | [C38](C38.md) | 21/11 | C35, C37, C24 | Đạt kỹ thuật ứng viên FAISS 289 sách; còn giới hạn nguồn pending và chất lượng AI |
 | [C42](C42.md) | 22/11 | C25, C29, C41 | Đạt Reader hai tác phẩm thật trong phạm vi localhost Việt Nam |
-| [C46](C46.md) | 23/11 | C38, C42 | Đã cài WSL; cần khởi động lại Windows rồi tiếp tục Docker trên D và kiểm môi trường sạch |
+| [C46](C46.md) | 23/11 | C38, C42 | Đạt build và kiểm runtime Docker Linux trên develop `f973420`, gồm HTTPS và khôi phục Reader |
 
 Cả ba task do P4 phụ trách; P3 hỗ trợ C38/C42, P2 hỗ trợ C46. Bên nhận C38 là P1/P2, C42 phục vụ luồng dẫn chứng P2 tuần 4, C46 phục vụ cả nhóm. Đầu ra C38/C42 được đóng băng trong Git, có hướng dẫn và bộ kiểm nhận không tải model. Chưa có xác nhận P1/P2 đã tích hợp.
 
