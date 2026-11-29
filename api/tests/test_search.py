@@ -1,7 +1,8 @@
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import json
 import sqlite3
-from threading import Event
+from threading import Barrier, Event
 from uuid import UUID
 
 import faiss
@@ -13,6 +14,7 @@ from ai_library.e5_encoder import ModelUnavailableError, TokenLimitError
 from src.config import settings
 from src.main import app
 from src.middleware import search_deadline
+from src.services import search as search_module
 from src.services.search import search_service
 from search_fixture import create_snapshot, refresh_manifest
 
@@ -259,6 +261,80 @@ def test_active_is_selected_once(fixture, monkeypatch):
     assert post().json()["snapshot_id"] == "search-v1"
 
 
+def test_concurrent_cold_snapshot_loads_validate_once(fixture, monkeypatch):
+    ready = Barrier(5)
+    validations = []
+    validate = search_module._validate_snapshot
+
+    def tracked_validation(*args):
+        validations.append(args[1])
+        return validate(*args)
+
+    def load():
+        ready.wait(timeout=5)
+        return search_module.load_snapshot(None)
+
+    monkeypatch.setattr(search_module, "_validate_snapshot", tracked_validation)
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        pending = [pool.submit(load) for _ in range(5)]
+        snapshots = [future.result(timeout=10) for future in pending]
+
+    assert validations == ["search-v1"]
+    assert all(snapshot is snapshots[0] for snapshot in snapshots)
+
+
+def test_warm_snapshot_fingerprints_run_concurrently(fixture, monkeypatch):
+    cached = search_module.load_snapshot(None)
+    ready = Barrier(5)
+    fingerprint = search_module._snapshot_fingerprint
+
+    def synchronized_fingerprint(directory):
+        ready.wait(timeout=5)
+        return fingerprint(directory)
+
+    monkeypatch.setattr(search_module, "_snapshot_fingerprint", synchronized_fingerprint)
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        pending = [pool.submit(search_module.load_snapshot, None) for _ in range(5)]
+        assert all(future.result(timeout=10) is cached for future in pending)
+
+
+def test_cached_snapshot_switch_and_removal_preserve_inflight_request(fixture, monkeypatch):
+    root, directory, encoder = fixture
+    create_snapshot(root, "next-v2", activate=False)
+    search_module.load_snapshot(None)
+    encoding_old = Event()
+    resume_old = Event()
+    original = encoder.encode_queries
+
+    def encode(texts):
+        if texts == ["sách cũ"]:
+            encoding_old.set()
+            assert resume_old.wait(timeout=5)
+        return original(texts)
+
+    monkeypatch.setattr(encoder, "encode_queries", encode)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        old = pool.submit(post, q="sách cũ")
+        try:
+            assert encoding_old.wait(timeout=5)
+            active = root / "control/active.json"
+            replacement = active.with_name("active.tmp")
+            replacement.write_text(json.dumps({"active_snapshot_id": "next-v2"}), encoding="utf-8")
+            replacement.replace(active)
+            assert post().json()["snapshot_id"] == "next-v2"
+            assert post(snapshot_id="search-v1").json()["snapshot_id"] == "search-v1"
+            directory.rename(root / "removed-v1")
+            missing = post(snapshot_id="search-v1")
+            assert missing.status_code == 404
+            assert missing.json()["code"] == "resource_not_found"
+        finally:
+            resume_old.set()
+        result = old.result(timeout=10)
+
+    assert result.status_code == 200
+    assert result.json()["snapshot_id"] == "search-v1"
+
+
 @pytest.mark.parametrize(("threshold", "weak"), [(0.81, True), (0.8, False), (-1, False)])
 def test_manifest_threshold_and_no_public_score(fixture, threshold, weak, monkeypatch):
     path = fixture[1] / "manifest.json"
@@ -274,6 +350,7 @@ def test_manifest_threshold_and_no_public_score(fixture, threshold, weak, monkey
     "index_bytes", "index_dimension", "index_metric", "index_norm", "index_nan", "threshold", "revision", "counts", "source", "chapter"])
 def test_corrupt_snapshot_is_503_without_synthetic_ids(fixture, broken):
     root, directory, encoder = fixture
+    search_module.load_snapshot(None)
     update_hashes = True
     if broken == "mapping_missing":
         (directory / "mapping.jsonl").unlink()
