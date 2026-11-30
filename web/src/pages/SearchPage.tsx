@@ -10,6 +10,7 @@ const SEARCH_TIMEOUT_MS = 12_000;
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error && error.name === 'AbortError') return 'Tìm kiếm mất quá nhiều thời gian. Bạn có thể thử lại.';
+  if (error instanceof TypeError) return 'Không thể kết nối đến máy chủ. Kiểm tra kết nối rồi thử lại.';
   if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') return error.message;
   return 'Không thể kết nối đến máy chủ. Kiểm tra kết nối rồi thử lại.';
 }
