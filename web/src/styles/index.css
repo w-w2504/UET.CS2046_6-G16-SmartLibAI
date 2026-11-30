@@ -366,6 +366,7 @@ h2 { font-size: 20px; }
 .reader-placeholder-layout, .page-heading, #main-content { overflow-wrap: anywhere; }
 .seed-chip { max-width: 100%; }
 .seed-chip-title { min-width: 0; overflow-wrap: anywhere; }
+.recommend-page .seed-chip .btn { flex-shrink: 0; white-space: nowrap; }
 #main-content { scroll-margin-top: 100px; }
 select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 @media (max-width: 1100px) {
