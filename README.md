@@ -33,7 +33,8 @@ UET.CS2046_6-G16-SmartLibAI/
 │   ├── C09.md                 # Hướng dẫn tạo vector sở thích
 │   ├── C13.md                 # Hướng dẫn chọn và xếp hạng gợi ý
 │   ├── C17.md                 # API Recommendation/Similar và eligibility dùng chung
-│   └── C23.md                 # Kiểm thử biên API Recommendation/Similar
+│   ├── C23.md                 # Kiểm thử biên API Recommendation/Similar
+│   └── C27.md                 # Giao diện gợi ý nối API thật và kiểm thử browser
 ├── specs/
 │   └── p4/                    # Phân công, đặc tả task và nghiệm thu theo tuần
 │       ├── README.md
@@ -143,19 +144,22 @@ Hồ sơ `openspec/` được giữ local qua `.git/info/exclude`.
 ## 4. Hướng dẫn cài đặt và Chạy thử nghiệm
 
 ### 4.1. Chuẩn bị biến môi trường
-Tạo tệp `.env` từ `.env.example`:
+Catalog, Search, Recommendation và Reader chạy được khi thiếu `.env`. Khi cần cấu hình runtime, chép `.env.example` thành `.env`:
 ```bash
 cp .env.example .env
 # Chỉnh sửa GEMINI_API_KEY nếu cần kiểm thử tính năng RAG
 ```
 
 ### 4.2. Chạy toàn bộ hệ thống bằng Docker Compose (Khuyên dùng)
+
+Từ thư mục gốc, kiểm cấu hình và dựng ảnh API/web:
+
 ```bash
-docker compose up --build
+docker compose config --quiet
+docker compose build api web
 ```
-* **Frontend Web:** Truy cập tại `http://localhost` (hoặc domain cấu hình qua HTTPS)
-* **Backend API Docs:** `http://localhost/docs`
-* **Health Check:** `http://localhost/api/v1/health`
+
+Khi dùng dữ liệu demo nội bộ, áp dụng cấu hình cổng loopback trong [hướng dẫn C46](specs/p4/week-03/C46.md). Mở trang chủ và `/api/v1/health` qua HTTPS của Caddy. Cổng 8000 của API nằm trong mạng Compose. Tập dữ liệu, model E5 và trạng thái sẵn sàng của từng chức năng được xác nhận riêng khi chạy.
 
 ### 4.3. Chạy từng phân hệ ở môi trường Local Development
 
@@ -207,6 +211,16 @@ Phần C13 chọn và xếp hạng gợi ý nằm tại [`documents/C13.md`](doc
 API Recommendation/Similar, helper eligibility dùng chung và hướng dẫn P1 tích hợp Search được mô tả tại [`documents/C17.md`](documents/C17.md). API chỉ trả sách có cả metadata và summary approved trong đúng snapshot; seed chưa đủ approved trả 422 theo xác nhận của Vân/P02, Search do P1 cập nhật trong PR riêng.
 
 Kiểm thử biên C23 và bảng bao phủ HTTP, căn cứ contract, fixture tổng hợp cùng kết quả tích hợp snapshot P4 được ghi tại [`documents/C23.md`](documents/C23.md). C23 tái sử dụng C17, không thay thuật toán hoặc contract.
+
+Giao diện gợi ý C27, chế độ Similar tạm, bảo toàn trạng thái/snapshot và cách chạy browser test với API FAISS thật được ghi tại [`documents/C27.md`](documents/C27.md).
+
+C44: [báo cáo hiệu năng Recommendation/Similar](documents/C44.md) và công cụ
+`api/scripts/benchmark_recommendation.py` đo Uvicorn/TCP thật, 5 phiên/100 request
+sau 10 warm-up mỗi case. Mục tiêu latency đã đạt local trên 289 sách; chưa chốt
+N01 đầy đủ vì còn điều kiện 300 sách, VM và P1 test chéo. Không chạy lại metric C40.
+
+C48: [kiểm thử UX Recommendation Mobile/Desktop](documents/C48.md), gồm
+Back/Forward, trạng thái lỗi, bug log và checklist P3 test chéo còn mở.
 
 #### Frontend (React + Vite):
 

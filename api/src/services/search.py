@@ -1,5 +1,6 @@
 """C12: search one immutable snapshot using the shared C08 encoder."""
 
+from collections import OrderedDict
 from dataclasses import dataclass
 import hashlib
 import json
@@ -30,6 +31,10 @@ from src.services.snapshot import snapshot_service
 
 ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 HASH = re.compile(r"[0-9a-f]{64}\Z")
+BOOK_ARTIFACTS = ("catalog.sqlite", "books.faiss", "mapping.jsonl")
+_SNAPSHOT_CACHE_SIZE = 2
+_snapshot_cache = OrderedDict()
+_snapshot_cache_lock = Lock()
 
 
 class SearchError(HTTPException):
@@ -142,6 +147,52 @@ class SearchSnapshot:
     genres: set[str]
     embedding: dict
     threshold: float
+    additional_artifacts: tuple[str, ...]
+
+
+def _snapshot_fingerprint(directory):
+    hashes = []
+    for name in ("manifest.json", *BOOK_ARTIFACTS):
+        with _artifact(directory, {"path": name}).open("rb") as artifact:
+            hashes.append(hashlib.file_digest(artifact, "sha256").digest())
+    return tuple(hashes)
+
+
+def _cached_snapshot(directory, sid, classroom_demo, deadline):
+    """Reuse parsed data after matching the bytes of a validated snapshot."""
+    key = (directory, sid, classroom_demo)
+    try:
+        check_deadline(deadline)
+        # Each request checks the files independently. The lock serializes cache
+        # updates and full validation, without serializing reads on cache hits.
+        fingerprint = _snapshot_fingerprint(directory)
+        check_deadline(deadline)
+        wait = -1 if deadline == float("inf") else max(0, deadline - monotonic())
+        if not _snapshot_cache_lock.acquire(timeout=wait):
+            raise SearchError(504, "timeout", "Tìm kiếm quá thời gian cho phép")
+        try:
+            check_deadline(deadline)
+            cached = _snapshot_cache.get(key)
+            if cached is not None and cached[0] == fingerprint:
+                snapshot = cached[1]
+            else:
+                _snapshot_cache.pop(key, None)
+                snapshot = _validate_snapshot(directory, sid, classroom_demo, deadline)
+                if fingerprint != _snapshot_fingerprint(directory):
+                    raise ValueError("Snapshot thay đổi trong lúc nạp")
+                _snapshot_cache[key] = (fingerprint, snapshot)
+                if len(_snapshot_cache) > _SNAPSHOT_CACHE_SIZE:
+                    _snapshot_cache.popitem(last=False)
+            _snapshot_cache.move_to_end(key)
+        finally:
+            _snapshot_cache_lock.release()
+        for name in snapshot.additional_artifacts:
+            _artifact(directory, {"path": name})
+        check_deadline(deadline)
+        return snapshot
+    except (OSError, ValueError, RuntimeError) as exc:
+        check_deadline(deadline)
+        raise SearchError() from exc
 
 
 def load_snapshot(snapshot_id, deadline=float("inf")):
@@ -171,6 +222,10 @@ def load_snapshot(snapshot_id, deadline=float("inf")):
         if snapshot_id is not None:
             raise SearchError(404, "resource_not_found", "Phiên bản dữ liệu không còn được phục vụ")
         raise SearchError()
+    return _cached_snapshot(directory, sid, classroom_demo, deadline)
+
+
+def _validate_snapshot(directory, sid, classroom_demo, deadline):
     try:
         check_deadline(deadline)
         manifest_path = directory / "manifest.json"
@@ -199,10 +254,10 @@ def load_snapshot(snapshot_id, deadline=float("inf")):
             if name in files or not HASH.fullmatch(entry["sha256"]) or type(entry["size_bytes"]) is not int:
                 raise ValueError("Danh sách artefact không hợp lệ")
             files[name] = entry
-        if classroom_demo and set(files) != {"catalog.sqlite", "books.faiss", "mapping.jsonl"}:
+        if classroom_demo and set(files) != set(BOOK_ARTIFACTS):
             raise ValueError("Snapshot demo chỉ nhận SQLite và index sách")
         data = {}
-        for name in ("catalog.sqlite", "books.faiss", "mapping.jsonl"):
+        for name in BOOK_ARTIFACTS:
             payload = _artifact(directory, files[name]).read_bytes()
             if len(payload) != files[name]["size_bytes"] or hashlib.sha256(payload).hexdigest() != files[name]["sha256"]:
                 raise ValueError("Hash/size không khớp")
@@ -302,7 +357,8 @@ def load_snapshot(snapshot_id, deadline=float("inf")):
             conn.close()
         check_deadline(deadline)
         return SearchSnapshot(sid, BookIndex(index, book_rows, manifest), books,
-                              set(labels["genre"]), manifest["embedding"], float(threshold))
+                              set(labels["genre"]), manifest["embedding"], float(threshold),
+                              tuple(name for name in files if name not in BOOK_ARTIFACTS))
     except SearchError:
         raise
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, sqlite3.Error, RuntimeError) as exc:

@@ -29,6 +29,10 @@ def run(base_url):
             payload = request.post_data_json
             requests.append(payload)
             q = payload["q"]
+            if q == "offline" and q not in failed_once:
+                failed_once.add(q)
+                route.abort("internetdisconnected")
+                return
             if q == "slow":
                 time.sleep(0.4)
             if q == "retry" and q not in failed_once:
@@ -66,8 +70,19 @@ def run(base_url):
             query.fill("retry")
             page.get_by_role("button", name="Tìm sách", exact=True).click()
             expect(page.get_by_role("heading", name="Chưa tải được dữ liệu")).to_be_visible()
+            expect(page.get_by_text("Dịch vụ tìm kiếm tạm thời chưa sẵn sàng", exact=True)).to_be_visible()
             page.get_by_role("button", name="Thử lại").click()
             expect(page.get_by_role("heading", name="Sách kết quả")).to_be_visible()
+
+            query.fill("offline")
+            page.get_by_role("button", name="Tìm sách", exact=True).click()
+            expect(page.get_by_text("Không thể kết nối đến máy chủ. Kiểm tra kết nối rồi thử lại.", exact=True)).to_be_visible()
+            original_request = requests[-1]
+            assert original_request["q"] == "offline"
+            assert original_request["filters"] == {"authors": ["Tác giả A"], "genres": ["truyen_ngan"], "has_fulltext": True}
+            page.get_by_role("button", name="Thử lại").click()
+            expect(page.get_by_role("heading", name="Sách kết quả")).to_be_visible()
+            assert [payload for payload in requests if payload["q"] == "offline"] == [original_request, original_request]
 
             query.fill("slow")
             page.get_by_role("button", name="Tìm sách", exact=True).click()
@@ -75,7 +90,7 @@ def run(base_url):
             page.get_by_role("button", name="Tìm sách", exact=True).click()
             expect(page.get_by_role("heading", name="Sách kết quả")).to_be_visible()
             assert requests[-1]["q"] == "latest"
-            print("PASS: filters, weak/no-match, retry, and latest-operation response handling.")
+            print("PASS: filters, weak/no-match, API and offline errors, retry, and latest-operation handling.")
         finally:
             browser.close()
 
