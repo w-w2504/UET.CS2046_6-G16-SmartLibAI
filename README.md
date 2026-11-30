@@ -211,6 +211,11 @@ Kiểm thử biên C23 và bảng bao phủ HTTP, căn cứ contract, fixture t�
 
 Giao diện gợi ý C27, chế độ Similar tạm, bảo toàn trạng thái/snapshot và cách chạy browser test với API FAISS thật được ghi tại [`documents/C27.md`](documents/C27.md).
 
+C44: [báo cáo hiệu năng Recommendation/Similar](documents/C44.md) và công cụ
+`api/scripts/benchmark_recommendation.py` đo Uvicorn/TCP thật, 5 phiên/100 request
+sau 10 warm-up mỗi case. Mục tiêu latency đã đạt local trên 289 sách; chưa chốt
+N01 đầy đủ vì còn điều kiện 300 sách, VM và P1 test chéo. Không chạy lại metric C40.
+
 #### Frontend (React + Vite):
 
 ```bash

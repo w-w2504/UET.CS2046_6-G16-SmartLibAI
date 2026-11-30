@@ -8,9 +8,11 @@ import re
 import sqlite3
 import time
 import unicodedata
+from collections import OrderedDict
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path, PurePosixPath
+from threading import Lock
 from urllib.parse import urlsplit
 
 from ai_library.classroom_demo import DEMO_KIND
@@ -296,22 +298,70 @@ class CatalogHandle:
         return {**self.summary(book), "topics": [row[0] for row in self.rows("SELECT code FROM book_labels WHERE snapshot_id=? AND book_id=? AND kind='topic' ORDER BY code", key)], "language": book["language"], "rag_available": False, "sources": [{field: row[field] for field in ("source_id", "content_type", "source_url", "source_note", "rights_status", "rights_note", "reviewed_at")} for row in sources]}
 
 
+class CatalogValidationCache:
+    """Bounded proof tokens, not metadata/connections/responses.
+
+    open_catalog computes tokens only after fresh manifest and full catalog
+    SHA verification. Unchanged bytes imply unchanged SQL validation. Callers
+    must explicitly opt in; C25/Search/Reader retain uncached defaults.
+    """
+
+    def __init__(self, capacity=4):
+        if type(capacity) is not int or not 1 <= capacity <= 64:
+            raise ValueError("Validation proof capacity must be 1..64")
+        self.capacity = capacity
+        self._tokens = OrderedDict()
+        self._lock = Lock()
+
+    def contains(self, token):
+        with self._lock:
+            if token not in self._tokens:
+                return False
+            self._tokens.move_to_end(token)
+            return True
+
+    def remember(self, token):
+        with self._lock:
+            self._tokens[token] = None
+            self._tokens.move_to_end(token)
+            while len(self._tokens) > self.capacity:
+                self._tokens.popitem(last=False)
+
+
 @contextmanager
-def open_catalog(directory: Path, sid: str, *, classroom_demo: bool = False, filter_ai_sources: bool = False):
+def open_catalog(directory: Path, sid: str, *, classroom_demo: bool = False,
+                 filter_ai_sources: bool = False, validation_cache: CatalogValidationCache | None = None,
+                 deadline: float | None = None):
     conn = None
     try:
-        deadline = time.monotonic() + 10
+        deadline = min(time.monotonic() + 10, deadline) if deadline is not None else time.monotonic() + 10
+        _deadline(deadline)
         manifest = (validate_manifest(directory, sid, deadline, classroom_demo=True)
                     if classroom_demo else validate_manifest(directory, sid, deadline))
+        token = None
+        if validation_cache is not None:
+            raw_manifest = (directory / "manifest.json").read_bytes()
+            _require(json.loads(raw_manifest) == manifest)
+            catalog = next(row for row in manifest["files"] if row["path"] == "catalog.sqlite")
+            token = (str(directory.resolve()), sid, classroom_demo, filter_ai_sources,
+                     hashlib.sha256(raw_manifest).hexdigest(), catalog["sha256"])
         conn = sqlite3.connect((directory / "catalog.sqlite").resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys=ON")
         conn.execute("PRAGMA query_only=ON")
         conn.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
         handle = CatalogHandle(sid, conn, manifest, deadline, classroom_demo=classroom_demo)
-        handle.validate(filter_ai_sources=filter_ai_sources)
+        if validation_cache is None or not validation_cache.contains(token):
+            handle.validate(filter_ai_sources=filter_ai_sources)
         yield handle
         _deadline(deadline)
+        if validation_cache is not None:
+            # Commit proof only after the whole caller's source load/preflight
+            # succeeds. Still verify bytes at exit, including on cache hits.
+            _require((directory / "manifest.json").read_bytes() == raw_manifest)
+            _require(hashlib.sha256((directory / "catalog.sqlite").read_bytes()).hexdigest() == catalog["sha256"])
+            _deadline(deadline)
+            validation_cache.remember(token)
     except CatalogError:
         raise
     except sqlite3.OperationalError as exc:

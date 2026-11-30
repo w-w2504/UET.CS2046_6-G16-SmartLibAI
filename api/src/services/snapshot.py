@@ -50,12 +50,19 @@ class SnapshotService:
         return path
 
     @contextmanager
-    def open_catalog(self, snapshot_id: str | None = None, *, allow_demo: bool = True, filter_ai_sources: bool = False):
+    def open_catalog(self, snapshot_id: str | None = None, *, allow_demo: bool = True,
+                     filter_ai_sources: bool = False, validation_cache=None, deadline=None):
         if snapshot_id is not None:
             check_id(snapshot_id, "snapshot_id")
+        options = {}
+        if validation_cache is not None:
+            options["validation_cache"] = validation_cache
+        if deadline is not None:
+            options["deadline"] = deadline
         if allow_demo and settings.demo_snapshot is not None:
             directory = self.demo_snapshot_dir(snapshot_id)
-            with open_catalog(directory, directory.name, classroom_demo=True, filter_ai_sources=filter_ai_sources) as handle:
+            with open_catalog(directory, directory.name, classroom_demo=True, filter_ai_sources=filter_ai_sources,
+                              **options) as handle:
                 yield handle
             return
         sid = snapshot_id if snapshot_id is not None else self.active_snapshot_id
@@ -66,7 +73,8 @@ class SnapshotService:
             if snapshot_id is not None:
                 raise CatalogError(404, "resource_not_found", "Phiên bản dữ liệu không còn được phục vụ")
             raise CatalogError(503, "service_unavailable", "Danh mục đang hoạt động chưa sẵn sàng")
-        with open_catalog(directory, sid, filter_ai_sources=filter_ai_sources) as handle:
+        with open_catalog(directory, sid, filter_ai_sources=filter_ai_sources,
+                          **options) as handle:
             yield handle
 
     def is_catalog_ready(self) -> bool:
