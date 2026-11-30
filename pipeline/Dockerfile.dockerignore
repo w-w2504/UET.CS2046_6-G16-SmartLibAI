@@ -1,0 +1,9 @@
+**
+!pipeline/
+!pipeline/requirements.txt
+!pipeline/README.md
+!pipeline/pyproject.toml
+!pipeline/ai_library/
+!pipeline/ai_library/**
+**/__pycache__/
+**/*.pyc
