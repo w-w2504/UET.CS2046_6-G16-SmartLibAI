@@ -19,12 +19,12 @@ from fastapi import HTTPException
 
 from ai_library.book_embeddings import book_text
 from ai_library.book_index import BookIndex
-from ai_library.classroom_demo import DEMO_KIND
+from ai_library.classroom_demo import DEMO_KIND, LOCAL_CORE_KIND
 from ai_library.e5_encoder import ModelUnavailableError, TokenLimitError, embedding_config, validate_vectors
 from src.config import settings
 from src.schemas.common import BookSummary, Filters
 from src.schemas.search import SearchItem, SearchRequest, SearchResponse
-from src.services.catalog import CatalogError
+from src.services.catalog import CatalogError, validate_local_core_sources
 from src.services.eligibility import eligible_book_ids
 from src.services.query_encoder import QueryEncoderProvider, encode_query
 from src.services.snapshot import snapshot_service
@@ -72,9 +72,12 @@ def _url(value):
             and parsed.username is None and parsed.password is None)
 
 
-def _sources_are_approved(conn, sid, book, *, classroom_demo=False):
+def _sources_are_approved(conn, sid, book, *, classroom_demo=False, local_core=False):
     rows = conn.execute("SELECT * FROM sources WHERE snapshot_id=? AND book_id=?",
                         (sid, book["book_id"])).fetchall()
+    if local_core:
+        validate_local_core_sources(book, rows)
+        return
     if classroom_demo:
         if (book["has_fulltext"] or book["cover_url"] is not None
                 or sorted(row["content_type"] for row in rows) != ["metadata", "summary"]
@@ -160,7 +163,7 @@ def _snapshot_fingerprint(directory):
 
 def _cached_snapshot(directory, sid, classroom_demo, deadline):
     """Reuse parsed data after matching the bytes of a validated snapshot."""
-    key = (directory, sid, classroom_demo)
+    key = (directory, sid, classroom_demo, settings.local_core_enabled)
     try:
         check_deadline(deadline)
         # Each request checks the files independently. The lock serializes cache
@@ -232,6 +235,9 @@ def _validate_snapshot(directory, sid, classroom_demo, deadline):
         if manifest_path.is_symlink():
             raise ValueError("Manifest symlink")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        local_core = manifest.get("data_kind") == LOCAL_CORE_KIND
+        if local_core and (not settings.local_core_enabled or manifest.get("access_scope") != "localhost_vietnam"):
+            raise ValueError("Snapshot này chỉ dùng trong demo localhost")
         if classroom_demo:
             if (manifest.get("data_kind") != DEMO_KIND
                     or manifest["demo"]["scope"] != DEMO_KIND
@@ -276,7 +282,8 @@ def _validate_snapshot(directory, sid, classroom_demo, deadline):
         if classroom_demo and len(book_rows) != len(rows):
             raise ValueError("Snapshot demo không nhận index khác index sách")
         count = len(book_rows)
-        if not 1 <= count <= 300 or [row["row_id"] for row in book_rows] != list(range(count)):
+        max_books = manifest["counts"]["book_count"] if local_core else 300
+        if not 1 <= count <= max_books or [row["row_id"] for row in book_rows] != list(range(count)):
             raise ValueError("Sai row_id hoặc số vector")
         if len({row["object_id"] for row in book_rows}) != count:
             raise ValueError("Trùng book_id trong mapping")
@@ -346,7 +353,7 @@ def _validate_snapshot(directory, sid, classroom_demo, deadline):
                     raise ValueError("content_hash sai metadata")
                 if bid not in eligible_ids:
                     continue
-                _sources_are_approved(conn, sid, row, classroom_demo=classroom_demo)
+                _sources_are_approved(conn, sid, row, classroom_demo=classroom_demo, local_core=local_core)
                 books[bid] = BookSummary(book_id=bid, work_id=row["work_id"], title=row["title"],
                     authors=authors, genres=kinds["genre"], summary=row["summary"],
                     has_fulltext=bool(row["has_fulltext"]), cover_url=row["cover_url"])

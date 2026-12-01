@@ -46,3 +46,27 @@ Lệnh lấy nội dung từ `data/raw/chapters.jsonl` và metadata, taxonomy, r
 `chapters.jsonl` chứa toàn văn nên được giữ cục bộ. Trên checkout mới, thêm `--restore-chapters-from data/demo/reader/reader-demo-v1` vào lệnh để phục hồi file nếu chưa có rồi build trong cùng lượt. Tệp phục hồi khớp nội dung chương và đoạn của snapshot Reader. Manifest chung ghi riêng hash của tệp phục hồi và hash của tệp nguồn C41.
 
 Cách build thủ công dùng `python -m ai_library.reader_snapshot` với `--batch`, `--output-dir`, `--snapshot` và `--cldr-version`. Builder mặc định đọc chương trong batch. Để dùng file chương chung, truyền thêm `--chapters data/raw/chapters.jsonl`.
+
+## Build snapshot demo gộp
+
+Builder đọc catalog chính, lấy chương và nguồn toàn văn từ snapshot Reader đã kiểm, rồi tái sử dụng các vector còn khớp với mô tả trong r8. Các bản ghi mới hoặc đã sửa mô tả được mã hóa lại bằng E5 đúng revision. Trên checkout mới, chuẩn bị `.venv` với các phụ thuộc của API và pipeline, ICU khớp với manifest Reader, và cache E5. Đặt ID mới cho mỗi lần build. [Thiết lập môi trường và cache E5](../README.md#dành-cho-người-phát-triển)
+
+```powershell
+$env:PYTHONPATH = "$PWD\pipeline;$PWD\api"
+$env:SMARTLIBAI_CORE_MODELS = "$PWD\models"
+.\.venv\Scripts\python.exe -m ai_library.local_core_snapshot `
+  --reader data/demo/reader/reader-demo-v1 `
+  --search data/demo/search/r8/snapshot/p4-w03-c38-reviewed-r8-20261122 `
+  --model-root $env:SMARTLIBAI_CORE_MODELS `
+  --output-dir data/snapshots/local-core-v2
+```
+
+Ảnh Docker API đọc snapshot gộp khi `SMARTLIBAI_LOCAL_CORE=true` và `PUBLIC_ORIGIN` trỏ tới loopback. Sau khi build, nạp snapshot vào Docker theo hướng dẫn demo. [Nạp và chạy snapshot gộp](../documents/DEMO.md#chạy-bản-gộp-bằng-docker)
+
+### Đối chiếu ba ấn bản cuối
+
+Metadata và mô tả tự biên tập của ba ấn bản đã được duyệt theo SPEC 3.2 để dùng trong demo nội bộ. Snapshot `local-core-v2` dùng đủ 306 mô tả và phục vụ toàn văn của 20 tác phẩm đã có hồ sơ nguồn riêng.
+
+- **Giải pháp công nghệ IoTs** dùng tên tác giả đầy đủ Đặng Lê Bảo Chương. [Giới thiệu sách của UIT](https://thuvien.uit.edu.vn/bai-viet/sach-chuyen-khao-giai-phap-cong-nghe-io-ts-su-dung-ky-thuat-du-lieu-lon-va-tri-tue-nhan-tao-cho-do-thi-thong-minh) · [Danh sách giảng viên UIT](https://nc.uit.edu.vn/giang-vien)
+- **Bài học lịch sử** ghi Will và Ariel Durant theo nhà xuất bản nguyên tác, giữ liên kết thư mục với bản Lá Bối 1972. [Nhà xuất bản Simon & Schuster](https://www.simonandschuster.com/books/The-Lessons-of-History/Will-Durant/9781439149959) · [Danh mục dịch phẩm Nguyễn Hiến Lê](https://vietbao.com/a309726/tac-pham-nguyen-hien-le)
+- **Mối tình Rômêô Juliét** ghi Hoàng Kim Quang cho bản tiếng Việt 1974 trong mô tả. Phần tóm tắt cốt truyện được giới hạn ở nguyên tác Shakespeare. [Đối chiếu ấn bản Việt](https://phanxipang.wordpress.com/2012/12/24/noel/) · [Văn bản nguyên tác tại Folger](https://www.folger.edu/explore/shakespeares-works/romeo-and-juliet/read/)

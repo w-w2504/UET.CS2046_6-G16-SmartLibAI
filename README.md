@@ -6,8 +6,8 @@ SmartLibAI là thư viện sách tiếng Việt cho môn Trí tuệ nhân tạo 
 
 | Chức năng | Dữ liệu trình diễn |
 | --- | --- |
-| Danh mục, tìm kiếm và gợi ý | Snapshot r8 có 289 sách, trong đó 286 sách đủ điều kiện tìm và gợi ý |
-| Đọc toàn văn | Snapshot riêng có 20 tác phẩm và 1.020 mục đọc |
+| Danh mục, tìm kiếm và gợi ý | 306 ấn bản đã duyệt metadata và mô tả để dùng trong demo |
+| Đọc toàn văn | 20 tác phẩm, 1.020 mục đọc trong cùng snapshot |
 
 [Hướng dẫn trình diễn](documents/DEMO.md) ghi địa chỉ localhost, cách kiểm hệ thống và thứ tự thao tác. [Danh mục dữ liệu](data/README.md) chỉ rõ bộ cần dùng cho từng chức năng.
 

@@ -73,6 +73,8 @@ class SnapshotService:
             if snapshot_id is not None:
                 raise CatalogError(404, "resource_not_found", "Phiên bản dữ liệu không còn được phục vụ")
             raise CatalogError(503, "service_unavailable", "Danh mục đang hoạt động chưa sẵn sàng")
+        if settings.local_core_enabled:
+            options["allow_local_core"] = True
         with open_catalog(directory, sid, filter_ai_sources=filter_ai_sources,
                           **options) as handle:
             yield handle

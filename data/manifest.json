@@ -411,8 +411,8 @@
       },
       "files": {
         "data/raw/catalog.jsonl": {
-          "sha256": "60144cd034971d5dbe2830520b8482cf1d2a1c3e568e80041facea7e2e17ce16",
-          "bytes": 662388
+          "sha256": "61c24790cfb29de53bdcc48715051a3d89b07d48bd63e36d9538c8a4dab0f08b",
+          "bytes": 662945
         },
         "data/taxonomy.json": {
           "sha256": "61c6524925ef8db443a05a4530bd5c72fa22eb9e2e458ce583d3a39b31045789",

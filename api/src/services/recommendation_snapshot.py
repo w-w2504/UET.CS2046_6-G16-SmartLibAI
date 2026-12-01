@@ -15,6 +15,7 @@ import numpy as np
 
 from ai_library.book_embeddings import book_text
 from ai_library.book_index import BookIndex
+from ai_library.classroom_demo import LOCAL_CORE_KIND
 from ai_library.e5_encoder import embedding_config, validate_vectors
 from src.schemas.common import BookSummary
 from src.services.catalog import CatalogError, CatalogValidationCache
@@ -140,7 +141,8 @@ def _load_recommendation_snapshot(snapshot_id=None, *, deadline=None, validate_c
             rows = [json.loads(line) for line in raw_files["mapping.jsonl"].decode("utf-8").splitlines()]
             book_rows = [row for row in rows if row["index_name"] == "books"]
             count = manifest["counts"]["vector_count"]["books"]
-            if type(count) is not int or not 1 <= count <= 300 or len(book_rows) != count:
+            max_books = manifest["counts"]["book_count"] if manifest.get("data_kind") == LOCAL_CORE_KIND else 300
+            if type(count) is not int or not 1 <= count <= max_books or len(book_rows) != count:
                 raise ValueError("Số vector sách không hợp lệ.")
             for position, row in enumerate(book_rows):
                 if (set(row) != {"snapshot_id", "index_name", "row_id", "object_id", "content_hash"}
