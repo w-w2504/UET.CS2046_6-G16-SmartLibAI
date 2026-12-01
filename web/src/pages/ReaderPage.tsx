@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, List, MessageSquare } from 'lucide-react';
 import type { ChapterDetail, ChapterSummary } from '../types/api';
+import { recordReading } from '../services/libraryStorage';
 import { getReaderChapter, getReaderChapters } from '../services/readerClient';
 
 interface ReaderPageProps {
@@ -78,6 +79,7 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, onNavig
     getReaderChapter(bookId, chapterId, pinnedSnapshot, controller.signal, fixture).then(data => {
       if (controller.signal.aborted || operation !== chapterOperation.current) return;
       setChapter(data.chapter);
+      if (!fixture) recordReading({ bookId, chapterId, chapterTitle: data.chapter.title });
     }).catch(error => {
       if (!controller.signal.aborted && operation === chapterOperation.current) setChapterError(message(error));
     }).finally(() => {

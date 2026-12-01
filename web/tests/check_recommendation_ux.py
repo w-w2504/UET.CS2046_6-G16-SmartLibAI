@@ -128,8 +128,8 @@ async def breakpoints_and_search(browser, base, out):
     await page.get_by_label('Bạn muốn đọc về điều gì?',exact=True).fill('synthetic need')
     await page.get_by_role('button',name='Tìm sách',exact=True).click()
     await page.get_by_role('heading',name='Title S',exact=True).get_by_role('link').click()
-    await page.get_by_role('button',name='Chọn làm sở thích',exact=True).click()
-    await page.get_by_role('button',name='Xem gợi ý',exact=True).click()
+    await page.get_by_role('button',name='Yêu thích',exact=True).click()
+    await page.goto(base+'/recommendations')
     await page.get_by_role('button',name='Gợi ý cho tôi',exact=True).click()
     await expect(page.locator('.recommendation-card')).to_have_count(5)
     assert (await stored(page))['seed_book_ids']==['S']
@@ -177,8 +177,8 @@ async def mobile_real(browser, base, out, directory):
     await page.get_by_role('heading',name=choices[0]['title'],exact=True).get_by_role('link').click()
     for i,book in enumerate(choices):
         if i: await page.goto(base+'/books/'+quote(book['book_id'])+'?snapshot_id='+sid)
-        await page.get_by_role('button',name='Chọn làm sở thích',exact=True).click()
-        await page.get_by_role('button',name='Xem gợi ý',exact=True).click()
+        await page.get_by_role('button',name='Yêu thích',exact=True).click()
+        await page.goto(base+'/recommendations')
         data=await send(page.get_by_role('button',name='Gợi ý cho tôi',exact=True))
         assert not {b['work_id'] for b in data['items']} & {b['work_id'] for b in choices[:i+1]}
     await page.screenshot(path=str(out/'mobile-selected-result.png'),full_page=True)

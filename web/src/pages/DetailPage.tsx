@@ -1,207 +1,375 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { BookOpen, Sparkles, Check, ArrowLeft } from 'lucide-react';
-import type { BookDetail, BookDetailResponse } from '../types/api';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { BookOpen, Heart, ArrowLeft, Bookmark, BookmarkCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
+import type { BookDetail, BookDetailResponse, BookSummary } from '../types/api';
 import type { DemoBookDetail } from '../services/demoTypes';
 import { apiRequest } from '../services/apiClient';
 import { isDemo } from '../services/demo';
-import { loadTabState, saveTabState } from '../services/tabStorage';
+import { readSavedBookIds, toggleSavedBookId } from '../services/libraryStorage';
+import { favoriteBookIds, loadTabState, saveTabState } from '../services/tabStorage';
 import { LoadingState, ErrorState } from '../components/ui';
 import { BookCover } from '../components/BookCover';
 import { genreLabel, topicLabel } from '../services/taxonomy';
-import { selectPreference } from '../services/preferenceSelection';
+import { removeFavorite, selectPreference } from '../services/preferenceSelection';
 import { getSnapshotId, withSnapshot } from '../services/navigation';
 
 interface DetailPageProps {
   bookId: string;
+  initialBook?: BookSummary | null;
   onNavigate: (path: string) => void;
   onSeedChange: () => void;
 }
 
 type DetailState = { mode: 'api'; book: BookDetail } | { mode: 'demo'; book: DemoBookDetail };
 
-export const DetailPage: React.FC<DetailPageProps> = ({ bookId, onNavigate, onSeedChange }) => {
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' && typeof document !== 'undefined' ? useLayoutEffect : useEffect;
+
+const detailColumnVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.06,
+      delayChildren: 0.15,
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: 12,
+    transition: { duration: 0.16, ease: 'easeIn' },
+  },
+};
+
+const detailItemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
+export const DetailPage: React.FC<DetailPageProps> = ({
+  bookId,
+  initialBook,
+  onNavigate,
+  onSeedChange,
+}) => {
+  const preview = initialBook && initialBook.book_id === bookId ? initialBook : null;
   const [detail, setDetail] = useState<DetailState | null>(null);
-  const book = detail?.book;
-  const [loading, setLoading] = useState(true);
+  const fullBook = detail?.book ?? null;
+  const displayBook = fullBook ?? preview;
+  const [loading, setLoading] = useState(() => !preview);
   const [error, setError] = useState<string | null>(null);
-  const [isSeed, setIsSeed] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(() => favoriteBookIds(loadTabState()).includes(bookId));
+  const [isSaved, setIsSaved] = useState(() => readSavedBookIds().includes(bookId));
   const [retry, setRetry] = useState(0);
   const [selectionNotice, setSelectionNotice] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
   const [detailSnapshot, setDetailSnapshot] = useState(getSnapshotId);
   const selection = useRef<AbortController | null>(null);
   const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; selection.current?.abort(); }; }, []);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      selection.current?.abort();
+    };
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [bookId]);
 
   useEffect(() => {
     let active = true;
-    const state = loadTabState();
-    setIsSeed(state.seed_book_ids.includes(bookId));
+    setIsFavorite(favoriteBookIds(loadTabState()).includes(bookId));
+    setIsSaved(readSavedBookIds().includes(bookId));
 
     const fetchDetail = async () => {
-      setLoading(true);
+      if (!preview) setLoading(true);
       setError(null);
       try {
         if (isDemo) {
           const res = await apiRequest<{ book: DemoBookDetail }>(`/books/${bookId}`);
-          if (active) { setDetail({ mode: 'demo', book: res.data.book }); setDetailSnapshot(getSnapshotId()); }
+          if (active) {
+            setDetail({ mode: 'demo', book: res.data.book });
+            setDetailSnapshot(getSnapshotId());
+          }
         } else {
           const res = await apiRequest<BookDetailResponse>(`/books/${bookId}`);
-          if (active) { setDetail({ mode: 'api', book: res.data.book }); setDetailSnapshot(res.data.snapshot_id); }
+          if (active) {
+            setDetail({ mode: 'api', book: res.data.book });
+            setDetailSnapshot(res.data.snapshot_id);
+          }
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!active) return;
-        setError(err.message || 'Không tìm thấy thông tin sách');
+        setError(err instanceof Error ? err.message : 'Không tìm thấy thông tin sách');
       } finally {
         if (active) setLoading(false);
       }
     };
 
-    fetchDetail();
+    void fetchDetail();
     return () => { active = false; };
   }, [bookId, retry]);
 
-  const toggleSeed = async () => {
-    if (!book || !detailSnapshot) return;
+  const handleBack = useCallback(() => {
+    onNavigate(withSnapshot('/', detailSnapshot));
+  }, [detailSnapshot, onNavigate]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      event.preventDefault();
+      handleBack();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleBack]);
+
+  const toggleFavorite = async () => {
+    if (!displayBook || !detailSnapshot) return;
     setSelectionNotice(null);
-    const state = loadTabState();
-    if (isSeed) {
-      const conflicts = { ...state.preference_conflicts }; delete conflicts[bookId];
-      saveTabState({ seed_book_ids: state.seed_book_ids.filter(id => id !== bookId), preference_conflicts: conflicts });
-      setIsSeed(false);
+    if (favoriteBookIds(loadTabState()).includes(bookId)) {
+      removeFavorite(bookId);
+      setIsFavorite(false);
     } else {
       setSelecting(true);
-      const abort = new AbortController(); selection.current = abort;
+      const abort = new AbortController();
+      selection.current = abort;
       const timer = window.setTimeout(() => abort.abort(), 12_000);
       try {
-        await selectPreference(book, detailSnapshot, abort.signal);
+        await selectPreference(displayBook, detailSnapshot, abort.signal);
         if (abort.signal.aborted) return;
-        setIsSeed(true);
-      } catch (error) {
+        setIsFavorite(true);
+      } catch (err) {
         if (!mounted.current) return;
-        if (abort.signal.aborted) setSelectionNotice('Chọn sách quá thời gian chờ. Hãy thử lại.');
-        else setSelectionNotice(error instanceof Error ? error.message : 'Chưa chọn được sách. Hãy thử lại.');
+        if (abort.signal.aborted) {
+          setSelectionNotice('Chọn sách quá thời gian chờ. Hãy thử lại.');
+        } else {
+          setSelectionNotice(err instanceof Error ? err.message : 'Chưa chọn được sách. Hãy thử lại.');
+        }
       } finally {
-        window.clearTimeout(timer); if (mounted.current) setSelecting(false);
+        window.clearTimeout(timer);
+        if (mounted.current) setSelecting(false);
       }
     }
     onSeedChange();
   };
 
-  if (loading) {
+  if (loading && !displayBook) {
     return (
-      <div className="app-container" style={{ padding: '48px 0', textAlign: 'center' }}>
+      <div className="detail-fullscreen" style={{ paddingTop: 48, textAlign: 'center' }}>
         <LoadingState message="Đang tải thông tin sách…" />
       </div>
     );
   }
 
-  if (error || !book) {
+  if ((error && !displayBook) || !displayBook) {
     return (
-      <div className="app-container" style={{ padding: '48px 0' }}>
-        <ErrorState message={error || 'Không tìm thấy sách'} onRetry={() => setRetry(n => n + 1)} />
-        <button type="button" className="btn btn-outline" onClick={() => onNavigate('/')}>
-          <ArrowLeft size={16} style={{ marginRight: 6 }} /> Về danh mục
+      <div className="detail-fullscreen" style={{ paddingTop: 48 }}>
+        <ErrorState message={error || 'Không tìm thấy sách'} onRetry={() => setRetry((n) => n + 1)} />
+        <button type="button" className="btn btn-outline" onClick={handleBack}>
+          <ArrowLeft size={16} aria-hidden="true" /> Quay lại thư viện
         </button>
       </div>
     );
   }
 
   return (
-    <div className="app-container" style={{ paddingTop: 32, paddingBottom: 64 }}>
-      <button
-        type="button"
-        className="btn btn-outline"
-        style={{ marginBottom: 24 }}
-        onClick={() => onNavigate('/')}
+    <motion.div
+      className="detail-fullscreen"
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0.999, transition: { duration: 0.18 } }}
+    >
+      <motion.div
+        className="detail-back-row"
+        initial={{ opacity: 0, x: -8 }}
+        animate={{ opacity: 1, x: 0, transition: { duration: 0.24, delay: 0.08 } }}
+        exit={{ opacity: 0, transition: { duration: 0.14 } }}
       >
-        <ArrowLeft size={16} style={{ marginRight: 6 }} /> Về danh mục
-      </button>
+        <button type="button" className="detail-back-btn" onClick={handleBack}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          <span>Quay lại thư viện</span>
+        </button>
+      </motion.div>
 
-      <div className="card detail-layout">
-        <BookCover url={book.cover_url} title={book.title} />
+      <div className="detail-layout">
+        {/* Nửa bên trái (45%): Sân khấu sách 3D đứng thẳng, không khung nền */}
+        <div className="detail-stage-column">
+          <BookCover
+            bookId={displayBook.book_id}
+            coverUrl={displayBook.cover_url}
+            title={displayBook.title}
+            variant="3d"
+            interactiveTilt
+          />
+        </div>
 
-        {/* Nội dung chi tiết */}
-        <div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: 8 }}>{book.title}</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', marginBottom: 16 }}>
-            Tác giả: <strong style={{ color: 'var(--text-main)' }}>{book.authors.join(', ')}</strong>
-          </p>
-
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
-            {book.genres.map((g) => (
-              <span key={g} className="badge badge-blue">{genreLabel(g)}</span>
+        {/* Nửa bên phải (55%): Thông tin biên mục & Tóm tắt AI */}
+        <motion.div
+          className="detail-info-column"
+          variants={detailColumnVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+        >
+          <motion.div className="detail-genres" variants={detailItemVariants}>
+            {displayBook.genres.map((g) => (
+              <span key={g} className="badge badge-sage">{genreLabel(g)}</span>
             ))}
-            {book.has_fulltext ? (
-              <span className="badge badge-blue">Có toàn văn</span>
+            {displayBook.has_fulltext ? (
+              <span className="badge badge-sage">Có toàn văn</span>
             ) : (
               <span className="badge">Chỉ có thông tin sách</span>
             )}
-          </div>
+          </motion.div>
 
-          {book.topics.length > 0 && <p style={{ marginBottom: 20 }}>Chủ đề: {book.topics.map(topicLabel).join(', ')}</p>}
-          <div style={{ marginBottom: 24 }}>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 600, marginBottom: 8 }}>Tóm tắt nội dung</h3>
-            <p style={{ lineHeight: 1.7, color: '#334155' }}>{book.summary}</p>
-          </div>
+          <motion.h1 className="detail-title" variants={detailItemVariants}>
+            {displayBook.title}
+          </motion.h1>
 
-          {/* Giữ đúng trạng thái nguồn từ dữ liệu, kể cả pending trong C02. */}
-          {book.sources.length > 0 && (
-            <div style={{ marginBottom: 24, fontSize: '0.875rem', color: 'var(--text-muted)', background: '#F8FAFC', padding: 12, borderRadius: 'var(--radius)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, marginBottom: 4 }}>
-                Nguồn và quyền sử dụng:
-              </div>
-              {book.sources.map((s) => (
-                <div key={s.source_id} style={{ marginTop: 12 }}>
-                  <strong>{s.content_type === 'metadata' ? 'Thông tin sách' : s.content_type === 'summary' ? 'Mô tả' : s.content_type === 'cover' ? 'Ảnh bìa' : 'Toàn văn'} · {s.rights_status === 'approved' ? 'Đã duyệt' : s.rights_status === 'pending' ? 'Chờ duyệt' : 'Không được duyệt'}</strong>
-                  <p>{s.source_note}</p><p>{s.rights_note}</p><a href={s.source_url} target="_blank" rel="noopener noreferrer">Xem nguồn</a>
-                </div>
-              ))}
-            </div>
-          )}
+          <motion.div className="detail-meta" variants={detailItemVariants}>
+            <p>
+              Tác giả: <strong>{displayBook.authors.join(', ')}</strong>
+            </p>
+            {fullBook && fullBook.topics.length > 0 && (
+              <p>Chủ đề: {fullBook.topics.map(topicLabel).join(', ')}</p>
+            )}
+          </motion.div>
 
-          {/* Các nút thao tác */}
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <motion.div className="detail-section" variants={detailItemVariants}>
+            <h2 className="detail-section-heading">Giới thiệu &amp; Tóm tắt</h2>
+            <p className="detail-summary-text">{displayBook.summary}</p>
+            {error && (
+              <p className="alert alert-warning" role="status">
+                {error}
+              </p>
+            )}
+          </motion.div>
+
+          <motion.div className="detail-cta-row" variants={detailItemVariants}>
+            {displayBook.has_fulltext ? (
+              <button
+                type="button"
+                className="btn btn-primary btn-pill detail-cta-primary"
+                onClick={() => onNavigate(`/read/${displayBook.book_id}`)}
+              >
+                <BookOpen size={18} aria-hidden="true" />
+                <span>Đọc ngay</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary btn-pill detail-cta-primary"
+                disabled
+                title="Sách chưa có bản toàn văn đã duyệt"
+              >
+                <BookOpen size={18} aria-hidden="true" />
+                <span>Đọc ngay</span>
+              </button>
+            )}
+
             <button
               type="button"
-              className={`btn ${isSeed ? 'btn-outline' : 'btn-primary'}`}
-              onClick={() => void toggleSeed()}
-              disabled={selecting}
+              className="btn btn-outline btn-pill detail-cta-secondary"
+              aria-pressed={isSaved}
+              onClick={() => setIsSaved(toggleSavedBookId(bookId))}
             >
-              {isSeed ? (
+              {isSaved ? (
                 <>
-                  <Check size={16} style={{ marginRight: 6 }} /> Bỏ chọn sở thích
+                  <BookmarkCheck size={18} aria-hidden="true" />
+                  <span>Đã lưu sách</span>
                 </>
               ) : (
                 <>
-                  <Sparkles size={16} style={{ marginRight: 6 }} /> Chọn làm sở thích
+                  <Bookmark size={18} aria-hidden="true" />
+                  <span>Lưu sách</span>
                 </>
               )}
             </button>
+          </motion.div>
 
-            <button type="button" className="btn btn-outline"
-              onClick={() => onNavigate(withSnapshot(`/recommendations?similar=${encodeURIComponent(book.book_id)}`, detailSnapshot))}>Sách tương tự</button>
-            <button type="button" className="btn btn-outline"
-              onClick={() => onNavigate(withSnapshot('/recommendations', detailSnapshot))}>Xem gợi ý</button>
+          <motion.div className="detail-utility-actions" variants={detailItemVariants}>
+            <button
+              type="button"
+              className={`btn ${isFavorite ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => void toggleFavorite()}
+              disabled={selecting}
+            >
+              <Heart size={16} aria-hidden="true" fill={isFavorite ? 'currentColor' : 'none'} />
+              {isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
+            </button>
 
-            {book.has_fulltext ? (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => onNavigate(`/read/${book.book_id}`)}
-              >
-                <BookOpen size={16} style={{ marginRight: 6 }} /> Đọc sách
-              </button>
-            ) : (
-              <button type="button" className="btn btn-outline" disabled title="Sách chưa có bản toàn văn đã duyệt">
-                <BookOpen size={16} style={{ marginRight: 6 }} /> Đọc sách
-              </button>
-            )}
-          </div>
-          {selectionNotice && <p className="alert alert-warning" role="status">{selectionNotice}</p>}
-        </div>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() =>
+                onNavigate(
+                  withSnapshot(`/recommendations?similar=${encodeURIComponent(displayBook.book_id)}`, detailSnapshot)
+                )
+              }
+            >
+              Sách tương tự
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => {
+                const { list_state } = loadTabState();
+                saveTabState({ list_state: { ...list_state, offset: 0, scroll_y: 0 } });
+                onNavigate(withSnapshot('/', detailSnapshot));
+              }}
+            >
+              Xem gợi ý
+            </button>
+          </motion.div>
+
+          {selectionNotice && (
+            <p className="alert alert-warning" role="status">
+              {selectionNotice}
+            </p>
+          )}
+
+          {/* Giữ đúng trạng thái nguồn từ dữ liệu, kể cả pending trong C02. */}
+          {fullBook && fullBook.sources.length > 0 && (
+            <motion.div className="detail-sources" variants={detailItemVariants}>
+              <div className="detail-sources-title">Nguồn và quyền sử dụng:</div>
+              {fullBook.sources.map((s) => (
+                <div key={s.source_id} className="detail-source-item">
+                  <strong>
+                    {s.content_type === 'metadata'
+                      ? 'Thông tin sách'
+                      : s.content_type === 'summary'
+                        ? 'Mô tả'
+                        : s.content_type === 'cover'
+                          ? 'Ảnh bìa'
+                          : 'Toàn văn'}{' '}
+                    ·{' '}
+                    {s.rights_status === 'approved'
+                      ? 'Đã duyệt'
+                      : s.rights_status === 'pending'
+                        ? 'Chờ duyệt'
+                        : 'Không được duyệt'}
+                  </strong>
+                  <p>{s.source_note}</p>
+                  <p>{s.rights_note}</p>
+                  <a href={s.source_url} target="_blank" rel="noopener noreferrer">
+                    Xem nguồn
+                  </a>
+                </div>
+              ))}
+            </motion.div>
+          )}
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 };
-

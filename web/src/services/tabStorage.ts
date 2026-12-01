@@ -6,12 +6,14 @@ import { Filters } from '../types/api';
 import { isDemo } from './demo';
 
 const STORAGE_KEY = isDemo ? 'ai_library_demo_c02_v1' : 'ai_library_v1';
+const FAVORITES_KEY = isDemo ? 'smartlib_demo_favorites_v1' : 'smartlib_favorites_v1';
 const SCHEMA_VERSION = 1;
 
 export interface TabSessionState {
   schema_version: number;
   snapshot_id: string | null;
   seed_book_ids: string[];
+  favorite_book_ids?: string[];
   exclude_book_ids: string[];
   filters: Filters;
   search_filters?: Filters;
@@ -47,12 +49,33 @@ const defaultState: TabSessionState = {
 let memoryState: TabSessionState = structuredClone(defaultState);
 let storageNotice: string | null = null;
 let storageUnavailable = false;
+let favoritesStorageUnavailable = false;
 export function getStorageNotice() { return storageNotice; }
+
+export function favoriteBookIds(state: TabSessionState): string[] {
+  return state.favorite_book_ids ?? state.seed_book_ids;
+}
+
+function newestSeeds(ids: string[]): string[] {
+  return ids.slice(-3).reverse();
+}
+
+export function hasRecommendationConflicts(state: TabSessionState): boolean {
+  return [...state.seed_book_ids, ...state.exclude_book_ids].some(id => !!state.preference_conflicts?.[id]);
+}
+
+export function recommendationExcludes(state: TabSessionState): string[] {
+  const seedWorks = new Set(state.seed_book_ids.map(id => state.preference_books?.[id]?.work_id).filter(Boolean));
+  return state.exclude_book_ids.filter(id => !state.seed_book_ids.includes(id)
+    && !seedWorks.has(state.preference_books?.[id]?.work_id));
+}
 
 function validState(value: unknown): value is TabSessionState {
   if (!value || typeof value !== 'object') return false;
   const s = value as TabSessionState;
   const strings = (v: unknown) => Array.isArray(v) && v.every(item => typeof item === 'string');
+  const idList = (ids: string[]) => strings(ids) && new Set(ids).size === ids.length
+    && ids.every(id => /^[A-Za-z0-9_-]{1,128}$/.test(id));
   const validFilters = (filters: Filters) =>
     !!filters && typeof filters === 'object' && !Array.isArray(filters)
     && (filters.authors === undefined || strings(filters.authors))
@@ -61,6 +84,8 @@ function validState(value: unknown): value is TabSessionState {
   return s.schema_version === SCHEMA_VERSION && (s.snapshot_id === null || typeof s.snapshot_id === 'string')
     && strings(s.seed_book_ids) && strings(s.exclude_book_ids) && typeof s.query === 'string'
     && s.seed_book_ids.length <= 3 && new Set(s.seed_book_ids).size === s.seed_book_ids.length
+    && (s.favorite_book_ids === undefined || (idList(s.favorite_book_ids)
+      && JSON.stringify(s.seed_book_ids) === JSON.stringify(newestSeeds(s.favorite_book_ids))))
     && [...s.seed_book_ids, ...s.exclude_book_ids].every(id => /^[A-Za-z0-9_-]{1,128}$/.test(id))
     && new Set(s.exclude_book_ids).size <= 300
     && validFilters(s.filters)
@@ -78,24 +103,51 @@ function validState(value: unknown): value is TabSessionState {
     && Number.isFinite(s.list_state.scroll_y) && s.list_state.scroll_y >= 0;
 }
 
+function restoreFavorites(state: TabSessionState): TabSessionState {
+  if (favoritesStorageUnavailable) return state;
+  try {
+    const raw = localStorage.getItem(FAVORITES_KEY);
+    if (!raw) return state;
+    const saved = JSON.parse(raw) as Pick<TabSessionState,
+      'snapshot_id' | 'favorite_book_ids' | 'preference_books' | 'preference_conflicts'>;
+    if (!saved?.snapshot_id || !Array.isArray(saved.favorite_book_ids)
+      || (state.snapshot_id && state.snapshot_id !== saved.snapshot_id)) return state;
+    if (!saved.favorite_book_ids.length && !state.snapshot_id) return state;
+
+    const tabConflicts = Object.fromEntries(state.exclude_book_ids.flatMap(id =>
+      state.preference_conflicts?.[id] ? [[id, state.preference_conflicts[id]]] : []));
+    const next = {
+      ...state,
+      snapshot_id: saved.snapshot_id,
+      favorite_book_ids: saved.favorite_book_ids,
+      seed_book_ids: newestSeeds(saved.favorite_book_ids),
+      preference_books: { ...state.preference_books, ...saved.preference_books },
+      preference_conflicts: { ...tabConflicts, ...saved.preference_conflicts },
+    };
+    return validState(next) ? next : state;
+  } catch {
+    return state;
+  }
+}
+
 export function loadTabState(): TabSessionState {
-  if (storageUnavailable) return structuredClone(memoryState);
+  if (storageUnavailable) return restoreFavorites(structuredClone(memoryState));
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(memoryState);
+    if (!raw) return restoreFavorites(structuredClone(memoryState));
     const parsed = JSON.parse(raw);
     if (!validState(parsed)) {
       memoryState = structuredClone(defaultState);
       storageNotice = 'Trạng thái lưu không hợp lệ đã được đặt lại.';
       sessionStorage.removeItem(STORAGE_KEY);
-      return structuredClone(memoryState);
+      return restoreFavorites(structuredClone(memoryState));
     }
     memoryState = parsed;
-    return structuredClone(memoryState);
+    return restoreFavorites(structuredClone(memoryState));
   } catch {
     storageUnavailable = true;
     storageNotice = 'Không đọc được trạng thái lưu. Lựa chọn được giữ trong bộ nhớ đến khi tải lại trang.';
-    return structuredClone(memoryState);
+    return restoreFavorites(structuredClone(memoryState));
   }
 }
 
@@ -113,12 +165,23 @@ export function saveTabState(state: Partial<TabSessionState>): void {
   }
 }
 
-export function clearPreferences(): void {
-  const current = loadTabState();
-  saveTabState({
-    ...current,
-    seed_book_ids: [],
-    exclude_book_ids: [],
-  });
+export function saveFavorites(ids: string[], patch: Partial<TabSessionState> = {}): void {
+  const favoriteState = { ...patch, favorite_book_ids: ids, seed_book_ids: newestSeeds(ids) };
+  const next = { ...loadTabState(), ...favoriteState };
+  saveTabState(favoriteState);
+  if (favoritesStorageUnavailable || !next.snapshot_id) return;
+  const includeFavorites = <T,>(values: Record<string, T> | undefined) =>
+    Object.fromEntries(Object.entries(values ?? {}).filter(([id]) => ids.includes(id)));
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify({
+      snapshot_id: next.snapshot_id,
+      favorite_book_ids: ids,
+      preference_books: includeFavorites(next.preference_books),
+      preference_conflicts: includeFavorites(next.preference_conflicts),
+    }));
+  } catch {
+    favoritesStorageUnavailable = true;
+    storageNotice = 'Không thể lưu sách yêu thích sau khi đóng trình duyệt.';
+  }
 }
 

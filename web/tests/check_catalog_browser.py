@@ -1,4 +1,4 @@
-"""Run C15 browser checks against HTTP mock and the default C02 demo."""
+"""Check the homepage against HTTP fixtures and the default C02 demo."""
 import json
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -9,16 +9,16 @@ from playwright.sync_api import expect, sync_playwright
 SID = "c15-fixture"
 BOOKS = [
     dict(book_id=f"TEST_{i:02}", work_id=f"WORK_{i:02}", title=f"Sách {i:02}",
-         authors=["An" if i < 24 else "Bình"], genres=["fiction"],
-         summary="Dữ liệu kiểm thử", cover_url=None, has_fulltext=i == 0)
+         authors=["An"], genres=["fiction"], summary="Dữ liệu kiểm thử",
+         cover_url=None, has_fulltext=i == 0)
     for i in range(25)
 ]
 
 
-def run_http(browser):
+def run_http(browser, base_url="http://127.0.0.1:3000"):
     page = browser.new_page(viewport={"width": 1280, "height": 800})
     calls = []
-    state = {"mismatch": False, "missing": False, "shorter": False, "empty": False}
+    state = {"mismatch": True, "shorter": False, "no_candidates": False}
 
     def respond(route):
         url = urlsplit(route.request.url)
@@ -29,33 +29,24 @@ def run_http(browser):
         envelope = dict(snapshot_id=SID, request_id="00000000-0000-4000-8000-000000000001")
         if path == "/health":
             route.fulfill(json=dict(envelope, catalog_ready=True, search_ready=True,
-                                    recommend_ready=False, rag_ready=False))
-        elif path == "/facets":
-            assert params.get("snapshot_id") == [SID]
+                                    recommend_ready=True, rag_ready=False))
+        elif path == "/books":
+            assert params["limit"] == ["20"]
+            assert params["snapshot_id"] == [SID]
+            assert not {"authors", "genres", "has_fulltext"}.intersection(params)
             if state["mismatch"]:
                 envelope["snapshot_id"] = "different"
-            route.fulfill(json=dict(envelope, authors=["An", "Bình"], topics=[],
-                                    genres=[dict(code="fiction", label="Truyện")]))
-        elif path == "/books":
-            if state["missing"]:
-                route.fulfill(status=404, json=dict(envelope, code="resource_not_found",
-                    message="Snapshot không tồn tại", field=None, module="catalog"))
-                return
-            items = [b for b in BOOKS if
-                     (not params.get("authors") or b["authors"][0] in params["authors"]) and
-                     (not params.get("genres") or b["genres"][0] in params["genres"]) and
-                     (params.get("has_fulltext") != ["true"] or b["has_fulltext"])]
-            if state["shorter"]:
-                items = items[:5]
-            if state["empty"]:
-                items = []
             offset = int(params["offset"][0])
-            assert params["limit"] == ["20"]
-            route.fulfill(json=dict(envelope, items=items[offset:offset + 20], total=len(items),
-                                    offset=offset, limit=20))
+            items = BOOKS[:5] if state["shorter"] else BOOKS
+            route.fulfill(json=dict(envelope, items=items[offset:offset + 20], total=len(items), offset=offset, limit=20))
         elif path == "/search":
-            items = BOOKS[:1 if payload["filters"].get("has_fulltext") else 4]
+            items = BOOKS[:1] if payload["filters"].get("has_fulltext") else BOOKS[2:6]
             route.fulfill(json=dict(envelope, status="weak_match", message=None,
+                                    items=[dict(book, rank=i) for i, book in enumerate(items, 1)]))
+        elif path == "/recommend":
+            assert payload["seed_book_ids"] == ["TEST_00"]
+            items = [] if state["no_candidates"] else [BOOKS[23], BOOKS[1]]
+            route.fulfill(json=dict(envelope, status="ok" if items else "no_candidates", message=None,
                                     items=[dict(book, rank=i) for i, book in enumerate(items, 1)]))
         elif path.startswith("/books/"):
             assert params["snapshot_id"] == [SID]
@@ -66,110 +57,93 @@ def run_http(browser):
             route.fulfill(status=404)
 
     page.route("**/api/v1/**", respond)
-    url = "http://127.0.0.1:3000/?snapshot_id=" + SID
-    state["mismatch"] = True
+    url = base_url + "/?snapshot_id=" + SID
     page.goto(url)
-    expect(page.get_by_role("alert")).to_contain_text("Bộ lọc trả về dữ liệu khác phiên bản")
+    expect(page.get_by_role("alert")).to_contain_text("Danh mục trả về dữ liệu khác phiên bản")
     assert page.locator("[tabindex='-1']:focus").count() == 1
     state["mismatch"] = False
     page.get_by_role("button", name="Thử lại").click()
     cards = page.locator(".book-grid article")
     expect(cards).to_have_count(20)
-    count = len(calls)
-    page.locator("#book-query").fill("sách mẫu")
-    page.locator("#catalog-author").fill("An")
-    page.get_by_role("checkbox", name="An", exact=True).check()
-    page.get_by_role("checkbox", name="Truyện", exact=True).check()
-    assert len(calls) == count
-    page.get_by_role("button", name="Áp dụng bộ lọc").press("Enter")
-    expect(page.get_by_text("Hiển thị 1–20 trên 24 sách")).to_be_visible()
-    assert calls[-1][1]["authors"] == ["An"]
-    assert calls[-1][1]["genres"] == ["fiction"]
-    page.get_by_role("button", name="Trang sau").click()
-    expect(cards).to_have_count(4)
-    expect(page.get_by_role("button", name="Trang sau")).to_have_count(0)
-    assert calls[-1][1]["authors"] == ["An"]
-    page.locator("#catalog-author").fill("")
-    expect(page.get_by_role("checkbox", name="Bình", exact=True)).to_be_visible()
-    expect(cards.first.get_by_role("button", name="Đọc sách")).to_be_disabled()
-    cards.last.get_by_role("link", name="Sách 23").scroll_into_view_if_needed()
+    expect(page.locator("header").get_by_role("link", name="Tủ sách", exact=True)).to_be_visible()
+    expect(page.locator("header").get_by_role("link")).to_have_count(2)
+    expect(page.locator("#catalog-filter-form")).to_have_count(0)
+    toolbar = page.locator(".home-toolbar")
+    expect(toolbar.get_by_role("heading", name="Khám phá những cuốn sách")).to_be_visible()
+    expect(toolbar.get_by_role("searchbox")).to_have_count(1)
+    assert toolbar.evaluate("el => el.querySelector('form').offsetWidth < el.offsetWidth * 0.36")
+    assert page.locator(".home-book-grid").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 5
+    expect(cards.first.get_by_role("button")).to_have_count(0)
+    expect(cards.first).to_have_text("Sách 00")
+    expect(cards.first.locator(".book-cover")).to_be_visible()
+
+    cards.last.get_by_role("link").scroll_into_view_if_needed()
     scroll = page.evaluate("window.scrollY")
     assert scroll > 0
-    cards.last.get_by_role("link", name="Sách 23").click()
-    page.wait_for_url("**/books/TEST_23?snapshot_id=" + SID)
+    cards.last.get_by_role("link").click()
+    page.wait_for_url("**/books/TEST_19?snapshot_id=" + SID)
+    expect(page.get_by_text("Dữ liệu kiểm thử")).to_be_visible()
+    expect(page.get_by_role("button", name="Đọc sách")).to_be_disabled()
     page.go_back()
-    expect(page.get_by_text("Hiển thị 21–24 trên 24 sách")).to_be_visible()
+    expect(cards).to_have_count(20)
     page.wait_for_function("y => Math.abs(window.scrollY - y) <= 2", arg=scroll)
-    expect(page.get_by_role("checkbox", name="An", exact=True)).to_be_checked()
     page.go_forward()
-    page.wait_for_url("**/books/TEST_23?snapshot_id=" + SID)
+    page.wait_for_url("**/books/TEST_19?snapshot_id=" + SID)
     page.go_back()
-    expect(cards).to_have_count(4)
+    expect(cards).to_have_count(20)
 
-    page.locator("#book-query").fill("sách mẫu")
-    page.get_by_role("button", name="Tìm sách").click()
-    expect(page.get_by_text("4 kết quả", exact=True)).to_be_visible()
-    expect(page.get_by_text("Kết quả có thể chưa sát nhu cầu.")).to_be_visible()
-    checkbox = page.get_by_role("checkbox", name="Chỉ sách có toàn văn")
-    checkbox.check()
-    expect(page.get_by_text("1 kết quả", exact=True)).to_be_visible()
-    assert calls[-1][2]["filters"]["has_fulltext"] is True
-    assert calls[-1][2]["q"] == "sách mẫu" and calls[-1][2]["k"] == 10
-    checkbox.uncheck()
-    expect(page.get_by_text("4 kết quả", exact=True)).to_be_visible()
-    page.get_by_role("button", name="Về danh mục").click()
-    expect(page.get_by_text("Hiển thị 21–24 trên 24 sách")).to_be_visible()
-    expect(page.get_by_role("checkbox", name="An", exact=True)).to_be_checked()
+    page.get_by_role("button", name="Trang sau").click()
+    expect(cards).to_have_count(5)
+    state["shorter"] = True
+    page.reload()
+    expect(page.get_by_text("Trang này không còn sách")).to_be_visible()
+    page.get_by_role("button", name="Về trang đầu").click()
+    expect(cards).to_have_count(5)
+    state["shorter"] = False
 
-    page.get_by_role("link", name="Tìm sách", exact=True).click()
-    page.wait_for_url("**/search?snapshot_id=" + SID)
+    page.goto(base_url + "/search?snapshot_id=" + SID)
     page.get_by_role("radio", name="Có toàn văn", exact=True).check()
     page.get_by_role("textbox", name="Bạn muốn đọc về điều gì?").fill("sách mẫu")
     page.get_by_role("button", name="Tìm sách", exact=True).click()
     expect(cards).to_have_count(1)
-    page.get_by_role("link", name="Khám phá", exact=True).click()
-    expect(page.get_by_text("Hiển thị 21–24 trên 24 sách")).to_be_visible()
-    expect(page.get_by_role("checkbox", name="An", exact=True)).to_be_checked()
-    expect(page.get_by_role("checkbox", name="Chỉ sách có toàn văn", exact=True)).not_to_be_checked()
+    page.get_by_role("link", name="SmartLibAI", exact=True).click()
+    expect(cards).to_have_count(20)
+    assert not any(path == "/recommend" for path, _, _ in calls)
+
+    cards.first.locator(".book-cover").click()
+    expect(page.get_by_role("heading", name="Sách 00", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Đọc sách")).to_be_enabled()
+    page.get_by_role("button", name="Yêu thích").click()
+    expect(page.get_by_role("button", name="Bỏ yêu thích")).to_be_visible()
+    page.get_by_role("button", name="Xem gợi ý").click()
+    expect(page.locator(".book-grid")).to_have_count(1)
+    expect(cards.first).to_have_text("Sách 23")
+    expect(cards.nth(1)).to_have_text("Sách 01")
+    first_page = cards.get_by_role("link").all_text_contents()
+    page.get_by_role("button", name="Trang sau").click()
+    expect(cards).to_have_count(5)
+    expected_order = [23, 1] + [i for i in range(25) if i not in {1, 23}]
+    assert first_page + cards.get_by_role("link").all_text_contents() == [BOOKS[i]["title"] for i in expected_order]
+
+    page.locator("#book-query").fill("sách mẫu")
+    page.get_by_role("button", name="Tìm sách").click()
+    expect(cards).to_have_count(4)
+    expect(cards.first).to_have_text("Sách 02")
+    expect(page.get_by_text("Kết quả có thể chưa sát nhu cầu.")).to_be_visible()
+    assert calls[-1][2]["filters"] == {}
+    page.get_by_role("button", name="Về danh mục").click()
+    expect(cards).to_have_count(5)
+    page.get_by_role("button", name="Trang trước").click()
+    expect(cards.first).to_have_text("Sách 23")
+    state["no_candidates"] = True
+    page.reload()
+    expect(cards.first).to_have_text("Sách 00")
 
     page.set_viewport_size({"width": 390, "height": 844})
-    expect(page.locator("#catalog-filter-form")).to_be_hidden()
-    page.get_by_role("button", name="Bộ lọc", exact=True).press("Enter")
-    expect(page.locator("#catalog-filter-form")).to_be_visible()
+    assert page.locator(".home-book-grid").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 2
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    state["missing"] = True
-    page.get_by_role("button", name="Xóa bộ lọc").click()
-    expect(page.get_by_role("alert")).to_contain_text("không còn khả dụng")
-    assert calls[-1][1]["snapshot_id"] == [SID]
-    state["missing"] = False
-    page.get_by_role("button", name="Thử lại").click()
-    expect(page.get_by_text("Hiển thị 1–20 trên 25 sách")).to_be_visible()
-    page.set_viewport_size({"width": 1280, "height": 800})
-    page.get_by_role("checkbox", name="An", exact=True).check()
-    page.get_by_role("button", name="Áp dụng bộ lọc").click()
-    expect(page.get_by_text("Hiển thị 1–20 trên 24 sách")).to_be_visible()
-    page.get_by_role("button", name="Trang sau").click()
-    expect(page.get_by_text("Hiển thị 21–24 trên 24 sách")).to_be_visible()
-    state["shorter"] = True
-    page.reload()
-    expect(page.get_by_text("Trang này không còn sách")).to_be_visible()
-    assert [call for call in calls if call[0] == "/books"][-1][1]["offset"] == ["20"]
-    page.locator("#book-query").fill("nhu cầu chưa gửi")
-    page.get_by_role("button", name="Về trang đầu").click()
-    expect(page.get_by_text("Hiển thị 1–5 trên 5 sách")).to_be_visible()
-    assert calls[-1][1]["offset"] == ["0"]
-    assert calls[-1][1]["authors"] == ["An"]
-    assert calls[-1][1]["snapshot_id"] == [SID]
-    expect(page.locator("#book-query")).to_have_value("nhu cầu chưa gửi")
-    expect(page.get_by_role("checkbox", name="An", exact=True)).to_be_checked()
-    state["shorter"] = False
-    state["empty"] = True
-    page.get_by_role("button", name="Áp dụng bộ lọc").click()
-    expect(page.get_by_text("Không có sách thỏa bộ lọc")).to_be_visible()
-    expect(page.get_by_role("button", name="Về trang đầu")).to_have_count(0)
-    assert calls[-1][1]["authors"] == ["An"]
     page.close()
-    print("PASS HTTP: facets, draft/apply, pagination, Back/Forward, scroll, snapshot, retry, mobile, Search")
+    print("PASS HTTP: homepage layout, book detail, fallback, ranked pagination, Search, snapshot, retry, mobile")
 
 
 def run_demo(browser):
@@ -180,17 +154,11 @@ def run_demo(browser):
     rows = [json.loads(line) for line in
             (Path(__file__).resolve().parents[2] / "data/raw/sample_batch/catalog.jsonl")
             .read_text(encoding="utf-8-sig").splitlines() if line.strip()]
-    assert set(cards.locator("h2 a").evaluate_all(
+    assert set(cards.get_by_role("link").evaluate_all(
         "links => links.map(link => new URL(link.href).pathname.split('/').pop())"
     )) == {row["book_id"] for row in rows}
-    page.get_by_role("checkbox", name="Chỉ sách có toàn văn").check()
-    expect(cards).to_have_count(20)
-    page.get_by_role("button", name="Áp dụng bộ lọc").click()
-    expect(page.get_by_text("Không có sách thỏa bộ lọc")).to_be_visible()
-    page.get_by_role("region", name="Kết quả danh mục").get_by_role("button", name="Xóa bộ lọc").click()
-    expect(cards).to_have_count(20)
     page.close()
-    print("PASS demo mặc định: 20 ID, áp dụng toàn văn, trạng thái rỗng, xóa bộ lọc")
+    print("PASS demo: 20 catalog tiles with covers or placeholders")
 
 
 if __name__ == "__main__":
