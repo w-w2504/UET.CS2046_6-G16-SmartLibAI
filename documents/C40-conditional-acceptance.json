@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "record_type": "c40_conditional_protocol_acceptance",
+  "recorded_on": "2026-11-29",
+  "recording_date_precision": "Date of preparing this record; no signed approval time supplied",
+  "source": "Explicit user instruction in the current conversation to prepare the C40 report",
+  "confirmed_by": "Vân/P02",
+  "status": "conditional_acceptance_for_report_preparation",
+  "scope": "Only this frozen Recommendation evaluation dataset and preparation of its C40 technical report",
+  "conditions": [
+    "Disclose AI-assisted labels and user confirmation",
+    "Disclose P4 agreement on 102 test pairs through joint review, not independent grading",
+    "Preserve frozen labels, algorithms, baseline definitions and official results",
+    "Limit conclusions to this evaluation set",
+    "Keep internal metadata, summaries, labels and evidence out of public commits"
+  ],
+  "snapshot_id": "p4-w03-c38-reviewed-r8-20261122",
+  "release": "test-v3-byte-stable-20261128",
+  "freeze_sha256": "8a348f6202e945937b63a95974dc252d764f6cad9ac5fa8fab020026ed5f8dbd",
+  "official_metric_sha256": "bb5e0ed3adc2bab201cb73955814a7b925d7cc4c6055c4f9d78658272fc0ad90",
+  "original_independent_test_review_satisfied": false,
+  "team_lead_or_group_acceptance": "pending; no acceptance evidence supplied",
+  "team_approver_identity": null,
+  "team_approval_time": null,
+  "report_itself_human_reviewed": false,
+  "authorizes_new_official_metric_run": false,
+  "authorizes_new_freeze_or_authorization": false,
+  "authorizes_commit_push_or_data_upload": false,
+  "amends_existing_release_records": false
+}

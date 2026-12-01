@@ -210,6 +210,17 @@ Phần C13 chọn và xếp hạng gợi ý nằm tại [`documents/C13.md`](doc
 
 API Recommendation/Similar, helper eligibility dùng chung và hướng dẫn P1 tích hợp Search được mô tả tại [`documents/C17.md`](documents/C17.md). API chỉ trả sách có cả metadata và summary approved trong đúng snapshot; seed chưa đủ approved trả 422 theo xác nhận của Vân/P02, Search do P1 cập nhật trong PR riêng.
 
+Báo cáo chất lượng Recommendation C40 (số liệu tổng hợp phù hợp repo public):
+[`documents/C40.md`](documents/C40.md). Điều kiện số học đạt trên bộ test đã
+freeze; Vân/P02 chấp nhận có điều kiện protocol ngoại lệ để hoàn thiện báo cáo,
+không phải nghiệm thu của nhóm trưởng/nhóm. Không chạy lại metric chính thức.
+Nhãn/summary/evidence và gói release đầy đủ giữ nội bộ; cách xin quyền và trạng
+thái bàn giao mới nhất nằm trong phần cập nhật bên dưới.
+
+Cập nhật C40: [xác nhận linh hoạt protocol](documents/C40-protocol-addendum.md)
+và [trạng thái bàn giao/review báo cáo](documents/C40-handoff.md). Minh chứng
+đã upload nội bộ, kiểm tải/hash bằng tài khoản hiện tại; nghiệm thu báo cáo còn chờ.
+
 Kiểm thử biên C23 và bảng bao phủ HTTP, căn cứ contract, fixture tổng hợp cùng kết quả tích hợp snapshot P4 được ghi tại [`documents/C23.md`](documents/C23.md). C23 tái sử dụng C17, không thay thuật toán hoặc contract.
 
 Giao diện gợi ý C27, chế độ Similar tạm, bảo toàn trạng thái/snapshot và cách chạy browser test với API FAISS thật được ghi tại [`documents/C27.md`](documents/C27.md).
