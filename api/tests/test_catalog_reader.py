@@ -29,6 +29,15 @@ def mutate(fixture, sql, parameters=()):
     refresh_manifest(fixture["snapshot_dir"])
 
 
+@pytest.mark.parametrize("count,status", [(400, 200), (480, 200), (481, 503)])
+def test_stored_chunk_count_includes_encoder_prefix_and_special_tokens(catalog, count, status):
+    """Authored metadata boundary test; content counts are checked offline."""
+    client, fixture = catalog
+    mutate(fixture, "UPDATE chunks SET token_count=?", (count,))
+    response = client.get(f"/api/v1/chapters/{CHAPTER_IDS[0]}?chunk_id={CHUNK_ID}")
+    assert response.status_code == status
+
+
 def test_list_orders_by_frozen_key_and_paginates(catalog):
     client, _ = catalog
     result = client.get("/api/v1/books?limit=1").json()

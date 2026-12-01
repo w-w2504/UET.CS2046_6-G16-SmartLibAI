@@ -303,7 +303,9 @@ class CatalogHandle:
             _require(len(parent) == 1 and parent[0]["book_id"] == chunk["book_id"] and bool(ID_PATTERN.fullmatch(chunk["chunk_id"])))
             start, end = chunk["char_start"], chunk["char_end"]
             _require(0 <= start < end <= len(parent[0]["text"]) and parent[0]["text"][start:end] == chunk["text"] and hashlib.sha256(chunk["text"].encode()).hexdigest() == chunk["content_hash"])
-            _require(type(chunk["token_count"]) is int and 1 <= chunk["token_count"] <= 400)
+            # Stored token_count includes the passage prefix and special tokens;
+            # the offline chunker separately enforces the 400 content-token cap.
+            _require(type(chunk["token_count"]) is int and 1 <= chunk["token_count"] <= 480)
             paragraphs = self.rows("SELECT * FROM paragraphs WHERE snapshot_id=? AND chapter_id=? AND char_start < ? AND char_end > ? ORDER BY order_no", (sid, chunk["chapter_id"], end, start))
             _require(bool(paragraphs) and chunk["paragraph_start"] == paragraphs[0]["order_no"] and chunk["paragraph_end"] == paragraphs[-1]["order_no"])
 
