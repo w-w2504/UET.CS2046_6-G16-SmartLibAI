@@ -1,5 +1,7 @@
 # SmartLibAI Demo v1
 
+Tài liệu lưu cách dựng gói lớp học v1. Buổi demo hiện tại dùng bộ r8 cho tìm kiếm và gợi ý, cùng bộ Reader 20 tác phẩm. [Hướng dẫn trình diễn](../documents/DEMO.md)
+
 Gói lớp học chứa catalog con, vector E5 và chỉ mục FAISS để trình diễn Semantic Search và thử nghiệm Recommendation. Tóm tắt do AI biên soạn dựa trên các URL đối chiếu trong catalog. Quyết định duyệt của lô 20 sách mẫu giữ nguyên. Các nguồn của phần mở rộng vẫn mang trạng thái `pending`.
 
 ## Gói bàn giao
@@ -16,7 +18,7 @@ Gói lớp học chứa catalog con, vector E5 và chỉ mục FAISS để trìn
 | Taxonomy và bảng tóm tắt có nguồn | `taxonomy.json`, `curation.tsv` |
 | Thay đổi mã dành cho repo của nhóm | `smartlibai-demo-v1.patch` |
 
-Giải nén `SmartLibAI-demo-v1.zip` vào `data/demo/smartlibai-demo-v1/`. Giữ nguyên tên thư mục snapshot. Các manifest liên kết SHA-256 của catalog con, taxonomy và artifact. Phạm vi trong manifest là `classroom_demo`, với quyền chưa xác minh được kê theo từng nguồn.
+Giải nén `SmartLibAI-demo-v1.zip` vào `data/archive/demo/search/v1/`. Giữ nguyên tên thư mục snapshot. Các manifest liên kết SHA-256 của catalog con, taxonomy và artifact. Phạm vi trong manifest là `classroom_demo`, với quyền chưa xác minh được kê theo từng nguồn.
 
 ## P1 chạy Search trên localhost
 
@@ -27,7 +29,7 @@ $env:PYTHONPATH = 'api;pipeline'
 $env:HF_HUB_OFFLINE = '1'
 $env:TRANSFORMERS_OFFLINE = '1'
 $env:MODEL_ROOT = "$env:USERPROFILE\.cache\huggingface"
-$env:SMARTLIBAI_DEMO_SNAPSHOT = (Resolve-Path 'data/demo/smartlibai-demo-v1/snapshot/smartlibai-demo-v1').Path
+$env:SMARTLIBAI_DEMO_SNAPSHOT = (Resolve-Path 'data/archive/demo/search/v1/snapshot/smartlibai-demo-v1').Path
 .\.venv\Scripts\python.exe -m uvicorn src.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -48,7 +50,7 @@ $env:PYTHONPATH = 'pipeline'
 $env:HF_HUB_OFFLINE = '1'
 $env:TRANSFORMERS_OFFLINE = '1'
 $py = '.\.venv\Scripts\python.exe'
-$out = 'data/demo/smartlibai-demo-v1-rebuild'
+$out = 'data/reports/demo-rebuild/v1'
 & $py -m ai_library.classroom_batch --classroom-demo --count 95 --output-dir "$out/batch"
 & $py -m ai_library.book_embeddings --classroom-demo --batch "$out/batch" --output-dir "$out/bundle"
 & $py -m ai_library.c11_bundle --classroom-demo --data-kind classroom_demo --batch "$out/batch" --bundle "$out/bundle" --output-dir "$out/index" --snapshot smartlibai-demo-v1
@@ -69,8 +71,8 @@ Từ repo root, dùng catalog, taxonomy và bundle có sẵn trong gói để d�
 ```powershell
 $env:PYTHONPATH = 'pipeline'
 $py = '.\.venv\Scripts\python.exe'
-$demo = 'data/demo/smartlibai-demo-v1'
-$out = 'data/demo/smartlibai-demo-v1-from-bundle'
+$demo = 'data/archive/demo/search/v1'
+$out = 'data/reports/demo-rebuild/v1-from-bundle'
 & $py -m ai_library.c11_bundle --classroom-demo --data-kind classroom_demo --batch "$demo/batch" --taxonomy "$demo/taxonomy.json" --bundle "$demo/bundle" --output-dir "$out/index" --snapshot smartlibai-demo-v1
 & $py -m ai_library.classroom_snapshot --classroom-demo --batch "$demo/batch" --taxonomy "$demo/taxonomy.json" --bundle "$demo/bundle" --index "$out/index" --output-dir "$out/snapshot/smartlibai-demo-v1" --threshold 0.75
 ```

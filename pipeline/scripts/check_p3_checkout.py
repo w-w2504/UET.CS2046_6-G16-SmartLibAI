@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from p3_artifacts import MANIFEST, contained
+from p3_artifacts import GROUPS, MANIFEST, contained
 
 REPO = Path(__file__).resolve().parents[2]
 TOOLS = ['.gitattributes', '.gitignore', 'pipeline/P3-INTEGRATION.md',
@@ -32,7 +32,7 @@ def planned_tree(root):
     visible = git_paths(root, 'ls-files', '--others', '--exclude-standard')
     modified = git_paths(root, 'diff', '--name-only')
     manifest = json.loads((root / MANIFEST).read_bytes())
-    data_paths = {p for group in manifest['groups'].values() for p in group['files']}
+    data_paths = {p for name in GROUPS.values() for p in manifest['groups'][name]['files']}
     intended = set(TOOLS) | data_paths | {MANIFEST}
     if visible != intended - tracked:
         raise ValueError(f'Tracking mismatch; missing={sorted(intended - tracked - visible)}, '

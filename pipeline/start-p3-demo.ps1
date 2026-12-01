@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $DataRoot) { $DataRoot = $repo }
 $data = (Resolve-Path -LiteralPath $DataRoot).Path
-$snapshot = Join-Path $data 'data/demo/smartlibai-fasttrack/smartlibai-demo-v4/snapshot/smartlibai-demo-v4'
+$snapshot = Join-Path $data 'data/archive/demo/search/v4/snapshot/smartlibai-demo-v4'
 foreach ($name in @('manifest.json', 'catalog.sqlite', 'books.faiss', 'mapping.jsonl')) {
     if (-not (Test-Path -LiteralPath (Join-Path $snapshot $name) -PathType Leaf)) {
         throw "Missing $name under $snapshot. Check that your Git checkout includes the complete P3 demo data."

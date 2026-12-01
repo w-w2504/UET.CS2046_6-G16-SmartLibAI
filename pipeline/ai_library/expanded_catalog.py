@@ -14,7 +14,7 @@ from ai_library.importer import BookImport, validate_and_load_batch
 from ai_library.text_utils import normalize_metadata_text
 
 ROOT = Path(__file__).resolve().parents[2]
-BATCH = ROOT / "data/raw/c20_c34"
+BATCH = ROOT / "data/archive/input/catalog/expanded"
 SAMPLE = ROOT / "data/raw/sample_batch/catalog.jsonl"
 TAXONOMY = ROOT / "data/taxonomy.json"
 PENDING_METADATA = "Đã đối chiếu dữ kiện thư mục. Chờ nhóm xác nhận phạm vi sử dụng trong SmartLibAI."

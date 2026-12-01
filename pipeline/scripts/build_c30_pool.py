@@ -19,9 +19,9 @@ sys.path[:0] = [str(REPO / "api"), str(REPO / "pipeline")]
 from ai_library.bm25_search import B, IDF_FORMULA, K1, BM25Book, BM25Index, load_catalog
 from ai_library.search_eval import DEFAULT_QUERIES, EvalQuery, read_queries
 from src.services.eligibility import eligible_book_ids
+from p3_artifacts import MANIFEST, contained, manifest_group
 
 SNAPSHOT_ID = "p4-w03-c38-reviewed-r8-20261122"
-PACKAGE = REPO / "data/demo" / SNAPSHOT_ID
 TOP_K = 20
 POOL_NAME = "pool.csv"
 MANIFEST_NAME = "manifest.json"
@@ -57,21 +57,21 @@ class PoolInputs:
 
 def load_inputs():
     """Bind C30 inputs to r8 and check them without loading the model."""
-    snapshot_dir = PACKAGE / "snapshot" / SNAPSHOT_ID
-    handoff_path = PACKAGE / "handoff_manifest.json"
-    handoff = json.loads(handoff_path.read_text(encoding="utf-8"))
+    handoff = manifest_group(REPO, "search_r8")
+    snapshot_dir = contained(REPO, handoff["snapshot"])
     files = (
-        PACKAGE / "search/catalog.jsonl", PACKAGE / "search/taxonomy.json",
+        contained(REPO, handoff["catalog"]), contained(REPO, handoff["taxonomy"]),
         snapshot_dir / "manifest.json", snapshot_dir / "catalog.sqlite",
         snapshot_dir / "mapping.jsonl", snapshot_dir / "books.faiss",
     )
     hashes = {}
     for path in files:
         digest = file_hash(path)
-        if digest != handoff["files"][path.relative_to(PACKAGE).as_posix()]:
+        name = path.relative_to(REPO).as_posix()
+        if digest != handoff["files"][name]["sha256"]:
             raise ValueError(f"SHA-256 khác gói r8: {path.name}")
-        hashes[path.relative_to(REPO).as_posix()] = digest
-    for path in (handoff_path, DEFAULT_QUERIES):
+        hashes[name] = digest
+    for path in (REPO / MANIFEST, DEFAULT_QUERIES):
         hashes[path.relative_to(REPO).as_posix()] = file_hash(path)
 
     snapshot_manifest = json.loads((snapshot_dir / "manifest.json").read_text(encoding="utf-8"))
@@ -135,26 +135,26 @@ def load_numpy_vectors(inputs):
 
     from ai_library.e5_encoder import embedding_config, validate_vectors
 
-    bundle_dir = PACKAGE / "bundle"
+    handoff = manifest_group(REPO, "search_r8")
+    bundle_dir = contained(REPO, handoff["bundle"])
     manifest_path = bundle_dir / "manifest.json"
     snapshot_manifest = json.loads((inputs.snapshot_dir / "manifest.json").read_text(encoding="utf-8"))
     binding = snapshot_manifest["source_bundle"]
-    handoff = json.loads((PACKAGE / "handoff_manifest.json").read_text(encoding="utf-8"))
     hashes = {
         name: file_hash(bundle_dir / name)
         for name in ("manifest.json", "mapping.jsonl", "vectors.npy")
     }
     for name, digest in hashes.items():
-        if digest != handoff["files"][f"bundle/{name}"]:
+        if digest != handoff["files"][f"{handoff['bundle']}/{name}"]["sha256"]:
             raise ValueError(f"SHA-256 khác gói r8: bundle/{name}")
     bundle = json.loads(manifest_path.read_text(encoding="utf-8"))
     expected_files = {name: hashes[name] for name in ("mapping.jsonl", "vectors.npy")}
     expected_source = {
         "catalog_sha256": inputs.metadata["input_sha256"][
-            (PACKAGE / "search/catalog.jsonl").relative_to(REPO).as_posix()
+            handoff["catalog"]
         ],
         "taxonomy_sha256": inputs.metadata["input_sha256"][
-            (PACKAGE / "search/taxonomy.json").relative_to(REPO).as_posix()
+            handoff["taxonomy"]
         ],
     }
     if (binding["manifest_sha256"] != hashes["manifest.json"]

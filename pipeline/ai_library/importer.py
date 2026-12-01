@@ -55,6 +55,7 @@ def validate_and_load_batch(
     *,
     taxonomy_path: Path | str | None = None,
     metadata_only: bool = False,
+    chapters_path: Path | str | None = None,
 ) -> Tuple[ImportReport, Dict[str, Any]]:
     """Đọc và kiểm tra đợt dữ liệu nhập theo Mục 3.1 & 9.2."""
     bpath = Path(batch_dir)
@@ -126,7 +127,9 @@ def validate_and_load_batch(
                 })
 
     # 3. Đọc và kiểm tra chapters.jsonl
-    chapters_file = bpath / "chapters.jsonl"
+    chapters_file = Path(chapters_path) if chapters_path is not None else bpath / "chapters.jsonl"
+    if not metadata_only and chapters_path is not None and not chapters_file.is_file():
+        raise FileNotFoundError(f"Không tìm thấy tệp chương: {chapters_file}")
     if not metadata_only and chapters_file.exists():
         with open(chapters_file, "r", encoding="utf-8") as f:
             for line_no, line in enumerate(f, start=1):

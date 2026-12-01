@@ -7,6 +7,8 @@ import click
 SNAPSHOT_ROOT = Path(os.getenv("SNAPSHOT_ROOT", "./data/snapshots"))
 CONTROL_ROOT = Path(os.getenv("CONTROL_ROOT", "./data/control"))
 REPORTS_ROOT = Path(os.getenv("REPORTS_ROOT", "./data/reports"))
+READER_BATCH = Path("data/archive/input/reader/integrated-20")
+READER_CHAPTERS = Path("data/raw/chapters.jsonl")
 
 
 def print_json_summary(status: str, message: str, data: dict | None = None) -> None:
@@ -16,7 +18,7 @@ def print_json_summary(status: str, message: str, data: dict | None = None) -> N
         "message": message,
         "data": data or {}
     }
-    click.echo(json.dumps(output, ensure_ascii=False, indent=2))
+    click.echo(json.dumps(output, indent=2))
 
 
 @click.group()
@@ -64,19 +66,33 @@ def import_batch(batch: str, taxonomy: str | None, metadata_only: bool, sqlite: 
 
 @main.command(name="build")
 @click.option("--snapshot", required=True, help="Tên định danh snapshot (ví dụ: snapshot-v1)")
-def build_snapshot(snapshot: str):
-    """Xây dựng snapshot: chuẩn hóa, chunking, tính vector E5, tạo SQLite và FAISS (Mục 3)."""
+@click.option("--component", type=click.Choice(["reader"]), default="reader", show_default=True)
+@click.option("--batch", type=click.Path(file_okay=False, path_type=Path), default=READER_BATCH, show_default=True)
+@click.option("--chapters", type=click.Path(dir_okay=False, path_type=Path),
+              help="Tệp chương. Mặc định data/raw/chapters.jsonl cho batch Reader đi kèm repo.")
+@click.option("--restore-chapters-from", type=click.Path(exists=True, file_okay=False, path_type=Path),
+              help="Khôi phục tệp chương từ snapshot Reader đã duyệt nếu tệp chưa tồn tại.")
+@click.option("--cldr-version", required=True, help="Phiên bản CLDR đã xác minh của ICU build.")
+def build_snapshot(
+    snapshot: str, component: str, batch: Path, chapters: Path | None,
+    restore_chapters_from: Path | None, cldr_version: str,
+):
+    """Xây và kiểm snapshot Reader ở SNAPSHOT_ROOT."""
     try:
-        sdir = SNAPSHOT_ROOT / snapshot
-        if sdir.exists():
-            print_json_summary("error", f"Snapshot {snapshot} đã tồn tại")
-            sys.exit(1)
-        
-        print_json_summary("ok", f"Đang xây dựng snapshot {snapshot}...", {"snapshot_id": snapshot})
-        sys.exit(0)
+        from ai_library.reader_snapshot import build_reader_snapshot, restore_reader_chapters
+
+        if chapters is None:
+            chapters = READER_CHAPTERS if batch.resolve() == READER_BATCH.resolve() else batch / "chapters.jsonl"
+        if restore_chapters_from is not None and not chapters.exists():
+            restore_reader_chapters(restore_chapters_from, chapters)
+        result = build_reader_snapshot(
+            batch, SNAPSHOT_ROOT / snapshot, snapshot_id=snapshot,
+            cldr_version=cldr_version, chapters_path=chapters,
+        )
     except Exception as e:
         print_json_summary("error", f"Lỗi build snapshot: {e}")
         sys.exit(1)
+    print_json_summary("ok", "Đã build và kiểm snapshot Reader", {**result, "component": component})
 
 
 @main.command(name="validate")

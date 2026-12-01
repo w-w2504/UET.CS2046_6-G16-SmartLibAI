@@ -1,14 +1,21 @@
 # Preserve source bytes and hashes of the C29 frozen input on every platform.
-data/raw/c29_fulltext1/** -text
+data/archive/input/reader/single-work/** -text
 # Immutable, SHA-256-bound demo inputs/artifacts must survive core.autocrlf=true.
 data/raw/sample_batch/catalog.jsonl -text
-data/raw/p3_v4/** -text
-data/raw/p3_reader/** -text
-data/demo/smartlibai-fasttrack/smartlibai-demo-v4/** -text
-data/demo/smartlibai-demo-v1/snapshot/smartlibai-demo-v1/** -text
-data/raw/p4_w03_reader2/** -text
-data/demo/p4-w03-c38-289-20261122/** -text
-data/demo/p4-w03-c42-reader2-20261122/** -text
-data/demo/p4-w03-c38-reviewed-r8-20261122/** -text
-data/raw/c41_reader20_integrated_batch3/NOTICE.md text eol=lf
-data/raw/c41_reader20_integrated_batch3/taxonomy.json text eol=lf
+data/archive/input/catalog/source-v4/** -text
+data/archive/input/reader/source-two/** -text
+data/archive/demo/search/v4/** -text
+data/archive/demo/search/v1/snapshot/smartlibai-demo-v1/** -text
+data/archive/input/reader/reviewed-two/** -text
+data/archive/demo/search/initial-289/** -text
+data/archive/demo/reader/two-works/** -text
+data/demo/search/r8/** -text
+data/archive/input/reader/integrated-20/NOTICE.md text eol=lf
+data/archive/input/reader/integrated-20/taxonomy.json text eol=lf
+data/demo/reader/reader-demo-v1/** -text
+data/archive/demo/reader/c41-reader20-batch3-20261123/** -text
+
+data/archive/input/catalog/search-r8/** -text
+data/raw/catalog.jsonl -text
+data/manifest.json -text
+data/taxonomy.json text eol=lf

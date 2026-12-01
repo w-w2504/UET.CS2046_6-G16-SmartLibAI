@@ -14,7 +14,9 @@ Cập nhật 30/11/2026. C42 đạt phạm vi hai tác phẩm thật trên local
 
 Đối chiếu 122 sách còn `pending`, duyệt 119 cho demo nội bộ, sửa mô tả của 63 sách và thay nguồn cho 64 sách. Search có 286/289 sách `approved` về dữ kiện thư mục và mô tả. Ba hồ sơ còn pending cần xác minh tên tác giả hoặc ấn bản.
 
-Gói `data/demo/p4-w03-c38-reviewed-r8-20261122/` gồm batch Search, bundle E5, index và snapshot kèm SHA-256. Bản bàn giao bỏ trường người duyệt nội bộ và giữ byte vector r8. SQLite nạp 289 sách, 0 cách ly, qua kiểm toàn vẹn và khóa ngoại. FAISS đạt 289/289 đối chiếu top 5 NumPy. Bản local r8 kiểm API chi tiết 266 sách được duyệt qua các lượt và 3 truy vấn ngữ nghĩa. Với bản bàn giao, kiểm lại 13 SHA-256 và API danh sách, bộ lọc, 3 chi tiết sách cùng 3 truy vấn E5 đều đạt. Trạng thái nghiệm thu ở phạm vi ứng viên demo theo SPEC 3.1–3.2 và 9.3. C37/C45 và chất lượng AI C39/C40 có tiêu chí riêng.
+Gói `data/demo/search/r8/` gồm batch Search, bundle E5, index và snapshot kèm SHA-256. Bản bàn giao bỏ trường người duyệt nội bộ và giữ byte vector r8. SQLite nạp 289 sách, 0 cách ly, qua kiểm toàn vẹn và khóa ngoại. FAISS đạt 289/289 đối chiếu top 5 NumPy. Bản local r8 kiểm API chi tiết 266 sách được duyệt qua các lượt và 3 truy vấn ngữ nghĩa. Với bản bàn giao, kiểm lại 13 SHA-256 và API danh sách, bộ lọc, 3 chi tiết sách cùng 3 truy vấn E5 đều đạt. Trạng thái nghiệm thu ở phạm vi ứng viên demo theo SPEC 3.1–3.2 và 9.3. C37/C45 và chất lượng AI C39/C40 có tiêu chí riêng.
+
+Ngày 30/11 đã cập nhật báo cáo [PR #22](https://github.com/w-w2504/UET.CS2046_6-G16-SmartLibAI/pull/22) trên Coreach bằng kết quả Docker Linux của C46, rồi tải lại xác minh C38 Done trong phạm vi demo nội bộ. Ba hồ sơ pending giữ trạng thái nguồn và bị loại khỏi Search/Recommendation.
 
 ### Kiểm hồi quy và bản bàn giao đầu tuần
 
@@ -38,7 +40,7 @@ Chạy `docker compose config --quiet`, `docker compose build --no-cache api web
 
 ## Bàn giao
 
-C38 tại `data/demo/p4-w03-c38-289-20261122/` (`b944395`); C42 tại `data/raw/p4_w03_reader2/` (`7b8ff16`) và `data/demo/p4-w03-c42-reader2-20261122/` (`df4e5cb`). Mỗi sản phẩm có README, manifest/hash và được giữ trong Git để dùng ngay, không phải sinh lại bundle. Không chứa model cache/khóa/control local. Chưa có xác nhận bên nhận tích hợp.
+C38 tại `data/archive/demo/search/initial-289/` (`b944395`); C42 tại `data/archive/input/reader/reviewed-two/` (`7b8ff16`) và `data/archive/demo/reader/two-works/` (`df4e5cb`). Mỗi sản phẩm có README, manifest/hash và được giữ trong Git để dùng ngay, không phải sinh lại bundle. Không chứa model cache/khóa/control local. Chưa có xác nhận bên nhận tích hợp.
 
 Đã push các commit lên nhánh `feature/faiss-reader` và cập nhật PR #17. Ngày 22/11 đã lưu rồi tải lại kiểm Coreach: C38/C42/C46 mỗi task có đúng một report cho PR #17, gắn PR bằng Add link; C42 Done, C38/C46 giữ đang thực hiện. Deadline, lead, contributors và mô tả đều được giữ nguyên. Chưa có xác nhận bên nhận tích hợp. Không tự merge PR, thay SPEC, giảm yêu cầu public/RAG hoặc khởi động lại máy.
 

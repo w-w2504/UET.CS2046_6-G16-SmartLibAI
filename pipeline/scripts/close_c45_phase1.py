@@ -8,10 +8,12 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
+from p3_artifacts import historical_path, manifest_group
+
 ROOT = Path(__file__).resolve().parents[2]
-R8 = ROOT/'data/demo/p4-w03-c38-reviewed-r8-20261122'
+R8 = ROOT/'data/demo/search/r8'
 REPORTS = ROOT/'data/reports'
-V12 = REPORTS/'c45-r8-phase1-20261123-v12'
+V12 = REPORTS/'audit/search/run-r8'
 
 def read(p): return json.loads(p.read_text(encoding='utf-8'))
 def lines(p): return [json.loads(s) for s in p.read_text(encoding='utf-8').splitlines() if s.strip()]
@@ -37,14 +39,15 @@ def main():
     audit=read(V12/'audit_run.json');checks=lines(V12/'checks.jsonl')
     assert len(checks)==33 and len({identity(c) for c in checks})==33
     for name,entry in audit['inputs'].items():
-        p=Path(entry['path']);p=p if p.is_absolute() else ROOT/p
+        p=Path(entry['path']);p=p if p.is_absolute() else historical_path(ROOT,p)
         assert sha(p)==entry['sha256'],name
-    books={b['book_id']:b for b in lines(R8/'search/catalog.jsonl')}
+    catalog=ROOT/manifest_group(ROOT,'search_r8')['catalog']
+    books={b['book_id']:b for b in lines(catalog)}
     decisions={d['book_id']:d for d in read(R8/'review.json')['decisions']}
     sources={s['source_id']:(b,s) for b in books.values() for s in b['sources']}
     assert len(books)==289 and len(sources)==578
     p3=commit('a0666cc');p4=commit('86bc2b6')
-    quality={x['book_id']:x for x in lines(ROOT/'data/raw/c35_reviewed150/quality_by_book_id.jsonl')}
+    quality={x['book_id']:x for x in lines(ROOT/'data/archive/input/catalog/reviewed-150/quality_by_book_id.jsonl')}
     recovered=[]
     for sid,(b,s) in sources.items():
         if s['rights_status']!='approved':continue
@@ -58,7 +61,7 @@ def main():
             assignment_basis='Owner confirms historical review by P3/P4; sample responsibility assigned P3, r8 review/handoff responsibility assigned P4; individual source attribution inferred',
             catalog_recorded_reviewed_at=s.get('reviewed_at'),historical_timestamp_verified=False,
             review_evidence=['owner_attestation: current closure request section 6.1',
-                'data/raw/c35_reviewed150/quality_by_book_id.jsonl' if sample else 'data/demo/p4-w03-c38-reviewed-r8-20261122/review.json',
+                'data/archive/input/catalog/reviewed-150/quality_by_book_id.jsonl' if sample else 'data/demo/search/r8/review.json',
                 'git:'+c['sha']],contributed_by=c['author']))
     assert len(recovered)==len({x['source_id'] for x in recovered})==572
     url=[]
@@ -72,17 +75,17 @@ def main():
                     'review_number':d['review_number'],'review_reason':d['reason'],
                     'content_equivalence_claim':False,'rights_use':'demo decision recorded; third-party/public rights not inferred',
                     'method':'offline exact book_id/content_type/source_id/source_url comparison',
-                    'evidence':'data/demo/p4-w03-c38-reviewed-r8-20261122/review.json:source_replacements'})
+                    'evidence':'data/demo/search/r8/review.json:source_replacements'})
     assert len(url)==114
-    old={b['book_id']:b for b in lines(ROOT/'data/raw/p3_v4/search/catalog.jsonl')}
+    old={b['book_id']:b for b in lines(ROOT/'data/archive/input/catalog/source-v4/search/catalog.jsonl')}
     shared=set(old)&set(books);summary_changed=[i for i in sorted(shared) if old[i]['summary']!=books[i]['summary']]
     urls_changed=[i for i in sorted(shared) if [s['source_url'] for s in old[i]['sources']]!=[s['source_url'] for s in books[i]['sources']]]
     metrics=dict(original_claim={'reviewed':122,'approved':119,'summary_changed':63,'source_books_changed':64},
-        original_evidence=['data/demo/p4-w03-c38-reviewed-r8-20261122/README.md','specs/p4/week-03/acceptance.md'],
+        original_evidence=['data/demo/search/r8/README.md','specs/p4/week-03/acceptance.md'],
         original_commit=p4['sha'],exact_iteration_baseline_available=False,
         correction='119/63/64 remains an unverified iteration-local statement; do not cite it as reproduced. Use the following explicit full-dataset comparison instead.',
-        reproduced_full_diff=dict(baseline='data/raw/p3_v4/search/catalog.jsonl',baseline_sha256=sha(ROOT/'data/raw/p3_v4/search/catalog.jsonl'),
-            target_sha256=sha(R8/'search/catalog.jsonl'),shared_books=len(shared),summary_changed=len(summary_changed),
+        reproduced_full_diff=dict(baseline='data/archive/input/catalog/source-v4/search/catalog.jsonl',baseline_sha256=sha(ROOT/'data/archive/input/catalog/source-v4/search/catalog.jsonl'),
+            target_sha256=sha(catalog),shared_books=len(shared),summary_changed=len(summary_changed),
             url_changed_books=len(urls_changed),replacement_sources=len(url),
             summary_changed_ids=summary_changed,url_changed_ids=urls_changed),
         reviewed_decisions=len(decisions),dispositions=dict(Counter(d['disposition'] for d in decisions.values())),
@@ -107,7 +110,7 @@ def main():
     totals=dict(Counter(c['status'] for c in checks));exceptions=[c for c in checks if c['status']!='PASS']
     assert totals=={'PASS':24,'WARNING':7,'UNVERIFIED':2} and len(exceptions)==9
     # Reuse real ASGI evidence only if source artifacts and production code at tested HEAD still match.
-    search=read(REPORTS/'c45-r8-search-api-20261123.json');rec=read(REPORTS/'c45-r8-recommendation-api-20261123.json')
+    search=read(REPORTS/'audit/search/checks/search-api.json');rec=read(REPORTS/'audit/recommendation/api.json')
     snap=R8/'snapshot/p4-w03-c38-reviewed-r8-20261122'
     for evidence in (search,rec):
         assert evidence['status']=='passed' and evidence['eligible_count']==286 and evidence['source_unchanged']
