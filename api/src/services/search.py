@@ -20,6 +20,7 @@ from fastapi import HTTPException
 from ai_library.book_embeddings import book_text
 from ai_library.book_index import BookIndex
 from ai_library.classroom_demo import DEMO_KIND, LOCAL_CORE_KIND
+from ai_library.snapshot_control import snapshot_lease
 from ai_library.e5_encoder import ModelUnavailableError, TokenLimitError, embedding_config, validate_vectors
 from src.config import settings
 from src.schemas.common import BookSummary, Filters
@@ -225,7 +226,13 @@ def load_snapshot(snapshot_id, deadline=float("inf")):
         if snapshot_id is not None:
             raise SearchError(404, "resource_not_found", "Phiên bản dữ liệu không còn được phục vụ")
         raise SearchError()
-    return _cached_snapshot(directory, sid, classroom_demo, deadline)
+    if classroom_demo:
+        return _cached_snapshot(directory, sid, classroom_demo, deadline)
+    try:
+        with snapshot_lease(settings.control_path, sid):
+            return _cached_snapshot(directory, sid, classroom_demo, deadline)
+    except TimeoutError as error:
+        raise SearchError() from error
 
 
 def _validate_snapshot(directory, sid, classroom_demo, deadline):

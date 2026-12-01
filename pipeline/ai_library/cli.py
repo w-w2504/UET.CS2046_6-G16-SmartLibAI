@@ -100,79 +100,66 @@ def build_snapshot(
 def validate_snapshot(snapshot: str):
     """Kiểm tra toàn vẹn schema, hash, vector và liên kết của snapshot (Mục 3 & 14.6)."""
     try:
-        sdir = SNAPSHOT_ROOT / snapshot
-        if not sdir.exists():
-            print_json_summary("error", f"Không tìm thấy snapshot {snapshot}")
-            sys.exit(1)
+        from ai_library.snapshot_operations import validate_snapshot as validate
 
-        print_json_summary("ok", f"Snapshot {snapshot} hợp lệ (validated)", {"snapshot_id": snapshot, "valid": True})
-        sys.exit(0)
+        result = validate(SNAPSHOT_ROOT, CONTROL_ROOT, snapshot)
     except Exception as e:
         print_json_summary("error", f"Lỗi kiểm tra snapshot: {e}")
         sys.exit(1)
+    print_json_summary("ok", f"Snapshot {snapshot} hợp lệ (validated)", result)
 
 
 @main.command(name="activate")
 @click.option("--snapshot", required=True, help="Định danh snapshot muốn kích hoạt")
-def activate_snapshot(snapshot: str):
+@click.option("--timeout", type=click.FloatRange(min=0.1, max=60), default=60, show_default=True,
+              help="Thời gian chờ API xác nhận, tính bằng giây")
+def activate_snapshot(snapshot: str, timeout: float):
     """Kích hoạt snapshot validated làm bản phục vụ chính thức (Mục 14.2 & 14.6)."""
     try:
-        CONTROL_ROOT.mkdir(parents=True, exist_ok=True)
-        active_file = CONTROL_ROOT / "active.json"
-        
-        active_data = {
-            "active_snapshot_id": snapshot,
-            "activated_at": click.DateTime().format("%Y-%m-%dT%H:%M:%SZ") if hasattr(click, "DateTime") else ""
-        }
-        with open(active_file, "w", encoding="utf-8") as f:
-            json.dump(active_data, f, ensure_ascii=False, indent=2)
+        from ai_library.snapshot_operations import request_activation
 
-        print_json_summary("ok", f"Đã kích hoạt snapshot {snapshot}", {"active_snapshot_id": snapshot})
-        sys.exit(0)
+        result = request_activation(SNAPSHOT_ROOT, CONTROL_ROOT, snapshot, timeout=timeout)
     except Exception as e:
         print_json_summary("error", f"Lỗi kích hoạt snapshot: {e}")
         sys.exit(1)
+    print_json_summary("ok", f"Đã kích hoạt snapshot {snapshot}", result)
 
 
 @main.command(name="rollback")
 @click.option("--snapshot", required=True, help="Định danh snapshot muốn quay về")
-def rollback_snapshot(snapshot: str):
+@click.option("--timeout", type=click.FloatRange(min=0.1, max=60), default=60, show_default=True,
+              help="Thời gian chờ API xác nhận, tính bằng giây")
+def rollback_snapshot(snapshot: str, timeout: float):
     """Quay lại một snapshot đã validated trước đó (Mục 14.2)."""
     try:
-        active_file = CONTROL_ROOT / "active.json"
-        active_data = {
-            "active_snapshot_id": snapshot,
-            "rollback": True
-        }
-        with open(active_file, "w", encoding="utf-8") as f:
-            json.dump(active_data, f, ensure_ascii=False, indent=2)
+        from ai_library.snapshot_operations import request_activation
 
-        print_json_summary("ok", f"Đã rollback về snapshot {snapshot}", {"active_snapshot_id": snapshot})
-        sys.exit(0)
+        result = request_activation(SNAPSHOT_ROOT, CONTROL_ROOT, snapshot, rollback=True, timeout=timeout)
     except Exception as e:
         print_json_summary("error", f"Lỗi rollback: {e}")
         sys.exit(1)
+    print_json_summary("ok", f"Đã rollback về snapshot {snapshot}", result)
 
 
 @main.command(name="list-snapshots")
 def list_snapshots():
     """Liệt kê tất cả các snapshot hiện có và trạng thái (Mục 14.6)."""
     try:
+        from ai_library.snapshot_control import ID, active_id, control_lock, registry
+
         snapshots = []
         if SNAPSHOT_ROOT.exists():
             for p in SNAPSHOT_ROOT.iterdir():
-                if p.is_dir():
+                if p.is_dir() and not p.is_symlink() and ID.fullmatch(p.name):
                     snapshots.append(p.name)
-
-        active_file = CONTROL_ROOT / "active.json"
-        active_id = None
-        if active_file.exists():
-            with open(active_file, "r", encoding="utf-8") as f:
-                active_id = json.load(f).get("active_snapshot_id")
+        with control_lock(CONTROL_ROOT):
+            records = registry(CONTROL_ROOT)
+            sid = active_id(CONTROL_ROOT)
 
         print_json_summary("ok", f"Tìm thấy {len(snapshots)} snapshot", {
-            "snapshots": snapshots,
-            "active_snapshot_id": active_id
+            "snapshots": sorted(snapshots),
+            "active_snapshot_id": sid,
+            "states": {name: records["snapshots"].get(name, {}).get("state", "staged") for name in snapshots},
         })
         sys.exit(0)
     except Exception as e:
@@ -190,24 +177,13 @@ def remove_snapshot(snapshot: str, confirm_snapshot: str):
         sys.exit(2)
 
     try:
-        active_file = CONTROL_ROOT / "active.json"
-        if active_file.exists():
-            with open(active_file, "r", encoding="utf-8") as f:
-                active_id = json.load(f).get("active_snapshot_id")
-                if active_id == snapshot:
-                    print_json_summary("error", f"Không được xóa snapshot đang active: {snapshot}")
-                    sys.exit(1)
+        from ai_library.snapshot_operations import remove_snapshot as remove
 
-        sdir = SNAPSHOT_ROOT / snapshot
-        if not sdir.exists():
-            print_json_summary("error", f"Snapshot {snapshot} không tồn tại")
-            sys.exit(1)
-
-        print_json_summary("ok", f"Đã xóa snapshot {snapshot}", {"removed": snapshot})
-        sys.exit(0)
+        result = remove(SNAPSHOT_ROOT, CONTROL_ROOT, snapshot)
     except Exception as e:
         print_json_summary("error", f"Lỗi khi xóa snapshot: {e}")
         sys.exit(1)
+    print_json_summary("ok", f"Đã xóa snapshot {snapshot}", result)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,8 @@
 FROM python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app/api
 
 WORKDIR /app
 
@@ -23,6 +24,8 @@ RUN pip install --upgrade pip && \
     pip install -r requirements.txt
 
 COPY pipeline/ ./pipeline/
+# Offline validation and Reader builds share the API's catalog rules.
+COPY api/src/ ./api/src/
 RUN pip install -e ./pipeline
 
 ENTRYPOINT ["ai-library"]

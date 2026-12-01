@@ -365,16 +365,16 @@
       },
       "files": {
         "data/archive/input/reader/integrated-20/catalog.jsonl": {
-          "sha256": "dc0482879e0efbf554175a66f8d191c75efd73d50c738dead28c17e71838a0cc",
-          "bytes": 92346
+          "sha256": "9bfa3a0a0368c45c8a925a4d772a1f36bb9c7ee2105ef4a0a58ac76545bc3a2d",
+          "bytes": 92326
         },
         "data/archive/input/reader/integrated-20/id_registry.json": {
-          "sha256": "738e736ee523f97962e27f3ac4b64b735a47f511a04524443081d6f81064a597",
-          "bytes": 1702000
+          "sha256": "6e7a8c3123b80e27accc111a529729be5d4498c4ec54f47286b306374fdded58",
+          "bytes": 1685554
         },
         "data/archive/input/reader/integrated-20/review.json": {
-          "sha256": "dd6191b39488860cdbbb51c924ed3f23136fa1285e6ad05b37e50592243be122",
-          "bytes": 80216
+          "sha256": "acb4a6d9312d51d40e72509021ed2639bf7d2e9a750ab4828a00db13ffc5c039",
+          "bytes": 78089
         },
         "data/archive/input/reader/integrated-20/taxonomy.json": {
           "sha256": "05a5879ca05a95331268178b0dd51f1065e98953a463350b12e633ea682dd365",

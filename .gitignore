@@ -70,6 +70,7 @@ data/raw/sample_batch/*
 data/reports/*
 !data/reports/.gitkeep
 data/control/*.json
+data/control/locks/
 !data/control/.gitkeep
 models/
 *.faiss

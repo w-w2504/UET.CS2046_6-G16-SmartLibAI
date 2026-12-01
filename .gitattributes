@@ -12,6 +12,9 @@ data/archive/demo/reader/two-works/** -text
 data/demo/search/r8/** -text
 data/archive/input/reader/integrated-20/NOTICE.md text eol=lf
 data/archive/input/reader/integrated-20/taxonomy.json text eol=lf
+data/archive/input/reader/integrated-20/catalog.jsonl text eol=lf
+data/archive/input/reader/integrated-20/id_registry.json text eol=lf
+data/archive/input/reader/integrated-20/review.json text eol=lf
 data/demo/reader/reader-demo-v1/** -text
 data/archive/demo/reader/c41-reader20-batch3-20261123/** -text
 
