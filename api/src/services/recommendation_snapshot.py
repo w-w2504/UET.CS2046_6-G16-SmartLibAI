@@ -2,11 +2,13 @@
 
 from dataclasses import dataclass
 from collections.abc import Mapping
+from collections import defaultdict
 import hashlib
 import json
 from pathlib import Path
 from types import MappingProxyType, SimpleNamespace
 from time import monotonic
+from threading import Lock
 
 import faiss
 import numpy as np
@@ -15,7 +17,7 @@ from ai_library.book_embeddings import book_text
 from ai_library.book_index import BookIndex
 from ai_library.e5_encoder import embedding_config, validate_vectors
 from src.schemas.common import BookSummary
-from src.services.catalog import CatalogError
+from src.services.catalog import CatalogError, CatalogValidationCache
 from src.services.eligibility import eligible_book_ids
 from src.services.preference_source import BookMetadata
 from src.services.recommendation import RecommendationRanker
@@ -50,7 +52,30 @@ def _check_catalog_unchanged(directory, manifest, manifest_bytes):
         raise ValueError("Metadata hoặc manifest thay đổi trong lúc nạp.")
 
 
+_LOAD_GATE = Lock()
+_CATALOG_VALIDATIONS = CatalogValidationCache()
+
+
 def load_recommendation_snapshot(snapshot_id=None, *, deadline=None, validate_catalog=None) -> RecommendationSnapshot:
+    """Bound SQLite fan-out, reusing hash-bound validation proofs, not data.
+
+    Hundreds of short sqlite3 calls release/reacquire the GIL. Five loaders
+    running together caused measured contention. Only loading is serialized;
+    each caller still resolves/validates its own snapshot and runs its preflight.
+    Waiting consumes the existing request deadline. Scoring runs after release.
+    """
+    deadline = monotonic() + 10 if deadline is None else deadline
+    check_deadline(deadline)
+    if not _LOAD_GATE.acquire(timeout=max(0, deadline - monotonic())):
+        raise CatalogError(504, "request_timeout", "Gợi ý quá thời gian cho phép", module="recommend")
+    try:
+        check_deadline(deadline)
+        return _load_recommendation_snapshot(snapshot_id, deadline=deadline, validate_catalog=validate_catalog)
+    finally:
+        _LOAD_GATE.release()
+
+
+def _load_recommendation_snapshot(snapshot_id=None, *, deadline=None, validate_catalog=None) -> RecommendationSnapshot:
     """Verify catalog, run optional input preflight, then load AI artifacts.
 
     Preflight receives only catalog data. It shares the same open snapshot,
@@ -59,7 +84,8 @@ def load_recommendation_snapshot(snapshot_id=None, *, deadline=None, validate_ca
     deadline = monotonic() + 10 if deadline is None else deadline
     try:
         # SnapshotService resolves active exactly once and owns connection lifetime.
-        with snapshot_service.open_catalog(snapshot_id, filter_ai_sources=True) as handle:
+        with snapshot_service.open_catalog(snapshot_id, filter_ai_sources=True,
+                                          validation_cache=_CATALOG_VALIDATIONS, deadline=deadline) as handle:
             handle.deadline = min(handle.deadline, deadline)
             sid = handle.snapshot_id
             check_deadline(deadline)
@@ -71,11 +97,22 @@ def load_recommendation_snapshot(snapshot_id=None, *, deadline=None, validate_ca
             labels = {kind: {} for kind in ("genre", "topic")}
             for row in handle.rows("SELECT kind,code,label FROM taxonomy WHERE snapshot_id=?", (sid,)):
                 labels[row["kind"]][row["code"]] = row["label"]
+            # CatalogHandle.validate already checked all rows. Reconstruct the
+            # response metadata in two bulk queries instead of three queries per
+            # book; preserve author order and BINARY label order exactly.
+            authors = defaultdict(list)
+            codes = {kind: defaultdict(list) for kind in ("genre", "topic")}
+            for row in handle.rows("SELECT book_id,author_name FROM book_authors WHERE snapshot_id=? ORDER BY book_id COLLATE BINARY,order_no", (sid,)):
+                authors[row["book_id"]].append(row["author_name"])
+            for row in handle.rows("SELECT book_id,kind,code FROM book_labels WHERE snapshot_id=? ORDER BY book_id COLLATE BINARY,kind,code COLLATE BINARY", (sid,)):
+                codes[row["kind"]][row["book_id"]].append(row["code"])
             books, metadata = {}, {}
             for row in handle.rows("SELECT * FROM books WHERE snapshot_id=? ORDER BY book_id COLLATE BINARY", (sid,)):
                 bid = row["book_id"]
-                summary = BookSummary(**handle.summary(row))
-                topics = tuple(r[0] for r in handle.rows("SELECT code FROM book_labels WHERE snapshot_id=? AND book_id=? AND kind='topic' ORDER BY code COLLATE BINARY", (sid, bid)))
+                summary = BookSummary(book_id=bid, work_id=row["work_id"], title=row["title"],
+                    summary=row["summary"], has_fulltext=bool(row["has_fulltext"]), cover_url=row["cover_url"],
+                    authors=authors[bid], genres=codes["genre"][bid])
+                topics = tuple(codes["topic"][bid])
                 books[bid] = summary
                 metadata[bid] = BookMetadata(bid, summary.work_id, tuple(summary.authors), tuple(summary.genres), summary.has_fulltext, topics)
             eligible = eligible_book_ids(handle.conn, sid)
