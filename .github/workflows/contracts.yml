@@ -17,7 +17,11 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - name: Install ICU build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libicu-dev pkg-config g++
       - run: pip install -r api/requirements-contract.txt
+      - name: Require real ICU before tests
+        run: python -c 'import icu; print("PyICU:", icu.VERSION, "ICU:", icu.ICU_VERSION, "Unicode:", icu.UNICODE_VERSION)'
       - run: pip install "numpy>=1.26.0" "faiss-cpu>=1.8.0" ./pipeline
       - run: python -m pytest api/tests
       - run: python api/scripts/build_contract_fixtures.py

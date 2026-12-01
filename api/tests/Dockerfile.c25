@@ -15,7 +15,7 @@ COPY requirements-catalog.txt /tmp/requirements-catalog.txt
 # NumPy/FAISS/Click are import dependencies of the integrated Search routes;
 # the C25 checks never load an encoder or call Search/provider inference.
 RUN pip install --no-cache-dir -r /tmp/requirements-catalog.txt \
-    'PyICU>=2.13' 'numpy>=1.26' 'faiss-cpu>=1.8' 'click>=8.1' \
+    'numpy>=1.26' 'faiss-cpu>=1.8' 'click>=8.1' \
     && pip check
 
 WORKDIR /workspace/api
