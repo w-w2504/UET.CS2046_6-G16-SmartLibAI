@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import json
+import logging
 import math
 import re
 from time import monotonic
@@ -19,6 +20,8 @@ import httpx2
 from pydantic import BaseModel, ConfigDict
 
 from src.config import Settings
+
+logger = logging.getLogger(__name__)
 
 
 class GeminiError(RuntimeError):
@@ -182,9 +185,12 @@ class GeminiAdapter:
                 deadline=deadline,
             )
             if not response.candidates or response.candidates[0].finish_reason != types.FinishReason.STOP:
-                raise ValueError("Generation did not finish")
+                finish_reason = response.candidates[0].finish_reason if response.candidates else None
+                logger.warning("gemini invalid_generation=unfinished_candidate finish_reason=%s", finish_reason)
+                raise GeminiError(503, "invalid_generation", "Gemini chưa tạo được câu trả lời hợp lệ")
             output = GeminiOutput.model_validate_json(response.text or "")
         except ValueError:
+            logger.warning("gemini invalid_generation=invalid_structured_output")
             raise GeminiError(503, "invalid_generation", "Gemini chưa tạo được câu trả lời hợp lệ") from None
         usage = response.usage_metadata
         return GeminiResult(

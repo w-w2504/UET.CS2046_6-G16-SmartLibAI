@@ -267,6 +267,32 @@ export interface components {
             snapshot_id: string;
         };
         /**
+         * BookMetadataCitation
+         * @description Dẫn chứng từ nguồn danh mục đã duyệt của ấn bản đang đọc.
+         */
+        BookMetadataCitation: {
+            /** Book Id */
+            book_id: string;
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "authors" | "summary";
+            /** Label */
+            label: string;
+            /** Quote */
+            quote: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Source Id */
+            source_id: string;
+            /**
+             * Source Type
+             * @constant
+             */
+            source_type: "book_metadata";
+        };
+        /**
          * BookSource
          * @description Thông tin nguồn và căn cứ bản quyền đã duyệt.
          */
@@ -571,6 +597,8 @@ export interface components {
         QARequest: {
             /** Book Id */
             book_id: string;
+            /** Current Chapter Id */
+            current_chapter_id?: string;
             /** Question */
             question: string;
             /** Snapshot Id */
@@ -584,7 +612,7 @@ export interface components {
             /** Answer */
             answer: string;
             /** Citations */
-            citations: components["schemas"]["Citation"][];
+            citations: (components["schemas"]["Citation"] | components["schemas"]["BookMetadataCitation"])[];
             /** Message */
             message: string | null;
             /** Request Id */

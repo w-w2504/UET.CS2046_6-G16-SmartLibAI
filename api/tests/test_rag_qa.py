@@ -55,9 +55,11 @@ def qa(tmp_path, monkeypatch):
     }.items():
         monkeypatch.setattr(settings, name, value)
     monkeypatch.setattr(rag_qa, "qa_service", rag_qa.QAService())
-    encoder = SimpleNamespace(encode_queries=lambda _: np.eye(1, DIMENSION, dtype=np.float32))
+    vector = np.zeros((1, DIMENSION), dtype=np.float32)
+    vector[0, :2] = [0.8, 0.6]
+    encoder = SimpleNamespace(encode_queries=lambda _: vector)
     monkeypatch.setattr(rag_qa.search_service, "get_encoder", lambda _: encoder)
-    state = SimpleNamespace(client=TestClient(app), counts=[], generations=[], label="C1", directory=directory)
+    state = SimpleNamespace(client=TestClient(app), counts=[], generations=[], labels=["C1"], directory=directory)
 
     class FakeGemini:
         def __init__(self, _settings):
@@ -65,12 +67,13 @@ def qa(tmp_path, monkeypatch):
 
         async def count_tokens(self, prompt, *, deadline):
             state.counts.append(prompt)
-            return 7000 if len(prompt.context) > 1 else 400
+            return 7000 if len(prompt.context) > 1 and len(state.labels) == 1 else 400
 
         async def generate(self, prompt, *, deadline):
             state.generations.append(prompt)
-            output = GeminiOutput(status="answered", answer=f"Nội dung ở chương một. [{state.label}]",
-                                  citation_labels=[state.label])
+            marker = ", ".join(state.labels)
+            output = GeminiOutput(status="answered", answer=f"Nội dung ở chương một. [{marker}]",
+                                  citation_labels=state.labels)
             return GeminiResult(output, "mock-model", 400, 10, 0)
 
     monkeypatch.setattr(rag_qa, "GeminiAdapter", FakeGemini)
@@ -79,11 +82,13 @@ def qa(tmp_path, monkeypatch):
 
 def _ask(qa, **overrides):
     return qa.client.post("/api/v1/qa", json={
-        "book_id": BOOK_ID, "question": "Chương đầu kể gì?", "snapshot_id": "qa-v1",
+        "book_id": BOOK_ID, "question": "Đoạn truyện kể gì?", "snapshot_id": "qa-v1",
     } | overrides)
 
 
 def test_qa_trims_whole_chunk_and_opens_exact_citation(qa):
+    assert qa.client.get(f"/api/v1/books/{BOOK_ID}", params={"snapshot_id": "qa-v1"}).json()["book"]["rag_available"]
+    assert not qa.counts and not qa.generations
     response = _ask(qa)
     assert response.status_code == 200, response.text
     result = response.json()
@@ -100,11 +105,68 @@ def test_qa_trims_whole_chunk_and_opens_exact_citation(qa):
 
 
 def test_qa_rejects_unselected_label(qa):
-    qa.label = "C2"
+    qa.labels = ["C2"]
     response = _ask(qa)
     assert response.status_code == 503
     assert response.json()["code"] == "invalid_generation"
     assert len(qa.generations) == 1
+
+
+def test_qa_normalizes_grouped_citations_for_a_character_answer(qa):
+    qa.labels = ["C1", "C2"]
+    response = _ask(qa, question="Trần Văn Sửu là người thế nào?")
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["answer"].endswith("[C1] [C2]")
+    assert [item["label"] for item in result["citations"]] == qa.labels
+    assert all("chapter_id" in item for item in result["citations"])
+
+
+@pytest.mark.parametrize(("question", "current"), [
+    ("Chuyện gì xảy ra trong chương 2?", CHAPTER_IDS[0]),
+    ("Chuyện gì xảy ra trong chương đang đọc?", CHAPTER_IDS[1]),
+    ("Tóm tắt chương 2", CHAPTER_IDS[0]),
+    ("Tóm tắt diễn biến chương đang đọc", CHAPTER_IDS[1]),
+])
+def test_qa_honors_chapter_scope_from_ordinary_question(qa, question, current):
+    response = _ask(qa, question=question, current_chapter_id=current)
+    assert response.status_code == 200, response.text
+    citation, = response.json()["citations"]
+    assert citation["chapter_id"] == CHAPTER_IDS[1]
+    excerpt, = qa.generations[0].context
+    assert excerpt["chapter_id"] == CHAPTER_IDS[1] and excerpt["chapter_title"]
+
+
+@pytest.mark.parametrize(("question", "current"), [
+    ("Tóm tắt chương này", "H_outside_book"),
+    ("Tóm tắt chương 99", CHAPTER_IDS[0]),
+    ("Tóm tắt chương 1 và chương 2", CHAPTER_IDS[0]),
+])
+def test_qa_requests_clarification_for_unresolved_scope(qa, question, current):
+    response = _ask(qa, question=question, current_chapter_id=current)
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "out_of_scope"
+    assert not qa.counts and not qa.generations
+
+
+@pytest.mark.parametrize(("question", "field", "kind"), [
+    ("Tác giả là ai?", "authors", "metadata"),
+    ("Phần mô tả", "summary", "summary"),
+    ("Sách này nói về điều gì?", "summary", "summary"),
+])
+def test_qa_answers_direct_metadata_questions_from_pinned_catalog(qa, question, field, kind):
+    detail = qa.client.get(f"/api/v1/books/{BOOK_ID}", params={"snapshot_id": "qa-v1"}).json()["book"]
+    response = _ask(qa, question=question)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["status"] == "answered"
+    quote = ", ".join(detail["authors"]) if field == "authors" else detail["summary"]
+    assert quote in result["answer"]
+    assert result["citations"] == [{
+        "source_type": "book_metadata", "book_id": BOOK_ID, "snapshot_id": "qa-v1",
+        "source_id": f"R_{BOOK_ID}_{kind}", "field": field, "label": "C1", "quote": quote,
+    }]
+    assert not qa.counts and not qa.generations
 
 
 def test_qa_checks_snapshot_and_edition_before_provider(qa):
@@ -119,5 +181,6 @@ def test_corrupted_index_disables_qa_without_affecting_reader(qa):
     (qa.directory / "chunks" / f"{BOOK_ID}.faiss").write_bytes(b"")
     assert _ask(qa).status_code == 503
     assert qa.client.get("/api/v1/health").json()["rag_ready"] is False
+    assert not qa.client.get(f"/api/v1/books/{BOOK_ID}", params={"snapshot_id": "qa-v1"}).json()["book"]["rag_available"]
     assert qa.client.get(f"/api/v1/books/{BOOK_ID}/chapters", params={"snapshot_id": "qa-v1"}).status_code == 200
     assert not qa.counts

@@ -40,15 +40,25 @@ def load_chunk_index(catalog: CatalogHandle, directory: Path, book_id: str):
     return index
 
 
-def rank_chunks(catalog: CatalogHandle, directory: Path, book_id: str, query: np.ndarray) -> list[ChunkHit]:
+def rank_chunks(catalog: CatalogHandle, directory: Path, book_id: str, query: np.ndarray, *,
+                chapter_id: str | None = None) -> list[ChunkHit]:
     """Return at most eight results by descending score and ascending row ID."""
     index_name = f"chunks:{book_id}"
     index = load_chunk_index(catalog, directory, book_id)
     validate_vectors(query, 1)
+    allowed_rows = None
+    if chapter_id is not None:
+        allowed_rows = {row[0] for row in catalog.rows(
+            "SELECT m.row_id FROM vector_mapping m JOIN chunks c "
+            "ON c.snapshot_id=m.snapshot_id AND c.chunk_id=m.object_id AND c.content_hash=m.content_hash "
+            "WHERE m.snapshot_id=? AND m.index_name=? AND c.book_id=? AND c.chapter_id=?",
+            (catalog.snapshot_id, index_name, book_id, chapter_id),
+        )}
     # FlatIP scores every row in any event. Sorting the scores also resolves
-    # ties at the boundary of the top eight consistently.
+    # ties at the boundary of the top eight within the requested scope.
     scores, row_ids = index.search(query, index.ntotal)
-    ranked = sorted(zip(scores[0], row_ids[0]), key=lambda hit: (-hit[0], hit[1]))[:8]
+    eligible = (hit for hit in zip(scores[0], row_ids[0]) if allowed_rows is None or hit[1] in allowed_rows)
+    ranked = sorted(eligible, key=lambda hit: (-hit[0], hit[1]))[:8]
     hits = []
     for score, row_id in ranked:
         rows = catalog.rows(
@@ -75,3 +85,19 @@ def select_chunks(hits: list[ChunkHit]) -> list[ChunkHit]:
             if len(selected) == 4:
                 break
     return selected
+
+
+def chapter_overview(catalog: CatalogHandle, directory: Path, book_id: str, chapter_id: str) -> tuple[list[Row], int]:
+    """Sample a chapter in reading order, keeping both ends when possible."""
+    load_chunk_index(catalog, directory, book_id)
+    rows = catalog.rows(
+        "SELECT * FROM chunks WHERE snapshot_id=? AND book_id=? AND chapter_id=? "
+        "ORDER BY char_start, chunk_id COLLATE BINARY",
+        (catalog.snapshot_id, book_id, chapter_id),
+    )
+    unique = {}
+    for row in rows:
+        unique.setdefault(row["content_hash"], row)
+    chunks = list(unique.values())
+    size = len(chunks)
+    return (chunks if size <= 4 else [chunks[(size - 1) * index // 3] for index in range(4)]), size
