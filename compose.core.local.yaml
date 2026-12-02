@@ -27,7 +27,7 @@ services:
     ports: !override
       - "127.0.0.1:54466:443"
     volumes:
-      - ./openspec/tmp/core-local-caddy-logs:/var/log/caddy
+      - ./data/logs/core-local-caddy:/var/log/caddy
 
 volumes:
   core-snapshot:

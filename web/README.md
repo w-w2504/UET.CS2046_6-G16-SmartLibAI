@@ -45,7 +45,7 @@ $env:VITE_DEMO_MODE = "false"
 npm run dev -- --host localhost --port 3000 --strictPort
 ```
 
-Mở `http://localhost:3000/` trong tab mới. API docs ở `http://localhost:8000/docs`. `npm ci` là bước cài dependency theo lockfile khi môi trường chưa được chuẩn bị. Các lệnh trên dùng Python/dependency trong `.venv` hiện có; không dùng runner fixture trong openspec/tmp hoặc `dev:demo`.
+Mở `http://localhost:3000/` trong tab mới. API docs ở `http://localhost:8000/docs`. `npm ci` cài phụ thuộc theo lockfile. Các lệnh backend dùng môi trường Python trong `.venv`.
 
 Để Search chạy E5 thật, cần snapshot được kiểm nhận gồm `catalog.sqlite`, `books.faiss`, `mapping.jsonl`, `manifest.json` dưới `data/snapshots/<snapshot_id>/`, con trỏ `data/control/active.json` và model/tokenizer đúng revision trong cache `models/hub` của C08. Dependency encoder theo `pipeline/requirements-embedding.txt`. Thiếu kho hoặc model thì API trả 503; frontend khởi động được không đồng nghĩa Search/E5 đã sẵn sàng. Không đổi tên bundle C11/C14 nội bộ thành snapshot phục vụ.
 
@@ -75,8 +75,9 @@ Mở `http://localhost:3000/` trong tab mới. API docs ở `http://localhost:80
 - `/search`: Tìm sách theo nhu cầu với bộ lọc tác giả, thể loại và toàn văn.
 - `/books/:book_id`: Chi tiết — phối hợp P3.
 - `/library`: Tủ sách trên trình duyệt với ba mục Đã lưu, Yêu thích và Lịch sử đọc, có nút Đọc tiếp để mở chương gần nhất.
-- `/recommendations`: Gợi ý C27 — dùng tối đa 3 tác phẩm được yêu thích gần nhất, có bộ lọc, lý do từ API và thao tác ẩn/thử lại. Danh sách yêu thích được lưu trên trình duyệt riêng với sách đã lưu.
-- `/recommendations?similar=<book_id>&snapshot_id=<snapshot>`: Sách tương tự tạm, không thay sở thích đã lưu; có nút Dùng làm sở thích.
+- Trang chủ ưu tiên gợi ý theo tối đa ba tác phẩm được yêu thích gần nhất. Trình duyệt lưu sách yêu thích và sách đã lưu bằng hai danh sách riêng.
+- Chi tiết sách có kệ **Sách tương tự** và bộ lọc chỉ sách toàn văn.
+- Khi có snapshot mới, bấm **Tải dữ liệu mới** trong thông báo trên trang đang mở.
 - `/read/:book_id/:chapter_id`: Reader C18 trong layout chung, có mục lục, Trước/Sau và lỗi/thử lại riêng vùng đọc. `/read/:book_id` tải mục lục rồi chuyển sang chương đầu cùng snapshot.
 
 ### Kiểm tra Reader khi C02 chưa có chương
@@ -98,7 +99,7 @@ Các trang danh mục/chi tiết/gợi ý dùng API client chuyển giữa demo 
 
 Liên kết nội bộ giữ `snapshot_id` nếu đã có, kể cả mở bằng href; snapshot trên URL được ưu tiên khi gọi API thật. Health chỉ khởi tạo phiên chưa có snapshot, không tự chuyển snapshot đang dùng. Demo chỉ có một bộ C02 nên query snapshot trong demo dùng để thử giữ URL, không mô phỏng nhiều phiên bản dữ liệu. C27 bổ sung nút Tải dữ liệu mới trên Gợi ý và đối chiếu xung đột ID/work trước khi gửi theo mục 13.5.
 
-Chi tiết C27, optional fields trong `ai_library_v1`, điểm nối DetailPage cho P3, cấu hình snapshot P4 thật, lệnh kiểm thử và bằng chứng local: [documents/C27.md](../documents/C27.md). Khi Similar có tập ẩn tạm, client dùng POST Recommend vì GET Similar không nhận exclude; sở thích đã lưu vẫn giữ nguyên. Frontend không tự tính score/lý do hoặc suy eligibility.
+Khi Similar có tập ẩn tạm, client dùng POST Recommend vì GET Similar không nhận exclude. Sở thích đã lưu giữ nguyên. Điểm, lý do và điều kiện gợi ý do API cung cấp. [Cấu hình snapshot và chạy backend](../documents/DEPLOY.md)
 
 tabStorage kiểm tra cấu trúc trước khi dùng, báo trạng thái lưu lỗi và giữ lựa chọn trong bộ nhớ nếu sessionStorage không hoạt động. Điều hướng đặt focus vào vùng main; form tìm kiếm không lấy focus khỏi ô nhập khi nhận kết quả.
 

@@ -10,6 +10,38 @@ import tempfile
 from threading import local
 from time import monotonic, sleep
 
+if os.name == "nt":
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    _LOCKFILE_FAIL_IMMEDIATELY = 1
+    _LOCKFILE_EXCLUSIVE_LOCK = 2
+    _ERROR_LOCK_VIOLATION = 33
+
+    class _Overlapped(ctypes.Structure):
+        _fields_ = [
+            ("Internal", ctypes.c_size_t),
+            ("InternalHigh", ctypes.c_size_t),
+            ("Offset", wintypes.DWORD),
+            ("OffsetHigh", wintypes.DWORD),
+            ("hEvent", wintypes.HANDLE),
+        ]
+
+    _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    _lock_file_ex = _kernel32.LockFileEx
+    _lock_file_ex.argtypes = (
+        wintypes.HANDLE, wintypes.DWORD, wintypes.DWORD,
+        wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(_Overlapped),
+    )
+    _lock_file_ex.restype = wintypes.BOOL
+    _unlock_file_ex = _kernel32.UnlockFileEx
+    _unlock_file_ex.argtypes = (
+        wintypes.HANDLE, wintypes.DWORD, wintypes.DWORD,
+        wintypes.DWORD, ctypes.POINTER(_Overlapped),
+    )
+    _unlock_file_ex.restype = wintypes.BOOL
+
 
 ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 _locks = local()
@@ -68,8 +100,7 @@ def active_id(control: Path):
 def file_lock(path: Path, *, shared=False, timeout=10):
     """OS locks also protect API readers from another CLI/container's remove.
 
-    Windows byte locks serialize readers; POSIX permits shared readers. Nested
-    acquisition in the same thread reuses the lock and never upgrades it.
+    Nested acquisition in the same thread reuses the lock and never upgrades it.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     key = str(path.absolute())
@@ -87,16 +118,19 @@ def file_lock(path: Path, *, shared=False, timeout=10):
     locked = False
     try:
         if os.name == "nt":
-            import msvcrt
-            if stream.seek(0, 2) == 0:
-                stream.write(b"\0")
-                stream.flush()
+            handle = msvcrt.get_osfhandle(stream.fileno())
+            region = _Overlapped()
+            flags = _LOCKFILE_FAIL_IMMEDIATELY
+            if not shared:
+                flags |= _LOCKFILE_EXCLUSIVE_LOCK
+
             def acquire():
-                stream.seek(0)
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                if not _lock_file_ex(handle, flags, 0, 1, 0, ctypes.byref(region)):
+                    raise ctypes.WinError(ctypes.get_last_error())
+
             def release():
-                stream.seek(0)
-                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+                if not _unlock_file_ex(handle, 0, 1, 0, ctypes.byref(region)):
+                    raise ctypes.WinError(ctypes.get_last_error())
         else:
             import fcntl
             def acquire():
@@ -110,6 +144,8 @@ def file_lock(path: Path, *, shared=False, timeout=10):
                 locked = True
                 break
             except OSError as error:
+                if os.name == "nt" and error.winerror != _ERROR_LOCK_VIOLATION:
+                    raise
                 if monotonic() >= deadline:
                     raise TimeoutError("Snapshot đang được sử dụng hoặc đang chuyển phiên bản") from error
                 sleep(min(0.05, max(0, deadline - monotonic())))

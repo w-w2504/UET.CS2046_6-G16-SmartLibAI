@@ -22,6 +22,7 @@ export type ChapterDetail = Schemas['ChapterDetail'];
 export type ChaptersResponse = Schemas['ChaptersResponse'];
 export type ChapterDetailResponse = Schemas['ChapterDetailResponse'];
 export type Citation = Schemas['Citation'];
+export type QARequest = Schemas['QARequest'];
 export type QAResponse = Schemas['QAResponse'];
 export type HealthResponse = Schemas['HealthResponse'];
 export type ErrorResponse = Schemas['ErrorResponse'];

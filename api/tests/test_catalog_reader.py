@@ -62,9 +62,18 @@ def test_local_core_requires_loopback_and_preserves_fulltext_review(catalog, mon
     assert client.get("/api/v1/books").status_code == 503
 
     monkeypatch.setattr(settings, "PUBLIC_ORIGIN", "https://localhost:54466")
+    checks = []
+    validate = service.CatalogHandle.validate
+
+    def record_validation(handle, **kwargs):
+        checks.append(handle.snapshot_id)
+        return validate(handle, **kwargs)
+
+    monkeypatch.setattr(service.CatalogHandle, "validate", record_validation)
     response = client.get("/api/v1/books")
     assert response.status_code == 200 and response.json()["total"] == 2
     assert client.get(f"/api/v1/books/{BOOK_ID}/chapters").status_code == 200
+    assert checks == [fixture["snapshot_id"]]
     mutate(fixture, "UPDATE sources SET reviewed_at=NULL WHERE content_type='fulltext'")
     assert client.get(f"/api/v1/books/{BOOK_ID}/chapters").status_code == 503
 

@@ -38,6 +38,11 @@ function hashSeed(input: string): number {
   return hash >>> 0;
 }
 
+/** Shared by the closed cover and the reader's hardcover edge. */
+export function getBookPalette(bookId: string, title = ''): CoverPalette {
+  return COVER_PALETTES[hashSeed(bookId || title || 'smartlib') % COVER_PALETTES.length];
+}
+
 function CoverMotif({ index }: { index: number }) {
   switch (index % 6) {
     case 0:
@@ -117,11 +122,12 @@ export function BookCover({
 }: BookCoverProps) {
   const source = (coverUrl ?? url)?.trim() || null;
   const [failedSource, setFailedSource] = useState<string>();
+  const [loadedSource, setLoadedSource] = useState<string>();
   const hasImage = Boolean(source && source !== failedSource);
   const prefersReducedMotion = useReducedMotion();
 
   const seed = hashSeed(bookId || title || 'smartlib');
-  const palette = COVER_PALETTES[seed % COVER_PALETTES.length];
+  const palette = getBookPalette(bookId || '', title);
   const motifIndex = (seed >>> 3) % 6;
   const sharedLayoutId = bookId ? `book-cover-${bookId}` : undefined;
 
@@ -152,7 +158,10 @@ export function BookCover({
           src={source}
           alt={decorative ? '' : title}
           loading={variant === '3d' ? 'eager' : 'lazy'}
+          decoding="async"
+          onLoad={() => setLoadedSource(source)}
           onError={() => setFailedSource(source)}
+          style={{ opacity: loadedSource === source ? 1 : 0, transition: prefersReducedMotion ? 'none' : 'opacity 180ms ease-out' }}
           className="book-cover-img"
         />
       );

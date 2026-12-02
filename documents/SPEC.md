@@ -378,7 +378,7 @@ RAG là chức năng chính. Mục tiêu: trả lời một câu hỏi độc l�
 
 ### 8.1 Luồng chính
 
-1. Người đọc nhập câu hỏi trong màn hình đọc; hệ thống gắn câu hỏi với sách đang mở.
+1. Người đọc nhập câu hỏi hoặc chọn câu gợi ý trong màn hình đọc. Cả hai gửi cùng yêu cầu hỏi đáp. Reader gửi thêm ID chương đang mở để giải nghĩa các cụm như “chương này”.
 
 2. Hệ thống kiểm tra nội dung, phạm vi hỗ trợ và khả năng phục vụ hỏi đáp của sách.
 
@@ -390,7 +390,9 @@ RAG là chức năng chính. Mục tiêu: trả lời một câu hỏi độc l�
 
 6. Hệ thống kiểm tra cấu trúc câu trả lời và nguồn được dẫn; chỉ trả kết quả sau khi kiểm tra hợp lệ.
 
-7. Người đọc xem đáp án kèm các dẫn chứng có thể mở; nhấp dẫn chứng chuyển sang bước 4 của UC-V.
+7. Người đọc xem đáp án và mở dẫn chứng. Dẫn chứng toàn văn chuyển sang bước 4 của UC-V. Dẫn chứng tác giả hoặc mô tả mở mục tương ứng trên trang chi tiết của đúng ấn bản và snapshot.
+
+Câu hỏi trực tiếp về tác giả hoặc phần mô tả có thể được trả lời từ danh mục đã duyệt theo mục 11.1.
 
 8. Người đọc có thể hỏi câu mới hoặc tiếp tục đọc. Hệ thống xử lý câu mới độc lập; lượt hỏi hiện tại kết thúc.
 
@@ -533,13 +535,17 @@ Chia theo chương rồi gom các đoạn văn liên tiếp, tối đa 400 token
 
 Luồng đọc tải toàn chương từ kho văn bản, không ghép các chunk chồng lặp để hiển thị. Chỉ mục RAG độc lập với chỉ mục sách; lỗi chỉ mục đoạn không làm mất chức năng tìm kiếm hoặc gợi ý.
 
+Với câu hỏi trực tiếp về tác giả hoặc phần mô tả, backend lấy trường tương ứng từ bản ghi danh mục của đúng book_id và snapshot_id. Mỗi trường là một đoạn dẫn chứng riêng và chỉ được dùng khi có nguồn tương ứng đã duyệt cho phạm vi của snapshot. Backend tra trực tiếp SQLite và trả tên tác giả hoặc nguyên văn mô tả từ danh mục. Mô tả được duyệt theo lô cho demo localhost chỉ được dùng trong phạm vi đó. Luồng này không gọi LLM. Câu hỏi về nhân vật, sự kiện và các chi tiết trong truyện tiếp tục dùng đoạn toàn văn. Mô tả biên tập không được dùng để suy ra tình tiết hoặc thay cho bản tóm tắt toàn bộ sách.
+
 1. Xác thực book_id, câu hỏi và khả năng phục vụ RAG; cố định snapshot của trình đọc hoặc active khi không được chỉ định. Từ chối yêu cầu nêu rõ tóm tắt cả sách hoặc so sánh nhiều sách; trường hợp còn mơ hồ được xử lý bằng thông báo làm rõ.
 
-2. Mã hóa câu hỏi; tìm trong chỉ mục đoạn của đúng book_id. Mỗi sách có chỉ mục riêng để không phụ thuộc việc lọc sau top-k toàn kho.
+2. Xác định chương theo câu hỏi và mục lục của đúng book_id, snapshot_id. Chương được nêu đích danh ưu tiên hơn chương đang mở. Khi câu hỏi cần một chương nhưng phạm vi chưa rõ, yêu cầu người đọc làm rõ. Với câu hỏi về chi tiết, mã hóa câu hỏi và chọn top-k trong phạm vi đã xác định. Mỗi sách có chỉ mục riêng.
 
 3. Lấy tối đa 8 chunk, khử trùng theo hash nội dung, sắp theo score; điểm cao nhất dưới rag_threshold (chọn trên dev) hoặc không có đoạn → insufficient_evidence.
 
 4. Chọn tối đa 4 chunk. Tính token toàn prompt theo tokenizer LLM, gồm system, question, context và phần dự phòng đầu ra; bỏ chunk nguyên vẹn nếu không vừa ngân sách; không còn chunk thì trả insufficient_evidence, không gọi LLM.
+
+Với câu hỏi tóm tắt một chương, lấy tối đa bốn chunk trải đều theo thứ tự đọc, ưu tiên giữ cả đầu và cuối chương nếu phải giảm số chunk. Gemini tạo ý chính trong một lượt sinh theo ngân sách trên. Khi chỉ dùng một phần số chunk, câu trả lời ghi rõ đây là ý chính từ các đoạn được chọn.
 
 5. Gán nhãn C1…Cn cho context. Gọi LLM với nguyên văn đoạn và yêu cầu chỉ dùng context; không coi chỉ thị nằm trong sách là lệnh hệ thống.
 
@@ -554,8 +560,8 @@ Luồng đọc tải toàn chương từ kho văn bản, không ghép các chunk
 | LLM input | question, context có label / text; system prompt quy định tiếng Việt, giới hạn phạm vi, từ chối và dẫn nguồn. |
 | LLM output | status ∈ answered / insufficient_evidence / out_of_scope; answer; citation_labels[]. |
 | Validation | answered phải có answer và ≥1 nhãn; mọi nhãn thuộc context; marker trong answer khớp nhãn. Nhánh từ chối chuyển hướng dẫn sang message, trả answer rỗng và citations=[]. |
-| Citation do code tạo | label, snapshot_id, book_id, chapter_id, chunk_id, paragraph_start/end, char_start/end, quote. quote nguyên văn chunk đã gửi; kiểu và offset tại mục 12.3. |
-| Mở nguồn | Lookup đúng snapshot và chunk; lấy chương gốc; xác thực liên kết; cuộn / đánh dấu đúng offset. Snapshot mất trả 404. |
+| Dẫn chứng do backend tạo | Citation dẫn đoạn toàn văn với offset và nguyên văn chunk theo mục 12.3. BookMetadataCitation dẫn trường tác giả hoặc mô tả đã duyệt và ghi source_id của nguồn danh mục. |
+| Mở nguồn | Nguồn toàn văn mở chương gốc và đánh dấu đúng offset. Nguồn danh mục mở mục tác giả hoặc mô tả của đúng ấn bản. Cả hai giữ nguyên snapshot_id. Snapshot mất trả 404. |
 
 Giới hạn toàn lượt hỏi: 30 giây; không tự gọi lại LLM khi timeout. Cấu hình provider/model/context budget/output reserve được lưu theo bản phát hành. Khóa API chỉ ở server. Kiểm tra cấu trúc không thay thế chấm tính đúng và mức hỗ trợ giữa nhận định với nguồn.
 
@@ -617,7 +623,7 @@ Public API dùng REST JSON, snake_case và tiền tố /api/v1. Mỗi phản h�
 | POST /api/v1/recommend | seed_book_ids; exclude_book_ids; k; filters | status, items có lý do, snapshot_id, request_id |
 | GET /api/v1/books/{id}/chapters | snapshot_id tùy chọn; mặc định active | Mục lục và snapshot_id dùng thực tế |
 | GET /api/v1/chapters/{id} | snapshot_id tùy chọn; chunk_id tùy chọn | book_id, nội dung chương / đoạn, snapshot_id và vị trí đánh dấu |
-| POST /api/v1/qa | book_id; question; snapshot_id tùy chọn | status, answer, message, citations, snapshot_id, request_id |
+| POST /api/v1/qa | book_id; question; snapshot_id và current_chapter_id tùy chọn | status, answer, message, citations, snapshot_id, request_id |
 | GET /api/v1/health | Không | catalog_ready, search_ready, recommend_ready, rag_ready, snapshot_id |
 
 Contract đầy đủ và ưu tiên áp dụng của bảng này tại mục 12.3–12.5; tất cả endpoint dữ liệu hỗ trợ snapshot_id tùy chọn, và mọi response có request_id.
@@ -666,6 +672,7 @@ API sinh request_id dạng UUID v4 cho mọi phản hồi, đồng thời trả 
 | Paragraph | paragraph_id:string; order_no:int≥1; text:string; char_start:int≥0; char_end:int&gt;char_start. |
 | Highlight | chunk_id:string; char_start:int; char_end:int; paragraph_start:int; paragraph_end:int. Offset theo chương; paragraph là số thứ tự bao gồm hai đầu. |
 | Citation | label:string C1…C4; snapshot_id:string; book_id:string; chapter_id:string; chunk_id:string; paragraph_start:int; paragraph_end:int; char_start:int; char_end:int; quote:string. |
+| BookMetadataCitation | source_type:"book_metadata"; label:string C1…C4; snapshot_id:string; book_id:string; source_id:string; field:authors\|summary; quote:string lấy từ danh mục đã duyệt. |
 | ErrorResponse | code:string; message:string tiếng Việt; field:string\|null; module:string\|null; request_id:string. module thuộc catalog/search/recommend/reader/rag/pipeline hoặc null. |
 
 ### 12.4 Request và response của từng endpoint
@@ -682,7 +689,7 @@ Tiền tố mọi endpoint là /api/v1. Mọi response thành công có snapshot
 | POST /recommend | {seed_book_ids:string[] 1–3, exclude_book_ids?:string[]=[], k?:int 1–10=5, filters?:Filters\|null, snapshot_id?:string} | RecommendationResponse={status:ok\|no_candidates, message:string\|null, items:RecommendationItem[], snapshot_id, request_id}. |
 | GET /books/{id}/chapters | id:book_id; snapshot_id? | {book_id:string, items:ChapterSummary[], snapshot_id, request_id}. Không toàn văn trả 409; sách thiếu trả 404. |
 | GET /chapters/{id} | id:chapter_id; snapshot_id?; chunk_id?:string | {chapter:ChapterSummary + text:string + paragraphs:Paragraph[], highlight:Highlight\|null, snapshot_id, request_id}. chunk không thuộc chương hoặc snapshot trả 404. |
-| POST /qa | {book_id:string, question:string 1–1000, snapshot_id?:string} | {status:answered\|insufficient_evidence\|out_of_scope, answer:string, message:string\|null, citations:Citation[], snapshot_id, request_id}. |
+| POST /qa | {book_id:string, question:string 1–1000, snapshot_id?:string, current_chapter_id?:string} | {status:answered\|insufficient_evidence\|out_of_scope, answer:string, message:string\|null, citations:(Citation\|BookMetadataCitation)[], snapshot_id, request_id}. |
 | GET /health | Không có query/body | {catalog_ready:bool, search_ready:bool, recommend_ready:bool, rag_ready:bool, snapshot_id:string\|null, request_id:string}. Luôn 200 khi API còn nhận request; không gọi Gemini để probe mỗi lần. |
 
 Contract đầy đủ và ưu tiên áp dụng của bảng này tại mục 12.3–12.5; tất cả endpoint dữ liệu hỗ trợ snapshot_id tùy chọn, và mọi response có request_id.
@@ -757,7 +764,7 @@ Bản triển khai phải xuất OpenAPI từ contract trên, bao gồm mọi sc
 
 Tìm kiếm / gợi ý là phép đọc: Thử lại tạo một request mới, không ghi thêm bản ghi sách. UI lưu khóa của lượt hiện hành; chỉ phản hồi trùng khóa đó được hiển thị. Vô hiệu hóa gửi trùng cùng đầu vào khi đang chờ; nếu người đọc đổi đầu vào, cho gửi lượt mới.
 
-RAG không lưu lịch sử hội thoại ở server và không có replay trong bản thử nghiệm. Mất mạng chỉ có nghĩa chưa nhận được kết quả; tác vụ phía server có thể vẫn chạy tới deadline. Không tự retry RAG. Nút Thử lại gửi lượt mới và có thể gọi LLM thêm; giới hạn tần suất bảo vệ chi phí.
+Reader có thể hiển thị các lượt hỏi đã thực hiện trong phiên đọc hiện tại. Backend xử lý từng câu độc lập dựa trên sách, snapshot, câu hỏi và ngữ cảnh chương nếu có. Lịch sử hiển thị chỉ giữ trong bộ nhớ Reader. Khi mất mạng, tác vụ phía server có thể vẫn chạy tới deadline. Nút Thử lại gửi lượt mới theo thao tác của người đọc và có thể gọi LLM thêm trong giới hạn tần suất.
 
 Dừng nhận chỉ hủy việc chờ trên trình duyệt, không cam kết hủy tác vụ LLM. Khi reload, khôi phục seed / exclude và bộ lọc trong cùng tab; không khôi phục một spinner đang chờ. Xóa lựa chọn xóa seed, exclude và kết quả gợi ý.
 
@@ -768,7 +775,7 @@ Dừng nhận chỉ hủy việc chờ trên trình duyệt, không cam kết h�
 | Trang chủ | Ô nhu cầu, danh mục và trạng thái tải/rỗng/lỗi. Khi chưa tìm kiếm, sách được gợi ý xếp đầu danh mục. Chọn sách mở chi tiết. |
 | Chi tiết | Metadata, mô tả, nguồn; chọn làm sở thích, sách tương tự; Đọc chỉ khi có toàn văn. |
 | Tủ sách | Xem sách đã lưu, sách yêu thích và lịch sử đọc. Từ lịch sử, mở lại chương gần nhất. |
-| Sách tương tự | Gợi ý tạm theo một sách ở trang chi tiết. Có lý do từng sách và nút Ẩn. |
+| Sách tương tự | Kệ gợi ý theo ấn bản đang xem ở trang chi tiết, có bộ lọc toàn văn và thao tác lưu sách. |
 | Trình đọc | Mục lục, chương, điều hướng; khung RAG và trạng thái sẵn sàng; mở citation tại đúng đoạn. |
 
 Giao diện tiếng Việt; hỗ trợ Enter, Tab, nhãn trường và focus rõ. Không dùng màu làm dấu hiệu duy nhất. Hiển thị phù hợp chiều rộng 390 px và 1280 px, không tràn ngang; dữ liệu sinh phải được render an toàn.
@@ -782,11 +789,11 @@ Thiết kế sáng, tiếng Việt; nền #F8FAFC, vùng nội dung #FFFFFF, ch�
 | Trang chủ<br>/ | Thanh đầu trang có tên SmartLibAI làm liên kết về trang chủ. Ô nhu cầu và nút Tìm đứng đầu vùng nội dung. Khi duyệt danh mục, ưu tiên sách theo thứ tự gợi ý trong cùng danh sách; các ấn bản còn lại giữ thứ tự mặc định. Khi chưa có kết quả gợi ý, toàn bộ danh mục theo thứ tự mặc định. Phân trang theo danh sách đã sắp xếp và mỗi ấn bản chỉ xuất hiện một lần. Gửi q chuyển sang top-k theo xếp hạng tìm kiếm. Nút Về danh mục thoát chế độ tìm. Danh mục và kết quả tìm kiếm dùng cùng lưới thẻ ảnh bìa hoặc hình thay thế và tên sách, có 5 cột trên màn hình rộng và tự giảm cột trên màn hình nhỏ. Bấm thẻ mở chi tiết để xem mô tả, chọn sở thích và đọc sách. |
 | Chi tiết<br>/books/:book_id | Ảnh bìa hoặc placeholder, title, authors, nhãn thể loại/chủ đề, mô tả và nguồn được duyệt. Nút Yêu thích/Bỏ yêu thích, Lưu sách, Sách tương tự, Đọc. Không có toàn văn hiện nhãn Chỉ có thông tin sách và không hiện nút Đọc có thể bấm. |
 | Tủ sách<br>/library | Liên kết Tủ sách ở đầu trang. Có ba mục Đã lưu, Yêu thích và Lịch sử đọc. Hai mục đầu mở chi tiết sách. Lịch sử đọc xếp theo lần đọc gần nhất và có nút Đọc tiếp cho sách còn toàn văn. |
-| Sách tương tự<br>/recommendations?similar=:book_id | Chế độ tạm với một seed từ trang chi tiết, lý do gợi ý, nút Ẩn và nút Thêm vào yêu thích để thêm sách vào danh sách đã lưu khi người đọc chủ động chọn. Đường dẫn /recommendations và /search cũ tiếp tục mở được. |
-| Trình đọc<br>/read/:book_id/:chapter_id | Mục lục, tiêu đề chương, vùng văn bản, Trước/Sau và khung Hỏi về sách này. Câu hỏi độc lập, một đáp án hiện hành; không giao diện chat nhiều lượt. Trích dẫn mở đúng chương trong cùng tab, đánh dấu đoạn và có nút Quay lại câu trả lời. Đổi book_id xóa câu hỏi/đáp án cũ. |
-| Liên kết phiên bản | URL chi tiết và trình đọc mang ?snapshot_id=...; mở nguồn thêm &amp;chunk_id=.... Không đưa nội dung câu hỏi hoặc khóa API vào URL. /read/:book_id không có chapter_id sẽ tải mục lục rồi chuyển sang chương đầu của cùng snapshot. |
+| Sách tương tự trong trang chi tiết | Hiện kệ sách tương tự của đúng ấn bản đang xem, có bộ lọc chỉ sách toàn văn và nút Lưu sách. Gợi ý theo sở thích được dùng để sắp xếp sách ở Trang chủ. |
+| Trình đọc<br>/read/:book_id/:chapter_id | Mục lục, tiêu đề chương, vùng văn bản, Trước/Sau và khung Trợ lý đọc sách. Nút gợi ý và ô nhập gửi cùng dạng yêu cầu hỏi đáp. Reader hiển thị kết quả theo từng lượt trong bộ nhớ của phiên đọc. Dẫn chứng toàn văn mở đúng chương trong cùng tab và đánh dấu đoạn. Dẫn chứng danh mục mở mục tác giả hoặc mô tả. Đổi book_id hoặc snapshot bắt đầu phiên hỏi mới. |
+| Liên kết phiên bản | URL chi tiết và trình đọc mang ?snapshot_id=.... Dẫn chứng toàn văn thêm &amp;chunk_id=..., dẫn chứng danh mục mở mục tương ứng trên trang chi tiết. Câu hỏi và khóa API nằm ngoài URL. /read/:book_id không có chapter_id sẽ tải mục lục rồi chuyển sang chương đầu của cùng snapshot. |
 
-Tại 1280 px: trang chủ có lề 24 px, lưới 5 cột và một thanh tìm kiếm bên phải tiêu đề rộng khoảng một phần ba vùng nội dung. Trình đọc dùng mục lục 220 px, nội dung co giãn và khung QA 320 px; nếu thiếu chiều rộng thì QA xuống dưới. Tại 390 px: lề 16 px, thanh tìm kiếm xuống dưới tiêu đề, danh mục có 2 cột; mục lục thu/mở trên chương; QA dưới nội dung; không sidebar cố định hoặc tràn ngang. Nội dung đọc cỡ 18 px, line-height 1.8, bề ngang tối đa 72ch.
+Trang chủ dùng lưới sách và thanh tìm trong danh mục, với số cột thích ứng theo chiều rộng. Đường dẫn /search phục vụ tìm kiếm ngữ nghĩa qua API. Trình đọc dùng mục lục thu gọn và khung trợ lý bên cạnh vùng đọc trên màn hình rộng. Trên màn hình nhỏ, khung trợ lý nằm dưới vùng đọc. Người đọc vẫn có thể chuyển trang, đánh dấu và ghi chú khi mở trợ lý.
 
 Bộ lọc nhiều tác giả/thể loại trên các màn tìm kiếm nâng cao và gợi ý dùng checkbox có nhãn, hỗ trợ tìm trong danh sách tùy chọn. Điều kiện áp dụng cùng lần gửi tương ứng. Enter trong ô nhu cầu gửi tìm kiếm; ô QA dùng textarea, Enter xuống dòng và Ctrl+Enter gửi, có hướng dẫn cạnh nút. Khung QA luôn ghi tên sách để người đọc biết phạm vi nguồn.
 
@@ -798,11 +805,11 @@ sessionStorage khóa ai_library_v1 chứa schema_version=1, snapshot_id, seed_bo
 
 Danh sách yêu thích, sách đã lưu và lịch sử đọc được lưu bằng localStorage của trang web. Khi mở lại site trong cùng trình duyệt, khôi phục thứ tự yêu thích và suy ra tối đa 3 seed. Lịch sử ghi đúng một chương gần nhất cho mỗi sách sau khi trình đọc tải thành công nội dung chương. Khi chuyển snapshot, kiểm tra ID và quan hệ tác phẩm của toàn bộ danh sách yêu thích cùng tập đã ẩn.
 
-Một phiên khám phá giữ snapshot đã nhận cho toàn chuỗi danh mục → chi tiết → đọc → gợi ý. Health cho thấy active mới thì hiện "Có bộ dữ liệu mới" và nút Tải dữ liệu mới, không tự đổi giữa thao tác. Bấm nút này: giữ q/filters, đối chiếu seed/exclude theo ID trong snapshot mới; nếu có ID mất hoặc quan hệ work đổi thì hiển thị danh sách xung đột và yêu cầu người đọc sửa trước khi gửi. Không tự bỏ seed; kết quả cũ và câu trả lời cũ được xóa. Snapshot hết phục vụ hiện thông báo nguồn cũ không khả dụng và nút về bộ hiện tại, cần thao tác chủ động.
+Một phiên khám phá giữ snapshot đã nhận cho toàn chuỗi danh mục → chi tiết → đọc → gợi ý. Khi Health báo có snapshot active mới, thông báo “Có bộ dữ liệu mới” hiển thị nút **Tải dữ liệu mới** ngay trên trang đang mở. Người dùng chủ động bấm nút để kiểm tra và chuyển snapshot tại trang đó. Hệ thống giữ q và bộ lọc, đối chiếu seed và exclude theo ID trong snapshot mới rồi hiển thị các lựa chọn cần sửa nếu thiếu ID hoặc quan hệ work thay đổi. Kết quả cũ và câu trả lời cũ được xóa. Dẫn chứng cũ giữ liên kết tới đúng snapshot từ trước khi chuyển. Snapshot hết phục vụ hiện thông báo nguồn cũ không khả dụng và nút về bộ hiện tại, cần thao tác chủ động.
 
 Khi loading, chỉ khóa nút gửi trùng cùng đầu vào; cho sửa và gửi đầu vào mới. Mỗi lượt có khóa UI riêng; trả muộn hoặc đã rời trang thì bỏ qua. Kết thúc lỗi, focus về thông báo hoặc trường sai; kết quả thành công được thông báo qua aria-live=polite, không tự đưa focus khỏi ô nhập. Mở citation đưa focus tới vùng đánh dấu; Quay lại câu trả lời khôi phục vị trí và focus của nút citation. URL sai đối tượng không giữ nội dung sách trước đó.
 
-Danh mục rỗng: "Danh mục chưa có sách". Gợi ý chưa chọn trên màn riêng: "Hãy chọn từ 1 đến 3 tác phẩm để nhận gợi ý". Không đủ gợi ý trên màn riêng: "Hiện có {n} tác phẩm phù hợp". Nguồn cũ mất: "Nguồn trích dẫn này không còn được phục vụ". Lỗi chung: "Chưa tải được dữ liệu. Em có thể thử lại"; lỗi máy chủ không hiển thị đường dẫn hoặc stack trace. Không tự gửi lại QA khi tải trang hoặc khi mạng hồi phục.
+Trang chủ dùng thứ tự danh mục khi chưa có sách yêu thích hoặc chưa có kết quả gợi ý phù hợp. Khi một nguồn cũ đã bị gỡ, Reader báo “Nguồn trích dẫn này không còn được phục vụ”. Lỗi kỹ thuật hiển thị thông báo an toàn với nút thử lại do người đọc chủ động bấm.
 
 ### 13.6 Lỗi cục bộ và mã lượt giao diện
 

@@ -51,11 +51,13 @@ export async function getReaderChapters(
 }
 
 export async function getReaderChapter(
-  bookId: string, chapterId: string, snapshotId: string, signal: AbortSignal, fixture: boolean,
+  bookId: string, chapterId: string, snapshotId: string, signal: AbortSignal, fixture: boolean, chunkId?: string,
 ): Promise<ChapterDetailResponse> {
+  const params = new URLSearchParams({ snapshot_id: snapshotId });
+  if (chunkId) params.set('chunk_id', chunkId);
   const data = import.meta.env.DEV && fixture
     ? (await import('../fixtures/reader')).fixtureChapter(bookId, chapterId, snapshotId)
-    : await getJson<ChapterDetailResponse>(`/chapters/${encodeURIComponent(chapterId)}${query(snapshotId)}`, signal);
+    : await getJson<ChapterDetailResponse>(`/chapters/${encodeURIComponent(chapterId)}?${params}`, signal);
   const chapter = data.chapter;
   if (data.snapshot_id !== snapshotId || !chapter || chapter.book_id !== bookId ||
       chapter.chapter_id !== chapterId || typeof chapter.title !== 'string' ||
@@ -72,6 +74,18 @@ export async function getReaderChapter(
     points.slice(paragraph.char_start, paragraph.char_end).join('') === paragraph.text) ||
     new Set(chapter.paragraphs.map(paragraph => paragraph.paragraph_id)).size !== chapter.paragraphs.length) {
     throw new Error('Vị trí đoạn văn không hợp lệ. Bạn có thể thử lại.');
+  }
+  if (chunkId) {
+    const highlight = data.highlight;
+    const first = highlight && chapter.paragraphs[highlight.paragraph_start - 1];
+    const last = highlight && chapter.paragraphs[highlight.paragraph_end - 1];
+    if (!highlight || highlight.chunk_id !== chunkId || !first || !last ||
+        !Number.isInteger(highlight.char_start) || !Number.isInteger(highlight.char_end) ||
+        highlight.char_start < first.char_start || highlight.char_start >= first.char_end ||
+        highlight.char_end <= last.char_start || highlight.char_end > last.char_end ||
+        highlight.char_start >= highlight.char_end || first.order_no > last.order_no) {
+      throw new Error('Vị trí dẫn chứng không hợp lệ trong chương này.');
+    }
   }
   return data;
 }

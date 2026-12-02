@@ -124,6 +124,66 @@
         "title": "BookDetailResponse",
         "type": "object"
       },
+      "BookMetadataCitation": {
+        "additionalProperties": false,
+        "description": "Dẫn chứng từ nguồn danh mục đã duyệt của ấn bản đang đọc.",
+        "properties": {
+          "book_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Book Id",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "authors",
+              "summary"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "label": {
+            "pattern": "^C[1-4]$",
+            "title": "Label",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "source_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_type": {
+            "const": "book_metadata",
+            "title": "Source Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_type",
+          "label",
+          "snapshot_id",
+          "book_id",
+          "source_id",
+          "field",
+          "quote"
+        ],
+        "title": "BookMetadataCitation",
+        "type": "object"
+      },
       "BookSource": {
         "additionalProperties": false,
         "description": "Thông tin nguồn và căn cứ bản quyền đã duyệt.",
@@ -902,6 +962,13 @@
             "title": "Book Id",
             "type": "string"
           },
+          "current_chapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Current Chapter Id",
+            "type": "string"
+          },
           "question": {
             "maxLength": 1000,
             "minLength": 1,
@@ -933,7 +1000,14 @@
           },
           "citations": {
             "items": {
-              "$ref": "#/components/schemas/Citation"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Citation"
+                },
+                {
+                  "$ref": "#/components/schemas/BookMetadataCitation"
+                }
+              ]
             },
             "title": "Citations",
             "type": "array"

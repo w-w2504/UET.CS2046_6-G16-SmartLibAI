@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Request, HTTPException
 from src.schemas.qa import QARequest, QAResponse
-from src.services.snapshot import snapshot_service
+from src.services.catalog import CatalogError
 
 from src.routes.contract import errors, query_boundary, require_valid_boundary
 
@@ -11,21 +11,20 @@ router = APIRouter(tags=["Evidence-grounded RAG QA"])
 async def ask_question(payload: QARequest, request: Request) -> QAResponse:
     """Hỏi đáp có dẫn chứng trong đúng 1 ấn bản (Mục 11 & Mục 12.4)."""
     require_valid_boundary(request)
-    req_id = getattr(request.state, "request_id", "unknown")
-    sid = payload.snapshot_id or snapshot_service.active_snapshot_id
-    
-    if not sid or not snapshot_service.is_rag_ready():
-        raise HTTPException(
-            status_code=503,
-            detail={"code": "service_unavailable", "message": "Hỏi đáp tạm không khả dụng do hệ thống chưa sẵn sàng", "module": "rag"}
-        )
+    from src.services.gemini_adapter import GeminiError
+    from src.services.rag_qa import qa_service
 
-    return QAResponse(
-        status="insufficient_evidence",
-        answer="",
-        message="Chưa tìm được đoạn đủ căn cứ để trả lời",
-        citations=[],
-        snapshot_id=sid,
-        request_id=req_id,
-    )
+    try:
+        return await qa_service.answer(
+            payload, request.state.request_id, request.client.host if request.client else "unknown",
+            request.state.qa_deadline,
+        )
+    except CatalogError as error:
+        raise CatalogError(error.status, error.code, error.message, error.field, module="rag") from None
+    except GeminiError as error:
+        headers = {"Retry-After": str(error.retry_after)} if error.retry_after is not None else None
+        raise HTTPException(
+            status_code=error.status_code, headers=headers,
+            detail={"code": error.code, "message": str(error), "module": "rag"},
+        ) from None
 

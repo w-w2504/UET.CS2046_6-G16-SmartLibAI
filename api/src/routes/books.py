@@ -53,7 +53,12 @@ def get_book_detail(id: Identifier, request: Request, snapshot_id: Identifier | 
     """Lấy chi tiết một sách theo book_id (Mục 12.4)."""
     require_valid_boundary(request)
     with catalog(snapshot_id) as handle:
-        return {"book": handle.detail(id), "snapshot_id": handle.snapshot_id, "request_id": request.state.request_id}
+        book = handle.detail(id)
+        if book["has_fulltext"] and handle.manifest["counts"]["vector_count"].get(f"chunks:{id}"):
+            from src.services.rag_qa import qa_service
+
+            book["rag_available"] = qa_service.is_book_available(handle, id)
+        return {"book": book, "snapshot_id": handle.snapshot_id, "request_id": request.state.request_id}
 
 
 @router.get("/facets", response_model=FacetsResponse, responses=errors(404, 503, 504), dependencies=query_boundary("snapshot_id"))

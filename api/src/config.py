@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     
     # Gemini LLM Config
     GEMINI_API_KEY: Optional[str] = None
+    LLM_BASE_URL: Optional[str] = None
     LLM_MODEL: str = "gemini-3.5-flash-lite"
     LLM_PROVIDER: str = "gemini_developer"
     LLM_BILLING_MODE: str = "free_only"

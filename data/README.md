@@ -9,7 +9,7 @@
 | Danh mục, Search và Recommendation | `groups.search_r8.snapshot` | 289 ấn bản có vector, 286 đủ điều kiện tìm và gợi ý trong demo nội bộ |
 | Reader | `groups.reader_demo.snapshot` | `reader-demo-v1`, 20 tác phẩm, 1.020 mục đọc, phạm vi localhost tại Việt Nam |
 
-Catalog chính là đầu vào để biên tập. API đọc SQLite và FAISS đã đóng băng trong từng snapshot. Khi thay catalog phục vụ, cần build snapshot mới và kiểm lại mapping, quyền nguồn và hash. Mỗi snapshot có `manifest.json` riêng theo [SPEC 14.6](../documents/SPEC.md), đi cùng dữ liệu khi nạp hoặc khôi phục. Các mã như `p4-w03-c38-reviewed-r8-20261122` bên trong `snapshot/` là ID mà API và SQLite cùng sử dụng. Xem [cách chạy demo](../documents/DEMO.md) và [hồ sơ nguồn Reader](archive/input/reader/integrated-20/NOTICE.md).
+Catalog chính là đầu vào để biên tập. API đọc SQLite và FAISS đã đóng băng trong từng snapshot. Khi thay catalog phục vụ, cần build snapshot mới và kiểm lại mapping, quyền nguồn và hash. Mỗi snapshot có `manifest.json` riêng, đi cùng dữ liệu khi nạp hoặc khôi phục. Tên thư mục snapshot là ID mà API và SQLite cùng sử dụng. [Hướng dẫn triển khai](../documents/DEPLOY.md) · [Hồ sơ nguồn Reader](archive/input/reader/integrated-20/NOTICE.md)
 
 ## Cấu trúc dữ liệu
 
@@ -30,17 +30,8 @@ Chạy `python pipeline/scripts/verify_p4_week3.py --component demo` để đố
 
 - `reader-demo-v1` được tạo từ bản Reader đã nghiệm thu bằng cách đổi ID trên bản sao SQLite, kiểm toàn bộ bản ghi và tính lại hash. Bản trước nằm trong `archive/demo/reader/` để truy vết và khôi phục. [Manifest chung](manifest.json)
 - Khi cập nhật nội dung Reader, build với ID mới bằng lệnh ở mục bên dưới. Producer từ chối ghi đè snapshot đã có. Khi chạy demo, API nạp bản snapshot được mount tại `/data/snapshots`. [Producer Reader](../pipeline/ai_library/reader_snapshot.py)
-- Thư mục cũ được giữ cho đến khi người vận hành dọn. `ai-library remove --snapshot ID --confirm-snapshot ID` xóa thật, chặn snapshot active, đang chờ kích hoạt hoặc đang được API đọc/nạp bằng khóa dùng chung trên volume control. [SPEC 14.6](../documents/SPEC.md)
-
-### Kiểm định và chuyển phiên bản
-
-`ai-library validate --snapshot ID` kiểm schema SQLite, nguồn, offset, hash tất cả artefact, mapping và các chỉ mục FAISS; chỉ khi đạt mới ghi trạng thái validated cùng hash manifest vào `control/snapshots_registry.json`. Không sửa snapshot đã phát hành; thay đổi dữ liệu phải dùng ID mới.
-
-Sau validate, chạy `ai-library activate --snapshot ID` hoặc `ai-library rollback --snapshot ID`. Hai lệnh gửi yêu cầu có operation ID và active dự kiến, rồi chờ tối đa 60 giây. API Uvicorn một worker đang chạy sẽ đọc yêu cầu mỗi giây, kiểm lại snapshot, nạp thử index và encoder nếu có vector sách, rồi atomic replace `active.json` khi đạt. Nạp lỗi giữ active cũ. Nếu hết thời gian chờ, kiểm tra `activation_result.json`, log API và `active.json` trước khi gửi lại; timeout không có nghĩa yêu cầu đã bị hủy. API phải dùng cùng snapshot/control volume với CLI; chế độ `SMARTLIBAI_DEMO_SNAPSHOT` cố định không xử lý yêu cầu này.
-
-Các lệnh dùng khóa hệ điều hành trong `control/locks/` để phối hợp giữa API và pipeline. Giữ thư mục control read-write và dùng cùng volume ở hai container. `list-snapshots` hiển thị trạng thái staged/validated/active/retired; sau restart trạng thái active được đối chiếu lại từ `active.json`.
-
-Ba tệp catalog/registry/review của bộ `integrated-20` được cố định LF trên mọi hệ điều hành; hash trong manifest chung mô tả byte LF thực lưu trong Git. Các hash nguồn lịch sử bên trong snapshot và hồ sơ bàn giao cũ được giữ nguyên để truy vết lần build gốc.
+- Giữ snapshot cũ để rollback. Chỉ dọn snapshot khi đã xác nhận không active, không đang nạp và không còn request sử dụng. [Cập nhật và khôi phục](../documents/DEPLOY.md#cập-nhật-và-khôi-phục)
+- `ai-library validate --snapshot ID` kiểm SQLite, hash, mapping và FAISS. `activate` và `rollback` chờ API xác nhận trên cùng thư mục control. Khi hết thời gian chờ, kiểm `activation_result.json`, `active.json` và log API trước khi gửi lại.
 
 ## Build snapshot Reader
 
@@ -71,7 +62,7 @@ $env:SMARTLIBAI_CORE_MODELS = "$PWD\models"
   --output-dir data/snapshots/local-core-v2
 ```
 
-Ảnh Docker API đọc snapshot gộp khi `SMARTLIBAI_LOCAL_CORE=true` và `PUBLIC_ORIGIN` trỏ tới loopback. Sau khi build, nạp snapshot vào Docker theo hướng dẫn demo. [Nạp và chạy snapshot gộp](../documents/DEMO.md#chạy-bản-gộp-bằng-docker)
+Ảnh Docker API đọc snapshot gộp khi `SMARTLIBAI_LOCAL_CORE=true` và `PUBLIC_ORIGIN` trỏ tới loopback. [Nạp và chạy snapshot gộp](../documents/DEPLOY.md#chạy-docker-trên-localhost)
 
 ### Đối chiếu ba ấn bản cuối
 

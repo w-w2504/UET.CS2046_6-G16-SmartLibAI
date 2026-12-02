@@ -1,6 +1,6 @@
 # SmartLibAI Demo v1
 
-Tài liệu lưu cách dựng gói lớp học v1. Buổi demo hiện tại dùng bộ r8 cho tìm kiếm và gợi ý, cùng bộ Reader 20 tác phẩm. [Hướng dẫn trình diễn](../documents/DEMO.md)
+Tài liệu lưu cách dựng gói lớp học v1. [Hướng dẫn deploy snapshot](../documents/DEPLOY.md)
 
 Gói lớp học chứa catalog con, vector E5 và chỉ mục FAISS để trình diễn Semantic Search và thử nghiệm Recommendation. Tóm tắt do AI biên soạn dựa trên các URL đối chiếu trong catalog. Quyết định duyệt của lô 20 sách mẫu giữ nguyên. Các nguồn của phần mở rộng vẫn mang trạng thái `pending`.
 

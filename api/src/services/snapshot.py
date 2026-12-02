@@ -7,10 +7,13 @@ from pathlib import Path
 from ai_library.classroom_demo import check_demo_path
 from ai_library.snapshot_control import snapshot_lease
 from src.config import settings
-from src.services.catalog import CatalogError, ID_PATTERN, check_id, open_catalog
+from src.services.catalog import CatalogError, CatalogValidationCache, ID_PATTERN, check_id, open_catalog
 
 
 class SnapshotService:
+    def __init__(self):
+        self._local_catalog_validation = CatalogValidationCache()
+
     def demo_snapshot_dir(self, snapshot_id: str | None) -> Path:
         configured = settings.demo_snapshot
         if configured:
@@ -71,6 +74,7 @@ class SnapshotService:
             raise CatalogError(503, "service_unavailable", "Danh mục chưa sẵn sàng")
         if settings.local_core_enabled:
             options["allow_local_core"] = True
+            options.setdefault("validation_cache", self._local_catalog_validation)
         try:
             with snapshot_lease(settings.control_path, sid):
                 directory = self.get_snapshot_dir(sid)
@@ -106,18 +110,10 @@ class SnapshotService:
             return False
 
     def is_rag_ready(self) -> bool:
-        """rag_ready cần catalog, encoder, ít nhất một chỉ mục đoạn, khóa Gemini."""
-        if settings.demo_snapshot is not None or not settings.GEMINI_API_KEY:
+        if settings.demo_snapshot is not None or not settings.GEMINI_API_KEY or not settings.LLM_BASE_URL:
             return False
-        if not self.is_catalog_ready():
-            return False
-        sdir = self.get_snapshot_dir()
-        if not sdir:
-            return False
-        chunks_dir = sdir / "chunks"
-        if not chunks_dir.exists() or not any(chunks_dir.glob("*.faiss")):
-            return False
-        return True
+        from src.services.rag_qa import qa_service
+        return qa_service.is_ready()
 
 
 snapshot_service = SnapshotService()

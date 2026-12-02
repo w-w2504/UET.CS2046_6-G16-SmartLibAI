@@ -1,12 +1,8 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { AlertCircle, BookOpen, LoaderCircle } from 'lucide-react';
 
 export function Button({ variant = 'primary', className = '', type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'outline' }) {
   return <button type={type} className={`btn btn-${variant} ${className}`} {...props} />;
-}
-
-export function Input({ label, id, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; id: string }) {
-  return <div className="field"><label htmlFor={id}>{label}</label><input id={id} className="input-field" {...props} /></div>;
 }
 
 export function LoadingState({ message = 'Đang tải dữ liệu…' }: { message?: string }) {

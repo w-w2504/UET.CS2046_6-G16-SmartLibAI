@@ -29,11 +29,9 @@ export async function catalogBooksAt(snapshot: string, signal?: AbortSignal) {
 }
 
 export async function recommendAt(payload: RecommendationRequest, similar: boolean, signal: AbortSignal) {
-  // GET Similar has no exclude parameter. Hiding in temporary mode uses the
-  // equivalent POST with temporary seeds/excludes, never changes tab preferences.
   let endpoint = '/recommend';
   let options: RequestInit = { method: 'POST', body: JSON.stringify(payload), signal };
-  if (similar && !payload.exclude_book_ids?.length) {
+  if (similar) {
     const q = new URLSearchParams({ k: String(payload.k ?? 5) });
     if (payload.snapshot_id) q.set('snapshot_id', payload.snapshot_id);
     const filters: Filters = payload.filters ?? {};

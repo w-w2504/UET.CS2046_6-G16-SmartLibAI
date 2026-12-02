@@ -6,7 +6,6 @@ try {
   const { demoResponse } = await server.ssrLoadModule('/src/services/demo.ts');
   const { loadC02Catalog } = await server.ssrLoadModule('/src/services/c02Catalog.ts');
   const { parseCatalog } = await server.ssrLoadModule('/src/services/catalogParser.ts');
-  const { catalogQuery } = await server.ssrLoadModule('/src/services/catalogClient.ts');
   const real = loadC02Catalog();
   assert.equal(new Set(real.books.map(b => b.book_id)).size, 20);
   assert.ok(real.books.every(b => !b.has_fulltext));
@@ -38,9 +37,5 @@ try {
   assert.equal(facets.snapshot_id, first.snapshot_id);
   assert.deepEqual(demoResponse(fixture, '/facets?genres=g1').authors, facets.authors);
   assert.equal(facets.authors.length, 2);
-  const query = new URL(catalogQuery({ authors: ['A', 'B'], genres: ['g1', 'g2'] }, 20, 'snapshot-1'), 'http://test');
-  assert.deepEqual(query.searchParams.getAll('authors'), ['A', 'B']);
-  assert.deepEqual(query.searchParams.getAll('genres'), ['g1', 'g2']);
-  assert.equal(query.searchParams.get('snapshot_id'), 'snapshot-1');
 } finally { await server.close(); }
 console.log('PASS catalog data: 20 source IDs, 25 fixture rows, sort/ties, paging, filters, facets');

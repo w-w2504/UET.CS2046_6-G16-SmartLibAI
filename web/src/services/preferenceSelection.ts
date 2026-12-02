@@ -7,7 +7,7 @@ function summary(book: Pick<BookSummary, 'book_id' | 'work_id' | 'title'>) {
 }
 
 export async function selectPreference(book: Pick<BookSummary, 'book_id' | 'work_id' | 'title'>,
-  snapshot: string, signal?: AbortSignal, mode: 'favorite' | 'similar' = 'favorite') {
+  snapshot: string, signal?: AbortSignal) {
   const state = loadTabState();
   if (state.snapshot_id && state.snapshot_id !== snapshot && (state.seed_book_ids.length || state.exclude_book_ids.length)) {
     throw new Error('Sở thích đã lưu thuộc phiên bản khác. Hãy chuyển bộ dữ liệu chủ động trước khi dùng sách này.');
@@ -20,23 +20,14 @@ export async function selectPreference(book: Pick<BookSummary, 'book_id' | 'work
   if (favorites.some(id => id !== book.book_id && cache[id].work_id === book.work_id)) {
     throw new Error('Tác phẩm này đã có trong danh sách yêu thích.');
   }
-  let excludes = state.exclude_book_ids;
-  if (mode === 'similar') {
-    for (const id of excludes) {
-      if (!cache[id]) cache[id] = summary(await bookAt(id, snapshot, signal));
-    }
-    excludes = excludes.filter(id => cache[id].work_id !== book.work_id);
-  }
   if (signal?.aborted) throw new DOMException('Đã hủy chọn sách', 'AbortError');
   const latest = loadTabState();
-  if (JSON.stringify(favoriteBookIds(latest)) !== JSON.stringify(favorites) || latest.snapshot_id !== state.snapshot_id
-    || (mode === 'similar' && JSON.stringify(latest.exclude_book_ids) !== JSON.stringify(state.exclude_book_ids))) {
+  if (JSON.stringify(favoriteBookIds(latest)) !== JSON.stringify(favorites) || latest.snapshot_id !== state.snapshot_id) {
     throw new Error('Lựa chọn vừa thay đổi. Hãy kiểm tra và chọn lại.');
   }
   cache[book.book_id] = summary(book);
   saveFavorites(favorites.includes(book.book_id) ? favorites : [...favorites, book.book_id], {
     snapshot_id: snapshot,
-    exclude_book_ids: mode === 'similar' ? excludes : latest.exclude_book_ids,
     preference_books: { ...latest.preference_books, ...cache },
   });
 }
@@ -56,9 +47,22 @@ export async function migratePreferences(snapshot: string, signal?: AbortSignal)
   await facetsAt(snapshot, signal); // Validate target snapshot before treating ID 404 as missing.
   const cache: NonNullable<typeof state.preference_books> = {};
   const conflicts: Record<string, string> = {};
-  const catalog = await catalogBooksAt(snapshot, signal);
   const favorites = favoriteBookIds(state);
-  for (const id of new Set([...favorites, ...state.exclude_book_ids])) {
+  const ids = [...new Set([...favorites, ...state.exclude_book_ids])];
+  const catalog = ids.length > 8 ? await catalogBooksAt(snapshot, signal) : new Map<string, BookSummary>();
+  if (ids.length <= 8) {
+    for (let offset = 0; offset < ids.length; offset += 4) {
+      await Promise.all(ids.slice(offset, offset + 4).map(async id => {
+        try {
+          catalog.set(id, await bookAt(id, snapshot, signal));
+        } catch (error) {
+          if (!(error && typeof error === 'object' && 'code' in error && error.code === 'resource_not_found')) throw error;
+        }
+      }));
+    }
+    if (catalog.size !== ids.length) await facetsAt(snapshot, signal);
+  }
+  for (const id of ids) {
       const book = catalog.get(id);
       if (!book) { conflicts[id] = 'ID không có trong bộ dữ liệu mới.'; continue; }
       cache[id] = summary(book);

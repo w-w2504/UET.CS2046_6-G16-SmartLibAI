@@ -17,10 +17,23 @@ class Citation(ContractModel):
     quote: str
 
 
+class BookMetadataCitation(ContractModel):
+    """Dẫn chứng từ nguồn danh mục đã duyệt của ấn bản đang đọc."""
+
+    source_type: Literal["book_metadata"]
+    label: str = Field(..., pattern=r"^C[1-4]$")
+    snapshot_id: Identifier
+    book_id: Identifier
+    source_id: Identifier
+    field: Literal["authors", "summary"]
+    quote: str
+
+
 class QARequest(SnapshotRequest):
     """Yêu cầu hỏi đáp có dẫn chứng."""
     book_id: Identifier
     question: str = Field(..., min_length=1, max_length=1000)
+    current_chapter_id: Identifier = Field(default_factory=lambda: None)
 
 
     _normalize_question = field_validator('question', mode='before')(normalized_text)
@@ -31,7 +44,7 @@ class QAResponse(ContractModel):
     status: Literal["answered", "insufficient_evidence", "out_of_scope"]
     answer: str
     message: str | None
-    citations: list[Citation]
+    citations: list[Citation | BookMetadataCitation]
     snapshot_id: Identifier
     request_id: RequestID
     @model_validator(mode="after")

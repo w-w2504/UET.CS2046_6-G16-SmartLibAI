@@ -71,6 +71,8 @@ data/reports/*
 !data/reports/.gitkeep
 data/control/*.json
 data/control/locks/
+/data/control/core-local/
+/data/control/native-local/
 !data/control/.gitkeep
 models/
 *.faiss

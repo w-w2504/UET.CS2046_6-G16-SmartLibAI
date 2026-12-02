@@ -12,6 +12,7 @@ from src.middleware.contract import ContractMiddleware, error_response
 from src.middleware.request_id import RequestIDMiddleware
 from src.middleware.search_deadline import SearchDeadlineMiddleware
 from src.middleware.recommendation_deadline import RecommendationDeadlineMiddleware
+from src.middleware.qa_deadline import QADeadlineMiddleware
 from src.routes import health, books, search, recommend, reader, qa
 from src.services.catalog import CatalogError
 from src.schemas.common import Filters
@@ -31,6 +32,13 @@ async def lifespan(app: FastAPI):
 
         if not await asyncio.to_thread(search_service.is_ready):
             logger.warning("Snapshot hoặc encoder demo lớp học chưa sẵn sàng")
+    elif settings.local_core_enabled and settings.GEMINI_API_KEY and settings.LLM_BASE_URL:
+        from src.services.snapshot import snapshot_service
+
+        logger.info("Đang nạp dữ liệu và encoder E5 để thử hỏi đáp RAG trên localhost")
+        await asyncio.to_thread(snapshot_service.is_catalog_ready)
+        if not await asyncio.to_thread(snapshot_service.is_rag_ready):
+            logger.warning("Dữ liệu hoặc cấu hình hỏi đáp RAG trên localhost chưa sẵn sàng")
     from src.services.snapshot_activation import watch_activation_requests
 
     stop = asyncio.Event()
@@ -72,6 +80,7 @@ app.add_middleware(
 app.add_middleware(ContractMiddleware)
 app.add_middleware(SearchDeadlineMiddleware)
 app.add_middleware(RecommendationDeadlineMiddleware)
+app.add_middleware(QADeadlineMiddleware)
 app.add_middleware(RequestIDMiddleware)
 
 

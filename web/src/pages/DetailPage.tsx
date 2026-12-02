@@ -6,18 +6,22 @@ import type { DemoBookDetail } from '../services/demoTypes';
 import { apiRequest } from '../services/apiClient';
 import { isDemo } from '../services/demo';
 import { readSavedBookIds, toggleSavedBookId } from '../services/libraryStorage';
-import { favoriteBookIds, loadTabState, saveTabState } from '../services/tabStorage';
+import { favoriteBookIds, loadTabState } from '../services/tabStorage';
 import { LoadingState, ErrorState } from '../components/ui';
 import { BookCover } from '../components/BookCover';
+import { SimilarBookshelf } from '../components/SimilarBookshelf';
 import { genreLabel, topicLabel } from '../services/taxonomy';
 import { removeFavorite, selectPreference } from '../services/preferenceSelection';
 import { getSnapshotId, withSnapshot } from '../services/navigation';
+import { exploreReturnPath } from '../services/exploreNavigation';
 
 interface DetailPageProps {
   bookId: string;
   initialBook?: BookSummary | null;
   onNavigate: (path: string) => void;
   onSeedChange: () => void;
+  onRead?: (book: BookSummary, origin: DOMRect, snapshotId: string | null) => void;
+  opening?: boolean;
 }
 
 type DetailState = { mode: 'api'; book: BookDetail } | { mode: 'demo'; book: DemoBookDetail };
@@ -54,6 +58,8 @@ export const DetailPage: React.FC<DetailPageProps> = ({
   initialBook,
   onNavigate,
   onSeedChange,
+  onRead,
+  opening = false,
 }) => {
   const preview = initialBook && initialBook.book_id === bookId ? initialBook : null;
   const [detail, setDetail] = useState<DetailState | null>(null);
@@ -69,6 +75,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
   const [detailSnapshot, setDetailSnapshot] = useState(getSnapshotId);
   const selection = useRef<AbortController | null>(null);
   const mounted = useRef(true);
+  const coverStage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     mounted.current = true;
@@ -81,6 +88,14 @@ export const DetailPage: React.FC<DetailPageProps> = ({
   useIsomorphicLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [bookId]);
+
+  useEffect(() => {
+    if (!fullBook) return;
+    const anchor = window.location.hash.slice(1);
+    if (anchor === 'book-authors' || anchor === 'book-summary') {
+      document.getElementById(anchor)?.scrollIntoView({ block: 'center' });
+    }
+  }, [fullBook]);
 
   useEffect(() => {
     let active = true;
@@ -117,12 +132,12 @@ export const DetailPage: React.FC<DetailPageProps> = ({
   }, [bookId, retry]);
 
   const handleBack = useCallback(() => {
-    onNavigate(withSnapshot('/', detailSnapshot));
+    onNavigate(withSnapshot(exploreReturnPath(detailSnapshot), detailSnapshot));
   }, [detailSnapshot, onNavigate]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || opening) return;
       const target = event.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       event.preventDefault();
@@ -130,7 +145,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleBack]);
+  }, [handleBack, opening]);
 
   const toggleFavorite = async () => {
     if (!displayBook || !detailSnapshot) return;
@@ -202,7 +217,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
 
       <div className="detail-layout">
         {/* Nửa bên trái (45%): Sân khấu sách 3D đứng thẳng, không khung nền */}
-        <div className="detail-stage-column">
+        <div ref={coverStage} className="detail-stage-column" style={{ visibility: opening ? 'hidden' : undefined }}>
           <BookCover
             bookId={displayBook.book_id}
             coverUrl={displayBook.cover_url}
@@ -217,7 +232,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
           className="detail-info-column"
           variants={detailColumnVariants}
           initial="hidden"
-          animate="visible"
+          animate={opening ? { opacity: 0, transition: { duration: 0.2 } } : 'visible'}
           exit="exit"
         >
           <motion.div className="detail-genres" variants={detailItemVariants}>
@@ -236,7 +251,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
           </motion.h1>
 
           <motion.div className="detail-meta" variants={detailItemVariants}>
-            <p>
+            <p id="book-authors">
               Tác giả: <strong>{displayBook.authors.join(', ')}</strong>
             </p>
             {fullBook && fullBook.topics.length > 0 && (
@@ -246,7 +261,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
 
           <motion.div className="detail-section" variants={detailItemVariants}>
             <h2 className="detail-section-heading">Giới thiệu &amp; Tóm tắt</h2>
-            <p className="detail-summary-text">{displayBook.summary}</p>
+            <p id="book-summary" className="detail-summary-text">{displayBook.summary}</p>
             {error && (
               <p className="alert alert-warning" role="status">
                 {error}
@@ -259,7 +274,12 @@ export const DetailPage: React.FC<DetailPageProps> = ({
               <button
                 type="button"
                 className="btn btn-primary btn-pill detail-cta-primary"
-                onClick={() => onNavigate(`/read/${displayBook.book_id}`)}
+                disabled={opening}
+                onClick={() => {
+                  const origin = coverStage.current?.querySelector('.book-cover')?.getBoundingClientRect();
+                  if (onRead && origin) onRead(displayBook, origin, detailSnapshot);
+                  else onNavigate(withSnapshot(`/read/${encodeURIComponent(displayBook.book_id)}`, detailSnapshot));
+                }}
               >
                 <BookOpen size={18} aria-hidden="true" />
                 <span>Đọc ngay</span>
@@ -310,25 +330,16 @@ export const DetailPage: React.FC<DetailPageProps> = ({
             <button
               type="button"
               className="btn btn-outline"
-              onClick={() =>
-                onNavigate(
-                  withSnapshot(`/recommendations?similar=${encodeURIComponent(displayBook.book_id)}`, detailSnapshot)
-                )
-              }
-            >
-              Sách tương tự
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-outline"
+              aria-controls="similar-books"
+              disabled={!fullBook || !detailSnapshot || opening}
               onClick={() => {
-                const { list_state } = loadTabState();
-                saveTabState({ list_state: { ...list_state, offset: 0, scroll_y: 0 } });
-                onNavigate(withSnapshot('/', detailSnapshot));
+                document.getElementById('similar-books-title')?.focus({ preventScroll: true });
+                document.getElementById('similar-books')?.scrollIntoView({
+                  block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                });
               }}
             >
-              Xem gợi ý
+              Sách tương tự
             </button>
           </motion.div>
 
@@ -370,6 +381,8 @@ export const DetailPage: React.FC<DetailPageProps> = ({
           )}
         </motion.div>
       </div>
+      {fullBook && detailSnapshot && <SimilarBookshelf key={`${bookId}:${detailSnapshot}`} book={fullBook}
+        snapshotId={detailSnapshot} onNavigate={onNavigate} opening={opening} />}
     </motion.div>
   );
 };

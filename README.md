@@ -1,6 +1,6 @@
 # SmartLibAI
 
-SmartLibAI là thư viện sách tiếng Việt cho môn Trí tuệ nhân tạo (CS2046). Người đọc có thể tìm sách theo nhu cầu, nhận gợi ý từ sách đã chọn và đọc toàn văn theo chương.
+SmartLibAI là thư viện sách tiếng Việt cho môn Trí tuệ nhân tạo (CS2046). Người đọc có thể tìm sách theo ngữ nghĩa, nhận gợi ý từ sách yêu thích, đọc toàn văn và hỏi trợ lý RAG có dẫn chứng.
 
 ## Demo nội bộ
 
@@ -8,37 +8,87 @@ SmartLibAI là thư viện sách tiếng Việt cho môn Trí tuệ nhân tạo 
 | --- | --- |
 | Danh mục, tìm kiếm và gợi ý | 306 ấn bản đã duyệt metadata và mô tả để dùng trong demo |
 | Đọc toàn văn | 20 tác phẩm, 1.020 mục đọc trong cùng snapshot |
+| Hỏi đáp RAG | Snapshot `local-rag-qa-v1` có chỉ mục đoạn cho 20 tác phẩm. Trợ lý dẫn về đoạn sách hoặc mục tác giả và mô tả. |
 
-[Hướng dẫn trình diễn](documents/DEMO.md) ghi địa chỉ localhost, cách kiểm hệ thống và thứ tự thao tác. [Danh mục dữ liệu](data/README.md) chỉ rõ bộ cần dùng cho từng chức năng.
-
-Hỏi đáp RAG nằm ngoài phạm vi demo. FR-05 thuộc yêu cầu nghiệm thu của [đặc tả gốc](documents/SPEC.md).
+Các snapshot `local-*` dùng trong phạm vi localhost. [Đặc tả hệ thống](documents/SPEC.md) · [Hướng dẫn triển khai](documents/DEPLOY.md) · [Dữ liệu và cách build snapshot](data/README.md)
 
 ## Cấu trúc dự án
 
 | Thư mục | Vai trò |
 | --- | --- |
 | [`web/`](web/README.md) | Giao diện React và Vite, cùng bộ kiểm trình duyệt |
-| `api/` | FastAPI cho Catalog, Search, Recommendation và Reader |
+| `api/` | FastAPI cho Catalog, Search, Recommendation, Reader và RAG |
 | [`pipeline/`](pipeline/README.md) | Kiểm dữ liệu đầu vào, sinh vector E5, đóng gói SQLite và FAISS |
 | [`contracts/`](contracts/README.md) | Hợp đồng API và dữ liệu kiểm thử |
 | [`data/`](data/README.md) | Các bộ dữ liệu, chỉ mục và hồ sơ đánh giá |
+| `documents/` | Đặc tả hệ thống và hướng dẫn triển khai |
 
-Caddy phục vụ web qua HTTPS và chuyển `/api/v1` đến FastAPI trong mạng Compose. Search và Recommendation dùng E5 trên CPU. SQLite cung cấp danh mục và chương đọc. FAISS tìm các vector gần nhất.
+Caddy phục vụ web qua HTTPS và chuyển `/api/v1` đến FastAPI trong mạng Compose. E5 tạo vector trên CPU, FAISS tìm các vector gần nhất và SQLite cung cấp nội dung sách. Backend gọi Gemini để viết câu trả lời từ các đoạn đủ căn cứ. Câu hỏi về tác giả và mô tả tra trực tiếp SQLite.
+
+## Chạy local trên Windows
+
+### 1. Cài dependencies và chuẩn bị dữ liệu
+
+Từ thư mục gốc, dùng PowerShell. Nếu `.venv` đã có dependencies, có thể bỏ qua bước cài Python.
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r api/requirements.txt -r pipeline/requirements-embedding.txt
+npm --prefix web ci
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Đặt cache model E5 đúng revision tại `models/hub/`. Để thử RAG, đặt nguyên thư mục snapshot đã bàn giao tại `data/snapshots/local-rag-qa-v1/`, bao gồm SQLite, manifest, FAISS, mapping và prompt liệt kê trong manifest. Cache và snapshot phục vụ được chuẩn bị riêng khi máy mới clone repo. [Chuẩn bị snapshot và E5](documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5)
+
+Chỉnh các dòng sau trong `.env` ở thư mục gốc. Điền khóa Gemini của bạn vào `GEMINI_API_KEY` ở máy chạy backend.
+
+```dotenv
+PUBLIC_ORIGIN=http://127.0.0.1:8000
+SMARTLIBAI_LOCAL_CORE=true
+SNAPSHOT_ROOT=./data/snapshots
+CONTROL_ROOT=./data/control/native-local
+MODEL_ROOT=./models
+LLM_BASE_URL=https://generativelanguage.googleapis.com
+LLM_MODEL=gemini-3.5-flash-lite
+GEMINI_API_KEY=
+```
+
+### 2. Chạy API và frontend
+
+Terminal 1 chạy FastAPI.
+
+```powershell
+$env:PYTHONPATH = "api;pipeline"
+.\.venv\Scripts\python.exe -m uvicorn src.main:app --app-dir api --host 127.0.0.1 --port 8000
+```
+
+Terminal 2 chạy frontend. Vite chuyển `/api/v1` tới FastAPI.
+
+```powershell
+npm --prefix web run dev
+```
+
+### 3. Kích hoạt snapshot và thử RAG
+
+Giữ API đang chạy. Mở terminal PowerShell khác tại thư mục gốc và chạy `validate` trước. Khi kết quả có `"status": "ok"`, tiếp tục với `activate`.
+
+```powershell
+$env:PYTHONPATH = "api;pipeline"
+$env:SNAPSHOT_ROOT = "$PWD\data\snapshots"
+$env:CONTROL_ROOT = "$PWD\data\control\native-local"
+
+.\.venv\Scripts\python.exe -m ai_library.cli validate --snapshot local-rag-qa-v1
+.\.venv\Scripts\python.exe -m ai_library.cli activate --snapshot local-rag-qa-v1
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health |
+  Select-Object snapshot_id, rag_ready
+```
+
+Khi health báo `local-rag-qa-v1` và `rag_ready=True`, mở [SmartLibAI](http://localhost:3000/?snapshot_id=local-rag-qa-v1). Chọn cuốn có toàn văn như *Con nhà nghèo*, mở **Đọc ngay** rồi bấm **Trợ lý AI**. Thử gõ “Tóm tắt chương 1” hoặc bấm gợi ý tóm tắt chương đang đọc. Trình duyệt dùng bộ dữ liệu đã chọn trong URL, có thể chuyển tại chỗ bằng nút **Tải dữ liệu mới**.
+
+Nếu chỉ muốn xem giao diện bằng dữ liệu mẫu, chạy `npm --prefix web run dev:demo -- --port 3001 --strictPort` rồi mở [frontend demo](http://localhost:3001/).
 
 ## Dành cho người phát triển
 
-- **Docker.** Từ thư mục gốc, chạy `docker compose config --quiet` và `docker compose build api web`. Dùng cấu hình loopback khi thử dữ liệu nội bộ. [Dựng và kiểm Caddy](specs/p4/week-03/C46.md#chạy-bản-kiểm-localhost)
-- **API.** Cài `pip install -r api/requirements.txt -r pipeline/requirements-embedding.txt` và `pip install -e ./pipeline` trong môi trường Python của dự án. Từ thư mục gốc chạy `uvicorn src.main:app --app-dir api --reload --port 8000`.
-- **Kiểm thử ICU.** Các bộ dependencies kiểm thử API khai báo PyICU trực tiếp. Trên Linux cần `libicu-dev`, `pkg-config`, trình biên dịch C++ và header khớp phiên bản Python đang dùng trước khi cài bằng pip. CI kiểm tra `import icu` trước khi chạy test để không bỏ qua kiểm chứng thứ tự tiếng Việt vì thiếu thư viện.
-- **Web.** Từ `web/`, chạy `npm ci` và `npm run dev` để nối API thật. Dùng `npm run dev:demo` nếu muốn thử giao diện với dữ liệu mẫu. [Cách chạy frontend](web/README.md)
-- **E5.** Chuẩn bị cache trong `models/hub/models--intfloat--multilingual-e5-small/` với revision `fd1525a9fd15316a2d503bf26ab031a61d056e98`, đủ trọng số và tokenizer. `MODEL_ROOT` là thư mục chứa `hub/`. Compose mount `./models` chỉ đọc. [Cấu hình encoder](pipeline/ai_library/e5_encoder.py)
-- **Pipeline.** Từ thư mục gốc, dùng `ai-library import --batch data/raw/sample_batch --metadata-only` để kiểm catalog mẫu. Lệnh `ai-library build` dựng và kiểm được snapshot Reader. [Cách build Reader](data/README.md#build-snapshot-reader) · [Hợp đồng phát hành](documents/SPEC.md#142-phát-hành-và-phục-hồi-snapshot)
-
-## Tra cứu kỹ thuật
-
-- [Vector sở thích](documents/C09.md), [xếp hạng gợi ý](documents/C13.md), [API gợi ý](documents/C17.md), [kiểm thử HTTP](documents/C23.md) và [giao diện gợi ý](documents/C27.md).
-- [Công cụ đánh giá gợi ý](documents/C31-C33-code-guide.md) và [báo cáo chất lượng tìm kiếm](data/evaluation/search/report_search_eval.md).
-- Chất lượng gợi ý đạt ngưỡng số liệu trên bộ test đã chốt. Nghiệm thu báo cáo còn chờ. [C40](documents/C40.md) · [Xác nhận protocol](documents/C40-protocol-addendum.md) · [Trạng thái bàn giao](documents/C40-handoff.md)
-- Hiệu năng gợi ý đã đạt mục tiêu độ trễ local trên 289 sách. N01 còn điều kiện 300 sách, VM và P1 kiểm chéo. [C44](documents/C44.md)
-- Kiểm thử UX gợi ý trên mobile và desktop, gồm điều hướng, trạng thái lỗi và phần P3 kiểm chéo còn mở. [C48](documents/C48.md)
-- [Hồ sơ triển khai FAISS, Reader và Docker theo tuần](specs/p4/README.md).
+- [Triển khai bằng Docker và Caddy](documents/DEPLOY.md)
+- [Cách build snapshot và đầu vào dữ liệu](data/README.md)
+- [Cách chạy kiểm thử frontend](web/README.md)
