@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlsplit
 
 try:
     from pydantic_settings import BaseSettings, SettingsConfigDict  # type: ignore
@@ -32,6 +33,7 @@ class Settings(BaseSettings):
     MODEL_ROOT: str = "./models"
     SMARTLIBAI_DEMO_SNAPSHOT: Optional[str] = None
     CLASSROOM_DEMO_SNAPSHOT: Optional[str] = None
+    SMARTLIBAI_LOCAL_CORE: bool = False
     
     # Domain & CORS
     PUBLIC_ORIGIN: str = "http://localhost:3000"
@@ -71,6 +73,13 @@ class Settings(BaseSettings):
         if self.SMARTLIBAI_DEMO_SNAPSHOT is not None:
             return self.SMARTLIBAI_DEMO_SNAPSHOT
         return self.CLASSROOM_DEMO_SNAPSHOT
+
+    @property
+    def local_core_enabled(self) -> bool:
+        if not self.SMARTLIBAI_LOCAL_CORE:
+            return False
+        origin = urlsplit(self.PUBLIC_ORIGIN)
+        return origin.scheme in {"http", "https"} and origin.hostname in {"localhost", "127.0.0.1", "::1"}
 
     @property
     def snapshot_path(self) -> Path:

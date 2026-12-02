@@ -9,16 +9,17 @@ người khác clone được các file mới. Python dependencies và model E5 
 
 | Thành phần | Đường dẫn từ repo root | Số lượng |
 | --- | --- | --- |
-| Catalog đầy đủ | `data/raw/p3_v4/catalog.jsonl` | 294 metadata |
-| Catalog Search | `data/raw/p3_v4/search/catalog.jsonl` | 289 sách đạt QC |
-| QC, taxonomy, integration manifest | `data/raw/p3_v4/` | Hồ sơ, schema 2 |
-| E5 bundle | `data/demo/smartlibai-fasttrack/smartlibai-demo-v4/bundle/` | 289 x 384 float32, L2 |
-| FAISS component | `data/demo/smartlibai-fasttrack/smartlibai-demo-v4/index/` | 289 vectors/mapping |
-| Snapshot API v4 | `data/demo/smartlibai-fasttrack/smartlibai-demo-v4/snapshot/smartlibai-demo-v4/` | 289 sách |
-| Snapshot API v1 | `data/demo/smartlibai-demo-v1/snapshot/smartlibai-demo-v1/` | 95 sách |
-| Reader JSONL và ID | `data/raw/p3_reader/` | 28 mục đọc, 4301 đoạn |
-| EPUB gốc | `data/raw/p3_reader/raw/` | 2 EPUB bảo toàn bytes |
-| Ghi công và điều kiện nguồn | `data/raw/p3_reader/NOTICE.md` | URL/version/license notes |
+| Catalog đầy đủ | `data/archive/input/catalog/source-v4/catalog.jsonl` | 294 metadata |
+| Catalog Search | `data/archive/input/catalog/source-v4/search/catalog.jsonl` | 289 sách đạt QC |
+| QC và taxonomy | `data/archive/input/catalog/source-v4/` | Hồ sơ của lô v4 |
+| Manifest kiểm bàn giao | `data/manifest.json` | Nhóm `search_v4`, `reader_staging`, `reader_provenance` và `regression_v1` |
+| E5 bundle | `data/archive/demo/search/v4/bundle/` | 289 x 384 float32, L2 |
+| FAISS component | `data/archive/demo/search/v4/index/` | 289 vectors/mapping |
+| Snapshot API v4 | `data/archive/demo/search/v4/snapshot/smartlibai-demo-v4/` | 289 sách |
+| Snapshot API v1 | `data/archive/demo/search/v1/snapshot/smartlibai-demo-v1/` | 95 sách |
+| Reader JSONL và ID | `data/archive/input/reader/source-two/` | 28 mục đọc, 4301 đoạn |
+| EPUB gốc | `data/archive/input/reader/source-two/raw/` | 2 EPUB bảo toàn bytes |
+| Ghi công và điều kiện nguồn | `data/archive/input/reader/source-two/NOTICE.md` | URL/version/license notes |
 
 Năm sách chưa đủ căn cứ nội dung giữ ngoài Search; không viết summary mới cho đủ số.
 Catalog 294 dùng cho import metadata staging. `/api/v1/books` với snapshot v4 trả
@@ -76,14 +77,14 @@ Cấu hình thủ công tương đương:
 
 ```powershell
 $env:PYTHONPATH = 'api;pipeline'
-$env:SMARTLIBAI_DEMO_SNAPSHOT = (Resolve-Path 'data/demo/smartlibai-fasttrack/smartlibai-demo-v4/snapshot/smartlibai-demo-v4').Path
+$env:SMARTLIBAI_DEMO_SNAPSHOT = (Resolve-Path 'data/archive/demo/search/v4/snapshot/smartlibai-demo-v4').Path
 $env:MODEL_ROOT = (Resolve-Path './models').Path
 $env:HF_HUB_OFFLINE = '1'
 $env:TRANSFORMERS_OFFLINE = '1'
 .\.venv\Scripts\python.exe -m uvicorn src.main:app --host 127.0.0.1 --port 8000
 ```
 
-Đổi SMARTLIBAI_DEMO_SNAPSHOT sang `data/demo/smartlibai-demo-v1/snapshot/smartlibai-demo-v1`
+Đổi SMARTLIBAI_DEMO_SNAPSHOT sang `data/archive/demo/search/v1/snapshot/smartlibai-demo-v1`
 để dùng v1, không đổi tên hoặc ghi đè snapshot. Để chạy frontend, mở terminal khác:
 
 ```powershell
@@ -101,7 +102,7 @@ PowerShell được môi trường cho phép; không tự thay policy hệ thố
 
 ```powershell
 $env:PYTHONPATH = 'pipeline'
-.\.venv\Scripts\python.exe -m ai_library.cli import --metadata-only --batch data/raw/p3_v4 --taxonomy data/raw/p3_v4/taxonomy.json --sqlite data/reports/catalog-294-local.sqlite --snapshot p3-catalog-v4-staging
+.\.venv\Scripts\python.exe -m ai_library.cli import --metadata-only --batch data/archive/input/catalog/source-v4 --taxonomy data/archive/input/catalog/source-v4/taxonomy.json --sqlite data/reports/catalog-294-local.sqlite --snapshot p3-catalog-v4-staging
 ```
 
 Chọn tên SQLite mới nếu file đã có. Không gán catalog staging 294 thành snapshot Search.

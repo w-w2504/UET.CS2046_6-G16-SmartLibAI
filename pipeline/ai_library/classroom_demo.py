@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from ai_library.importer import BookImport, validate_and_load_batch
 
 DEMO_KIND = "classroom_demo"
+LOCAL_CORE_KIND = "local_core_demo"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 

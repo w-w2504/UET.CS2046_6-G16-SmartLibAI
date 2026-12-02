@@ -15,7 +15,7 @@ from pathlib import Path, PurePosixPath
 from threading import Lock
 from urllib.parse import urlsplit
 
-from ai_library.classroom_demo import DEMO_KIND
+from ai_library.classroom_demo import DEMO_KIND, LOCAL_CORE_KIND
 
 ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 HASH_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
@@ -99,7 +99,8 @@ def _metadata(value: object) -> bool:
     return isinstance(value, str) and bool(value) and value == " ".join(unicodedata.normalize("NFC", value).split())
 
 
-def validate_manifest(directory: Path, sid: str, deadline: float, *, classroom_demo: bool = False) -> dict:
+def validate_manifest(directory: Path, sid: str, deadline: float, *, classroom_demo: bool = False,
+                      allow_local_core: bool = False) -> dict:
     path = directory / "manifest.json"
     _require(path.is_file() and not path.is_symlink())
     manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -111,6 +112,8 @@ def validate_manifest(directory: Path, sid: str, deadline: float, *, classroom_d
                  and scope["content"] == ["metadata", "summary"])
     else:
         _require(manifest.get("data_kind") != DEMO_KIND and "demo" not in manifest)
+        if manifest.get("data_kind") == LOCAL_CORE_KIND:
+            _require(allow_local_core and manifest.get("access_scope") == "localhost_vietnam")
         _validate_production_manifest(manifest)
     files = manifest["files"]
     seen = _validate_catalog_files(directory, files, deadline)
@@ -120,6 +123,25 @@ def validate_manifest(directory: Path, sid: str, deadline: float, *, classroom_d
     else:
         _require(manifest["dataset_hash"] == dataset_hash(files))
     return manifest
+
+
+def validate_local_core_sources(book, sources) -> None:
+    """Metadata duyệt cho demo và quyền toàn văn theo từng nguồn."""
+    _require(book["cover_url"] is None)
+    kinds = {source["content_type"] for source in sources}
+    _require({"metadata", "summary"} <= kinds <= {"metadata", "summary", "fulltext"})
+    _require(all(source["rights_status"] in {"approved", "pending"} and _url(source["source_url"])
+                 and source["source_note"].strip() and source["rights_note"].strip()
+                 for source in sources))
+    if book["has_fulltext"]:
+        approved = {source["content_type"] for source in sources if source["rights_status"] == "approved"}
+        _require({"metadata", "summary", "fulltext"} <= approved)
+    else:
+        _require("fulltext" not in kinds)
+    for source in sources:
+        if source["content_type"] == "fulltext":
+            _require(source["rights_status"] == "approved" and _utc(source["reviewed_at"])
+                     and bool(source["reviewed_by"] and source["reviewed_by"].strip()))
 
 
 def _validate_production_manifest(manifest: dict) -> None:
@@ -177,6 +199,7 @@ class CatalogHandle:
         self.snapshot_id, self.conn, self.manifest = sid, connection, manifest
         self.deadline = deadline
         self.classroom_demo = classroom_demo
+        self.local_core = manifest.get("data_kind") == LOCAL_CORE_KIND
 
     def rows(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
         _deadline(self.deadline)
@@ -232,7 +255,7 @@ class CatalogHandle:
             authors = self.rows("SELECT * FROM book_authors WHERE snapshot_id=? AND book_id=? ORDER BY order_no", (sid, book["book_id"]))
             _require(bool(authors) and [row["order_no"] for row in authors] == list(range(1, len(authors) + 1)) and all(_metadata(row["author_name"]) for row in authors))
             sources = self.rows("SELECT * FROM sources WHERE snapshot_id=? AND book_id=?", (sid, book["book_id"]))
-            if filter_ai_sources:
+            if filter_ai_sources and not self.local_core:
                 from src.services.eligibility import is_book_eligible
                 # AI routes keep incomplete approvals as ineligible books instead
                 # of failing the whole catalog. Default C25 validation is intact.
@@ -249,15 +272,20 @@ class CatalogHandle:
                                  and row["source_note"].strip() and row["rights_note"].strip() for row in sources))
                 continue
             approved = [row for row in sources if row["rights_status"] == "approved"]
-            for source in approved:
-                _require(bool(ID_PATTERN.fullmatch(source["source_id"])) and _url(source["source_url"]) and _utc(source["reviewed_at"]) and bool(source["reviewed_by"] and source["reviewed_by"].strip()) and bool(source["source_note"].strip()) and bool(source["rights_note"].strip()))
-                # The known section-3.2 batch explicitly grants internal use only.
-                _require("demo/nội bộ" not in source["rights_note"].casefold() and "demo nội bộ" not in source["rights_note"].casefold())
-            _require({"metadata", "summary"} <= {row["content_type"] for row in approved})
-            _require(book["cover_url"] is None or (_url(book["cover_url"]) and any(row["content_type"] == "cover" for row in approved)))
+            if self.local_core:
+                validate_local_core_sources(book, sources)
+            else:
+                for source in approved:
+                    _require(bool(ID_PATTERN.fullmatch(source["source_id"])) and _url(source["source_url"]) and _utc(source["reviewed_at"]) and bool(source["reviewed_by"] and source["reviewed_by"].strip()) and bool(source["source_note"].strip()) and bool(source["rights_note"].strip()))
+                    # The known section-3.2 batch explicitly grants internal use only.
+                    _require("demo/nội bộ" not in source["rights_note"].casefold() and "demo nội bộ" not in source["rights_note"].casefold())
+                _require({"metadata", "summary"} <= {row["content_type"] for row in approved})
+                _require(book["cover_url"] is None or (_url(book["cover_url"]) and any(row["content_type"] == "cover" for row in approved)))
             chapters = self.rows("SELECT * FROM chapters WHERE snapshot_id=? AND book_id=? ORDER BY order_no", (sid, book["book_id"]))
             if book["has_fulltext"]:
                 _require(bool(chapters) and any(row["content_type"] == "fulltext" for row in approved))
+            elif self.local_core:
+                _require(not chapters)
             for chapter in chapters:
                 _require(bool(ID_PATTERN.fullmatch(chapter["chapter_id"])) and chapter["order_no"] >= 1 and _metadata(chapter["title"]))
                 paragraphs = self.rows("SELECT * FROM paragraphs WHERE snapshot_id=? AND chapter_id=? ORDER BY order_no", (sid, chapter["chapter_id"]))
@@ -275,7 +303,9 @@ class CatalogHandle:
             _require(len(parent) == 1 and parent[0]["book_id"] == chunk["book_id"] and bool(ID_PATTERN.fullmatch(chunk["chunk_id"])))
             start, end = chunk["char_start"], chunk["char_end"]
             _require(0 <= start < end <= len(parent[0]["text"]) and parent[0]["text"][start:end] == chunk["text"] and hashlib.sha256(chunk["text"].encode()).hexdigest() == chunk["content_hash"])
-            _require(type(chunk["token_count"]) is int and 1 <= chunk["token_count"] <= 400)
+            # Stored token_count includes the passage prefix and special tokens;
+            # the offline chunker separately enforces the 400 content-token cap.
+            _require(type(chunk["token_count"]) is int and 1 <= chunk["token_count"] <= 480)
             paragraphs = self.rows("SELECT * FROM paragraphs WHERE snapshot_id=? AND chapter_id=? AND char_start < ? AND char_end > ? ORDER BY order_no", (sid, chunk["chapter_id"], end, start))
             _require(bool(paragraphs) and chunk["paragraph_start"] == paragraphs[0]["order_no"] and chunk["paragraph_end"] == paragraphs[-1]["order_no"])
 
@@ -293,7 +323,7 @@ class CatalogHandle:
         book = self.book(book_id)
         key = (self.snapshot_id, book_id)
         sources = self.rows("SELECT * FROM sources WHERE snapshot_id=? AND book_id=? AND rights_status='approved' ORDER BY source_id", key)
-        if self.classroom_demo:
+        if self.classroom_demo or self.local_core:
             sources = [row for row in sources if _utc(row["reviewed_at"])]
         return {**self.summary(book), "topics": [row[0] for row in self.rows("SELECT code FROM book_labels WHERE snapshot_id=? AND book_id=? AND kind='topic' ORDER BY code", key)], "language": book["language"], "rag_available": False, "sources": [{field: row[field] for field in ("source_id", "content_type", "source_url", "source_note", "rights_status", "rights_note", "reviewed_at")} for row in sources]}
 
@@ -329,15 +359,19 @@ class CatalogValidationCache:
 
 
 @contextmanager
-def open_catalog(directory: Path, sid: str, *, classroom_demo: bool = False,
+def open_catalog(directory: Path, sid: str, *, classroom_demo: bool = False, allow_local_core: bool = False,
                  filter_ai_sources: bool = False, validation_cache: CatalogValidationCache | None = None,
                  deadline: float | None = None):
     conn = None
     try:
         deadline = min(time.monotonic() + 10, deadline) if deadline is not None else time.monotonic() + 10
         _deadline(deadline)
-        manifest = (validate_manifest(directory, sid, deadline, classroom_demo=True)
-                    if classroom_demo else validate_manifest(directory, sid, deadline))
+        if classroom_demo:
+            manifest = validate_manifest(directory, sid, deadline, classroom_demo=True)
+        elif allow_local_core:
+            manifest = validate_manifest(directory, sid, deadline, allow_local_core=True)
+        else:
+            manifest = validate_manifest(directory, sid, deadline)
         token = None
         if validation_cache is not None:
             raw_manifest = (directory / "manifest.json").read_bytes()

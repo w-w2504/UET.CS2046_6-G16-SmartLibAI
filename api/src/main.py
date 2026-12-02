@@ -31,7 +31,15 @@ async def lifespan(app: FastAPI):
 
         if not await asyncio.to_thread(search_service.is_ready):
             logger.warning("Snapshot hoặc encoder demo lớp học chưa sẵn sàng")
-    yield
+    from src.services.snapshot_activation import watch_activation_requests
+
+    stop = asyncio.Event()
+    watcher = asyncio.create_task(watch_activation_requests(stop))
+    try:
+        yield
+    finally:
+        stop.set()
+        await watcher
 
 
 app = FastAPI(

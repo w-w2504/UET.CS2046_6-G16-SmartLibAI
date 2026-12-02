@@ -15,7 +15,7 @@ from ai_library.bm25_search import BM25Index, BM25Book, IDF_FORMULA, K1, B, load
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_QUERIES = REPO_ROOT / "data/evaluation/search/search_eval_cases.csv"
-DEFAULT_CATALOG = REPO_ROOT / "data/raw/c20_c34/catalog.jsonl"
+DEFAULT_CATALOG = REPO_ROOT / "data/archive/input/catalog/expanded/catalog.jsonl"
 DEFAULT_TAXONOMY = REPO_ROOT / "data/taxonomy.json"
 DEFAULT_OUTPUT = REPO_ROOT / "data/evaluation/search/search_eval_bm25_top20.csv"
 
@@ -83,8 +83,8 @@ def _file_sha256(path: Path) -> str:
 
 
 def _candidate_sources(repo_root: Path) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
-    registry_path = repo_root / "data/raw/c20_c34/id_registry.json"
-    curation_path = repo_root / "data/raw/c24_classroom/curation.tsv"
+    registry_path = repo_root / "data/archive/input/catalog/expanded/id_registry.json"
+    curation_path = repo_root / "data/archive/input/catalog/classroom-curation/curation.tsv"
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     references = registry.get("bibliographic_records", {})
     ref_by_book = {record["book_id"]: ref for ref, record in references.items()}
@@ -97,8 +97,8 @@ def _candidate_sources(repo_root: Path) -> tuple[dict[str, str], dict[str, dict[
 def _evidence(book: BM25Book, ref_by_book: Mapping[str, str], curation: Mapping[str, dict[str, str]]) -> tuple[str, str]:
     ref = ref_by_book.get(book.book_id)
     if ref is not None and ref in curation:
-        return f"data/raw/c24_classroom/curation.tsv#{ref}", curation[ref]["evidence_url"]
-    return f"data/raw/c20_c34/catalog.jsonl#{book.book_id}", book.summary_source_url
+        return f"data/archive/input/catalog/classroom-curation/curation.tsv#{ref}", curation[ref]["evidence_url"]
+    return f"data/archive/input/catalog/expanded/catalog.jsonl#{book.book_id}", book.summary_source_url
 
 
 OUTPUT_COLUMNS = [

@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from ai_library.classroom_demo import check_demo_path
+from ai_library.snapshot_control import snapshot_lease
 from src.config import settings
 from src.services.catalog import CatalogError, ID_PATTERN, check_id, open_catalog
 
@@ -68,14 +69,20 @@ class SnapshotService:
         sid = snapshot_id if snapshot_id is not None else self.active_snapshot_id
         if sid is None:
             raise CatalogError(503, "service_unavailable", "Danh mục chưa sẵn sàng")
-        directory = self.get_snapshot_dir(sid)
-        if directory is None:
-            if snapshot_id is not None:
-                raise CatalogError(404, "resource_not_found", "Phiên bản dữ liệu không còn được phục vụ")
-            raise CatalogError(503, "service_unavailable", "Danh mục đang hoạt động chưa sẵn sàng")
-        with open_catalog(directory, sid, filter_ai_sources=filter_ai_sources,
-                          **options) as handle:
-            yield handle
+        if settings.local_core_enabled:
+            options["allow_local_core"] = True
+        try:
+            with snapshot_lease(settings.control_path, sid):
+                directory = self.get_snapshot_dir(sid)
+                if directory is None:
+                    if snapshot_id is not None:
+                        raise CatalogError(404, "resource_not_found", "Phiên bản dữ liệu không còn được phục vụ")
+                    raise CatalogError(503, "service_unavailable", "Danh mục đang hoạt động chưa sẵn sàng")
+                with open_catalog(directory, sid, filter_ai_sources=filter_ai_sources,
+                                  **options) as handle:
+                    yield handle
+        except TimeoutError as error:
+            raise CatalogError(503, "service_unavailable", "Snapshot đang được bảo trì") from error
 
     def is_catalog_ready(self) -> bool:
         try:
@@ -100,9 +107,9 @@ class SnapshotService:
 
     def is_rag_ready(self) -> bool:
         """rag_ready cần catalog, encoder, ít nhất một chỉ mục đoạn, khóa Gemini."""
-        if settings.demo_snapshot is not None or not self.is_catalog_ready():
+        if settings.demo_snapshot is not None or not settings.GEMINI_API_KEY:
             return False
-        if not settings.GEMINI_API_KEY:
+        if not self.is_catalog_ready():
             return False
         sdir = self.get_snapshot_dir()
         if not sdir:

@@ -32,8 +32,8 @@ def read_jsonl(path):
 
 def verify_search(root, model_root=None, api_smoke=False, semantic_smoke=False):
     data = root / 'data'
-    raw = data / 'raw/p3_v4'
-    release = data / 'demo/smartlibai-fasttrack/smartlibai-demo-v4'
+    raw = data / 'archive/input/catalog/source-v4'
+    release = data / 'archive/demo/search/v4'
     snapshot = release / 'snapshot/smartlibai-demo-v4'
     checked = verify_group(root, 'search')
     report, imported = validate_and_load_batch(raw, taxonomy_path=raw / 'taxonomy.json', metadata_only=True)
@@ -137,7 +137,7 @@ def verify_baseline(root):
     from src.config import settings
     from src.main import app
     enable_for_restricted_windows()
-    settings.SMARTLIBAI_DEMO_SNAPSHOT = str(root / 'data/demo/smartlibai-demo-v1/snapshot/smartlibai-demo-v1')
+    settings.SMARTLIBAI_DEMO_SNAPSHOT = str(root / 'data/archive/demo/search/v1/snapshot/smartlibai-demo-v1')
     with TestClient(app) as client:
         response = client.get('/api/v1/books', params={'snapshot_id': 'smartlibai-demo-v1'})
         assert response.status_code == 200 and response.json()['total'] == 95

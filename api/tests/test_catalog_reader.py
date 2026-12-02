@@ -29,6 +29,15 @@ def mutate(fixture, sql, parameters=()):
     refresh_manifest(fixture["snapshot_dir"])
 
 
+@pytest.mark.parametrize("count,status", [(400, 200), (480, 200), (481, 503)])
+def test_stored_chunk_count_includes_encoder_prefix_and_special_tokens(catalog, count, status):
+    """Authored metadata boundary test; content counts are checked offline."""
+    client, fixture = catalog
+    mutate(fixture, "UPDATE chunks SET token_count=?", (count,))
+    response = client.get(f"/api/v1/chapters/{CHAPTER_IDS[0]}?chunk_id={CHUNK_ID}")
+    assert response.status_code == status
+
+
 def test_list_orders_by_frozen_key_and_paginates(catalog):
     client, _ = catalog
     result = client.get("/api/v1/books?limit=1").json()
@@ -37,6 +46,27 @@ def test_list_orders_by_frozen_key_and_paginates(catalog):
     response = client.get("/api/v1/books?offset=9999999999999999999999999999999999999")
     assert response.status_code == 200 and response.json()["items"] == []
     assert response.json()["offset"] == 9999999999999999999999999999999999999
+
+
+def test_local_core_requires_loopback_and_preserves_fulltext_review(catalog, monkeypatch):
+    client, fixture = catalog
+    path = fixture["snapshot_dir"] / "manifest.json"
+    manifest = json.loads(path.read_bytes())
+    manifest.update(data_kind="local_core_demo", access_scope="localhost_vietnam")
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    mutate(fixture, "UPDATE sources SET reviewed_at=NULL, reviewed_by=NULL WHERE content_type='summary'")
+
+    assert client.get("/api/v1/books").status_code == 503
+    monkeypatch.setattr(settings, "SMARTLIBAI_LOCAL_CORE", True)
+    monkeypatch.setattr(settings, "PUBLIC_ORIGIN", "https://demo.example.com")
+    assert client.get("/api/v1/books").status_code == 503
+
+    monkeypatch.setattr(settings, "PUBLIC_ORIGIN", "https://localhost:54466")
+    response = client.get("/api/v1/books")
+    assert response.status_code == 200 and response.json()["total"] == 2
+    assert client.get(f"/api/v1/books/{BOOK_ID}/chapters").status_code == 200
+    mutate(fixture, "UPDATE sources SET reviewed_at=NULL WHERE content_type='fulltext'")
+    assert client.get(f"/api/v1/books/{BOOK_ID}/chapters").status_code == 503
 
 
 def test_filters_or_within_and_between_types(catalog):

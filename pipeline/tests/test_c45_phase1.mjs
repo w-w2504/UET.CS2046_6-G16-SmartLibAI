@@ -6,7 +6,7 @@ import os from 'node:os';
 import { screenCatalogNode, assessPendingMembership, inspectVectorArtifacts, runAudit } from '../scripts/audit_c45_phase1.mjs';
 
 const repo = path.resolve(import.meta.dirname, '../..');
-const batch = path.join(repo, 'data/demo/p4-w03-c38-reviewed-r8-20261122/search');
+const batch = path.join(repo, 'data/archive/input/catalog/search-r8');
 const taxonomy = JSON.parse(fs.readFileSync(path.join(batch, 'taxonomy.json'), 'utf8'));
 
 test('sàng lọc Node gắn cờ lỗi theo book_id và dòng vật lý, giữ bản hợp lệ', (t) => {
@@ -49,7 +49,7 @@ test('sàng lọc Node giữ pending riêng, gắn cờ nguồn sai mà không g
 test('vector lỗi đã nhận diện là FAIL, định dạng/runtime không đọc được là UNVERIFIED', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'c45-vector-'));
   t.after(() => { if (dir.startsWith(os.tmpdir() + path.sep) && path.basename(dir).startsWith('c45-vector-')) fs.rmSync(dir, { recursive: true, force: true }); });
-  const r8 = path.join(repo, 'data/demo/p4-w03-c38-reviewed-r8-20261122');
+  const r8 = path.join(repo, 'data/demo/search/r8');
   const vector = path.join(dir, 'vectors.npy'), index = path.join(dir, 'books.faiss'), snapshot = path.join(dir, 'snapshot.faiss');
   fs.copyFileSync(path.join(r8, 'bundle/vectors.npy'), vector);
   fs.copyFileSync(path.join(r8, 'index/books.faiss'), index);

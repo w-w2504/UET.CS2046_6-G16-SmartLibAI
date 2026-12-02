@@ -4,7 +4,11 @@ import hashlib
 import json
 import re
 import unicodedata
-from typing import List, Tuple, Dict, Any
+from bisect import bisect_right
+from collections.abc import Mapping
+from dataclasses import dataclass
+from functools import lru_cache
+from typing import List, Dict, Any
 
 
 def normalize_metadata_text(text: str) -> str:
@@ -54,35 +58,106 @@ def generate_chunk_id(book_id: str, chapter_id: str, char_start: int, char_end: 
     return f"K_{h}"
 
 
-def split_sentences_vietnamese(paragraph_text: str) -> List[str]:
-    """Tách đoạn thành các câu theo dấu . ! ? … khi tiếp theo là khoảng trắng hoặc hết đoạn.
-    Giữ nguyên dấu đóng ngoặc/nháy liền sau dấu câu theo Mục 11.3.
-    """
-    if not paragraph_text:
-        return []
+_SENTENCE_END = re.compile(r"""[.!?…]+["'’”»)\]}]*(?=\s|$)""")
 
-    # Regex nhận diện ranh giới câu: dấu câu (. ! ? …) kèm theo ngoặc kép/đơn/ngoặc đơn nếu có
-    # theo sau bởi khoảng trắng hoặc kết thúc chuỗi
-    pattern = r"(?<=[.!?…][\"')\]]?)\s+"
-    parts = re.split(pattern, paragraph_text)
-    return [p.strip() for p in parts if p.strip()]
+
+def _sentence_spans(text: str) -> list[tuple[int, int]]:
+    """Retain whitespace in the next span so every offset refers to the source."""
+    start = 0
+    spans = []
+    for match in _SENTENCE_END.finditer(text):
+        end = match.end()
+        spans.append((start, end))
+        start = end
+    if start < len(text):
+        spans.append((start, len(text)))
+    return spans
+
+
+def split_sentences_vietnamese(paragraph_text: str) -> List[str]:
+    """SPEC 11.3 punctuation/closing-quote boundaries; preserve sentence text."""
+    return [paragraph_text[start:end].strip() for start, end in _sentence_spans(paragraph_text)
+            if paragraph_text[start:end].strip()]
 
 
 class TextTokenizerHelper:
-    """Bộ đếm token tuân thủ encoder intfloat/multilingual-e5-small theo Mục 10.4 & 11.3.
-    Hỗ trợ fallback đếm gần đúng nếu môi trường chưa nạp transformer model.
-    """
+    """Exact E5 token counts and Unicode offsets; never estimate word counts."""
 
     def __init__(self, tokenizer: Any = None):
+        if tokenizer is None:
+            raise ValueError("Cần tokenizer E5 thật; truyền tokenizer hoặc dùng TextTokenizerHelper.from_pretrained()")
+        if getattr(tokenizer, "is_fast", False) is not True:
+            raise ValueError("Cần fast tokenizer hỗ trợ offset_mapping để giữ vị trí văn bản")
         self._tokenizer = tokenizer
 
+    @classmethod
+    def from_pretrained(cls, *, cache_dir=None):
+        """Load only the frozen tokenizer from local cache, without model weights."""
+        from transformers import AutoTokenizer
+        from ai_library.e5_encoder import MODEL_ID, REVISION
+
+        return cls(AutoTokenizer.from_pretrained(
+            MODEL_ID, revision=REVISION, cache_dir=cache_dir,
+            use_fast=True, local_files_only=True,
+        ))
+
     def count_tokens(self, text: str, prefix: str = "passage: ") -> int:
-        full_text = f"{prefix}{text}"
-        if self._tokenizer is not None:
-            return len(self._tokenizer.encode(full_text, add_special_tokens=True))
-        # Dự phòng đếm token xấp xỉ cho tiếng Việt (trung bình ~1.3 token / từ đối với xlm-roberta)
-        words = full_text.split()
-        return max(1, int(len(words) * 1.3) + 2)
+        return len(self._tokenizer.encode(prefix + text, add_special_tokens=True, truncation=False))
+
+    def count_content_tokens(self, text: str) -> int:
+        return len(self._tokenizer.encode(text, add_special_tokens=False, truncation=False))
+
+    def token_ends(self, text: str) -> list[int]:
+        encoded = self._tokenizer(
+            text, add_special_tokens=False, truncation=False, padding=False,
+            return_offsets_mapping=True,
+        )
+        offsets = encoded["offset_mapping"]
+        if any(type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
+               for start, end in offsets):
+            raise ValueError("Tokenizer trả offset_mapping không hợp lệ")
+        # Byte-fallback tokens may share a code point. Never cut its UTF-8 bytes
+        # or use decode(), which can replace or normalize the original text.
+        return sorted({end for start, end in offsets if end > start} | {len(text)})
+
+
+@dataclass(frozen=True)
+class _Unit:
+    start: int
+    end: int
+    paragraph: int
+    complete: bool = True
+
+
+def _check_limits(content: int, total: int, overlap: int) -> None:
+    if (type(content) is not int or not 1 <= content <= 400
+            or type(total) is not int or not 1 <= total <= 480
+            or type(overlap) is not int or not 0 <= overlap <= 60):
+        raise ValueError("Giới hạn phải là số nguyên: content 1–400, total 1–480, overlap 0–60")
+
+
+def _check_paragraphs(book_id, chapter_id, text, paragraphs):
+    if not isinstance(book_id, str) or not book_id or not isinstance(chapter_id, str) or not chapter_id:
+        raise ValueError("Cần book_id và chapter_id")
+    if not isinstance(text, str) or not isinstance(paragraphs, (list, tuple)):
+        raise ValueError("Văn bản chương hoặc danh sách đoạn không hợp lệ")
+    position = 0
+    values = []
+    for order, paragraph in enumerate(paragraphs, 1):
+        if not isinstance(paragraph, Mapping):
+            raise ValueError("Mỗi đoạn phải là một mapping")
+        value = paragraph.get("text")
+        if (not isinstance(value, str) or not value or normalize_fulltext_content(value) != value
+                or type(paragraph.get("order_no")) is not int or paragraph["order_no"] != order
+                or type(paragraph.get("char_start")) is not int or paragraph["char_start"] != position
+                or type(paragraph.get("char_end")) is not int or paragraph["char_end"] != position + len(value)
+                or paragraph.get("book_id", book_id) != book_id
+                or paragraph.get("chapter_id", chapter_id) != chapter_id):
+            raise ValueError("Đoạn chưa chuẩn hóa, sai thứ tự, offset hoặc thuộc chương/sách khác")
+        values.append(value)
+        position += len(value) + 2
+    if "\n\n".join(values) != text:
+        raise ValueError("Văn bản chương phải bằng các đoạn chuẩn hóa ghép bằng hai LF")
 
 
 def chunk_chapter(
@@ -95,123 +170,156 @@ def chunk_chapter(
     max_total_tokens: int = 480,
     max_overlap_tokens: int = 60,
 ) -> List[Dict[str, Any]]:
-    """Thuật toán chia chunk xác định theo Mục 11.3:
-    - Xử lý từng chương theo order_no.
-    - Đơn vị ban đầu là đoạn nguyên vẹn (paragraph).
-    - Đoạn > 400 token nội dung được tách theo câu.
-    - Gom tham lam các đơn vị liên tiếp sao cho content <= 400 token và total <= 480 token.
-    - Chồng lặp tối đa 60 token bằng câu/đoạn hoàn chỉnh của chunk trước.
-    - Offset [char_start, char_end) tính theo Unicode code point trên toàn văn chương.
+    """SPEC 11.3: deterministic source slices, exact counts and whole-unit overlap.
+
+    Paragraphs are already normalized and use Unicode code-point offsets. Long
+    paragraphs split into sentences, then token-offset fragments if necessary.
+    Fragments of an oversized sentence are never carried into an overlap.
+    token_count includes passage prefix and encoder special tokens.
     """
-    if tokenizer_helper is None:
-        tokenizer_helper = TextTokenizerHelper()
-
-    # 1. Chuẩn bị các đơn vị cơ sở (Units): tách câu nếu đoạn quá dài
-    units: List[Dict[str, Any]] = []
-    for p in paragraphs:
-        p_text = p["text"]
-        p_order = p["order_no"]
-        p_start = p["char_start"]
-
-        tokens = tokenizer_helper.count_tokens(p_text, prefix="")
-        if tokens <= max_content_tokens:
-            units.append({
-                "text": p_text,
-                "paragraph_order": p_order,
-                "char_start": p_start,
-                "char_end": p["char_end"],
-                "token_count": tokens,
-            })
-        else:
-            # Tách đoạn thành các câu
-            sentences = split_sentences_vietnamese(p_text)
-            curr_pos = p_start
-            for s in sentences:
-                s_idx = chapter_text.find(s, curr_pos)
-                if s_idx == -1:
-                    s_idx = curr_pos
-                s_end = s_idx + len(s)
-                s_tokens = tokenizer_helper.count_tokens(s, prefix="")
-                units.append({
-                    "text": s,
-                    "paragraph_order": p_order,
-                    "char_start": s_idx,
-                    "char_end": s_end,
-                    "token_count": s_tokens,
-                })
-                curr_pos = s_end
-
-    if not units:
+    _check_limits(max_content_tokens, max_total_tokens, max_overlap_tokens)
+    _check_paragraphs(book_id, chapter_id, chapter_text, paragraphs)
+    if not chapter_text:
         return []
+    if tokenizer_helper is None:
+        raise ValueError("Cần tokenizer_helper với tokenizer E5 thật để chia chunk")
+    helper = tokenizer_helper
 
-    # 2. Gom tham lam các chunk kèm overlap
-    chunks: List[Dict[str, Any]] = []
-    i = 0
-    num_units = len(units)
+    @lru_cache(maxsize=4096)
+    def counts(start, end):
+        value = chapter_text[start:end]
+        return helper.count_content_tokens(value), helper.count_tokens(value)
 
-    while i < num_units:
-        chunk_units: List[Dict[str, Any]] = []
-        current_content_tokens = 0
+    def fits(start, end):
+        content, total = counts(start, end)
+        return content <= max_content_tokens and total <= max_total_tokens
 
-        # Thêm overlap từ chunk trước nếu có (tối đa 60 token)
-        if chunks:
-            prev_chunk_units = chunks[-1]["_units"]
-            overlap_units: List[Dict[str, Any]] = []
-            overlap_tokens = 0
-            for u in reversed(prev_chunk_units):
-                if overlap_tokens + u["token_count"] <= max_overlap_tokens:
-                    overlap_units.insert(0, u)
-                    overlap_tokens += u["token_count"]
+    def fragments(start, end, paragraph):
+        ends = [start + position for position in helper.token_ends(chapter_text[start:end])]
+        while start < end:
+            left = bisect_right(ends, start)
+            # E5 offset boundaries give a close token-budget bracket. Expand
+            # only if needed, then verify every selected prefix by re-encoding.
+            right = min(len(ends) - 1, left + max_content_tokens - 1)
+            while right < len(ends) - 1 and fits(start, ends[right]):
+                right = min(len(ends) - 1, left + 2 * (right - left + 1) - 1)
+            best = None
+            while left <= right:
+                middle = (left + right) // 2
+                if fits(start, ends[middle]):
+                    best = ends[middle]
+                    left = middle + 1
                 else:
-                    break
-            
-            # Chỉ mang overlap nếu còn chỗ cho ít nhất 1 unit mới
-            if overlap_tokens + units[i]["token_count"] <= max_content_tokens:
-                chunk_units.extend(overlap_units)
-                current_content_tokens += overlap_tokens
+                    right = middle - 1
+            if best is None:
+                raise ValueError(f"Không có lát cắt tại offset {start} vừa ngân sách tokenizer")
+            yield _Unit(start, best, paragraph, complete=False)
+            start = best
 
-        # Gom các unit mới chưa phủ
-        added_new = 0
-        while i < num_units:
-            u = units[i]
-            if current_content_tokens + u["token_count"] <= max_content_tokens or added_new == 0:
-                chunk_units.append(u)
-                current_content_tokens += u["token_count"]
-                i += 1
-                added_new += 1
+    units = []
+    for paragraph in paragraphs:
+        start, end, order = paragraph["char_start"], paragraph["char_end"], paragraph["order_no"]
+        if fits(start, end):
+            units.append(_Unit(start, end, order))
+            continue
+        for relative_start, relative_end in _sentence_spans(paragraph["text"]):
+            sentence_start, sentence_end = start + relative_start, start + relative_end
+            if fits(sentence_start, sentence_end):
+                units.append(_Unit(sentence_start, sentence_end, order))
             else:
+                units.extend(fragments(sentence_start, sentence_end, order))
+
+    chunks = []
+    previous = []
+    position = 0
+    while position < len(units):
+        overlap = []
+        if max_overlap_tokens:
+            for unit in reversed(previous):
+                if not unit.complete or counts(unit.start, previous[-1].end)[0] > max_overlap_tokens:
+                    break
+                overlap.insert(0, unit)
+            while overlap and not fits(overlap[0].start, units[position].end):
+                overlap.pop(0)
+        selected = overlap.copy()
+        first_new = position
+        while position < len(units):
+            start = selected[0].start if selected else units[position].start
+            if not fits(start, units[position].end):
                 break
-
-        # Xác định phạm vi text và offset thực tế trên văn bản chương
-        start_char = chunk_units[0]["char_start"]
-        end_char = chunk_units[-1]["char_end"]
-        # Lát cắt chuẩn xác từ văn bản chương đã chuẩn hóa
-        chunk_slice_text = chapter_text[start_char:end_char]
-        
-        para_start = chunk_units[0]["paragraph_order"]
-        para_end = chunk_units[-1]["paragraph_order"]
-        total_tokens = tokenizer_helper.count_tokens(chunk_slice_text, prefix="passage: ")
-        
-        cid = generate_chunk_id(book_id, chapter_id, start_char, end_char, chunk_slice_text)
-        chash = compute_sha256(chunk_slice_text)
-
+            selected.append(units[position])
+            position += 1
+        if position == first_new:
+            raise ValueError("Không thể thêm nội dung mới trong giới hạn chunk")
+        start, end = selected[0].start, selected[-1].end
+        value = chapter_text[start:end]
         chunks.append({
-            "chunk_id": cid,
-            "book_id": book_id,
-            "chapter_id": chapter_id,
-            "paragraph_start": para_start,
-            "paragraph_end": para_end,
-            "char_start": start_char,
-            "char_end": end_char,
-            "text": chunk_slice_text,
-            "token_count": total_tokens,
-            "content_hash": chash,
-            "_units": chunk_units,
+            "chunk_id": generate_chunk_id(book_id, chapter_id, start, end, value),
+            "book_id": book_id, "chapter_id": chapter_id,
+            "paragraph_start": selected[0].paragraph, "paragraph_end": selected[-1].paragraph,
+            "char_start": start, "char_end": end, "text": value,
+            "token_count": counts(start, end)[1], "content_hash": compute_sha256(value),
         })
+        previous = selected
 
-    # Xóa thuộc tính phụ _units trước khi trả về
-    for c in chunks:
-        c.pop("_units", None)
-
+    validate_chapter_chunks(
+        book_id, chapter_id, chapter_text, paragraphs, chunks, helper,
+        max_content_tokens=max_content_tokens, max_total_tokens=max_total_tokens,
+        max_overlap_tokens=max_overlap_tokens,
+    )
     return chunks
 
+
+def validate_chapter_chunks(
+    book_id, chapter_id, chapter_text, paragraphs, chunks, tokenizer_helper, *,
+    max_content_tokens=400, max_total_tokens=480, max_overlap_tokens=60,
+):
+    """Check source identity, coverage, hashes and exact encoder limits."""
+    _check_limits(max_content_tokens, max_total_tokens, max_overlap_tokens)
+    _check_paragraphs(book_id, chapter_id, chapter_text, paragraphs)
+    whole_units = []
+    for paragraph in paragraphs:
+        start, end = paragraph["char_start"], paragraph["char_end"]
+        value = chapter_text[start:end]
+        if (tokenizer_helper.count_content_tokens(value) <= max_content_tokens
+                and tokenizer_helper.count_tokens(value) <= max_total_tokens):
+            whole_units.append((start, end))
+        else:
+            for a, b in _sentence_spans(value):
+                sentence = value[a:b]
+                if (tokenizer_helper.count_content_tokens(sentence) <= max_content_tokens
+                        and tokenizer_helper.count_tokens(sentence) <= max_total_tokens):
+                    whole_units.append((start + a, start + b))
+    covered = 0
+    seen = set()
+    for chunk in chunks:
+        start, end = chunk["char_start"], chunk["char_end"]
+        if (type(start) is not int or type(end) is not int
+                or not 0 <= start < end <= len(chapter_text) or end <= covered
+                or chapter_text[covered:start].strip()):
+            raise ValueError("Chunk thiếu nội dung, sai offset hoặc không phủ nội dung mới")
+        value = chapter_text[start:end]
+        source = [p for p in paragraphs if p["char_start"] < end and p["char_end"] > start]
+        if (not source or chunk["book_id"] != book_id or chunk["chapter_id"] != chapter_id
+                or chunk["paragraph_start"] != source[0]["order_no"]
+                or chunk["paragraph_end"] != source[-1]["order_no"]
+                or chunk["text"] != value or chunk["content_hash"] != compute_sha256(value)
+                or chunk["chunk_id"] != generate_chunk_id(book_id, chapter_id, start, end, value)
+                or chunk["chunk_id"] in seen):
+            raise ValueError("Chunk không khớp sách/chương, lát cắt, ID hoặc hash")
+        total = tokenizer_helper.count_tokens(value)
+        overlap = chapter_text[start:covered] if start < covered else ""
+        if (tokenizer_helper.count_content_tokens(value) > max_content_tokens
+                or not 1 <= total <= max_total_tokens or type(chunk["token_count"]) is not int
+                or chunk["token_count"] != total
+                or tokenizer_helper.count_content_tokens(overlap) > max_overlap_tokens):
+            raise ValueError("Chunk vượt giới hạn token hoặc token_count không đúng")
+        if overlap:
+            suffix = [(a, b) for a, b in whole_units if start <= a < b <= covered]
+            if (not suffix or suffix[0][0] != start or suffix[-1][1] != covered
+                    or any(chapter_text[b:a].strip() for (_, b), (a, _) in zip(suffix, suffix[1:]))):
+                raise ValueError("Overlap phải gồm câu/đoạn hoàn chỉnh, không dùng mảnh câu quá dài")
+        seen.add(chunk["chunk_id"])
+        covered = end
+    if chapter_text[covered:].strip():
+        raise ValueError("Chunk chưa phủ hết nội dung chương")
