@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { BookSummary, FacetsResponse, Filters, RecommendationResponse } from '../types/api';
 import { Button, EmptyState, ErrorState, Input, LoadingState } from '../components/ui';
 import { CatalogFilters } from '../components/CatalogFilters';
-import { loadTabState, saveTabState } from '../services/tabStorage';
+import { favoriteBookIds, hasRecommendationConflicts, loadTabState, recommendationExcludes, saveFavorites, saveTabState } from '../services/tabStorage';
 import type { TabSessionState } from '../services/tabStorage';
 import { checkHealth } from '../services/apiClient';
 import { bookAt, facetsAt, recommendAt } from '../services/recommendationClient';
-import { adoptSimilar, migratePreferences } from '../services/preferenceSelection';
+import { migratePreferences, removeFavorite, selectPreference } from '../services/preferenceSelection';
 import { getSnapshotId, withSnapshot } from '../services/navigation';
 import { isDemo } from '../services/demo';
 
@@ -50,10 +50,12 @@ export function RecommendPage({ onNavigate, onSeedChange, onActiveSnapshot }: {
   const errorPanel = useRef<HTMLDivElement>(null);
   const similarStarted = useRef(false);
   const seeds = similarId ? [similarId] : stored.seed_book_ids;
+  const displayedIds = similarId ? seeds : [...favoriteBookIds(stored)].reverse();
   const excludes = similarId ? temporaryExcludes : stored.exclude_book_ids;
-  const contextIds = [...new Set([...seeds, ...excludes])].join('|');
+  const contextIds = [...new Set([...displayedIds, ...excludes])].join('|');
   const invalidK = !/^\d+$/.test(k) || Number(k) < 1 || Number(k) > 10;
   const conflicts = similarId ? {} : stored.preference_conflicts ?? {};
+  const hasConflicts = !similarId && hasRecommendationConflicts(stored);
   const mixedSnapshot = !similarId && !!snapshot && !!stored.snapshot_id && snapshot !== stored.snapshot_id;
 
   function invalidate() {
@@ -94,7 +96,7 @@ export function RecommendPage({ onNavigate, onSeedChange, onActiveSnapshot }: {
           if (!similarId && !loadTabState().snapshot_id) save({ snapshot_id: data.snapshot_id });
         }
         const resolved = { ...(stored.snapshot_id === data.snapshot_id ? stored.preference_books : {}), ...books };
-        const ids = similarId ? [similarId] : [...stored.seed_book_ids, ...stored.exclude_book_ids];
+        const ids = similarId ? [similarId] : [...favoriteBookIds(stored), ...stored.exclude_book_ids];
         for (const id of new Set(ids)) {
           if (resolved[id]) continue;
           const book = await bookAt(id, data.snapshot_id, abort.signal).catch(err => {
@@ -113,7 +115,7 @@ export function RecommendPage({ onNavigate, onSeedChange, onActiveSnapshot }: {
   }, [snapshot, contextRetry, contextIds]);
 
   async function run(nextExcludes = excludes) {
-    if (!seeds.length || invalidK || mixedSnapshot || Object.keys(conflicts).length || switching) return;
+    if (!seeds.length || invalidK || mixedSnapshot || hasConflicts || switching) return;
     const id = ++operation.current;
     controller.current?.abort();
     const abort = new AbortController(); controller.current = abort;
@@ -127,7 +129,8 @@ export function RecommendPage({ onNavigate, onSeedChange, onActiveSnapshot }: {
     }, 12_000);
     setLoading(true); setError(null); setResult(null); setNotice(null);
     try {
-      const data = await recommendAt({ seed_book_ids: seeds, exclude_book_ids: [...new Set(nextExcludes)],
+      const allowedExcludes = similarId ? nextExcludes : recommendationExcludes({ ...loadTabState(), exclude_book_ids: nextExcludes });
+      const data = await recommendAt({ seed_book_ids: seeds, exclude_book_ids: [...new Set(allowedExcludes)],
         filters, k: Number(k), ...(snapshot ? { snapshot_id: snapshot } : {}) }, !!similarId, abort.signal);
       if (id !== operation.current) return;
       setResult(data);
@@ -146,9 +149,10 @@ export function RecommendPage({ onNavigate, onSeedChange, onActiveSnapshot }: {
     invalidate(); setFilters(value);
     if (similarId) temporaryUrl(value); else save({ recommendation_filters: value });
   }
-  function remove(id: string) {
-    invalidate(); const nextConflicts = { ...stored.preference_conflicts }; delete nextConflicts[id];
-    save({ seed_book_ids: stored.seed_book_ids.filter(bid => bid !== id), preference_conflicts: nextConflicts });
+  function updateAfterRemoval(id: string, removeFromExcludes = false) {
+    invalidate();
+    removeFavorite(id, removeFromExcludes);
+    setStored(loadTabState()); onSeedChange();
   }
   function hide(id: string) {
     const next = [...new Set([...excludes, id])];
@@ -193,7 +197,8 @@ export function RecommendPage({ onNavigate, onSeedChange, onActiveSnapshot }: {
       }
     }, 12_000);
     try {
-      const book = await bookAt(similarId, snapshot, abort.signal); await adoptSimilar(book, snapshot, abort.signal);
+      const book = await bookAt(similarId, snapshot, abort.signal);
+      await selectPreference(book, snapshot, abort.signal, 'similar');
       if (id !== operation.current) return;
       onSeedChange(); onNavigate(withSnapshot('/recommendations', snapshot));
     } catch (err) { if (id === operation.current) setNotice(failure(err).message); }
@@ -204,22 +209,26 @@ export function RecommendPage({ onNavigate, onSeedChange, onActiveSnapshot }: {
 
   return <div className="app-container page recommend-page">
     <h1>{similarId ? 'Sách tương tự' : 'Gợi ý sách theo sở thích'}</h1>
-    <p className="muted">{similarId ? 'Chế độ tạm không thay đổi sở thích đã lưu trong tab.' : 'Chọn từ 1 đến 3 tác phẩm rồi nhận gợi ý theo nội dung.'}</p>
+    <p className="muted">{similarId ? 'Gợi ý tạm dựa trên sách đang xem.' : 'Gợi ý dựa trên 3 tác phẩm bạn yêu thích gần nhất.'}</p>
     {isDemo && <p className="alert alert-warning" role="status">Dữ liệu minh họa được bật chủ động; đây không phải kết quả FAISS thật.</p>}
     <p className="muted">Phiên bản: {snapshot ?? 'Đang xác định'}</p>
     <section className="card" aria-label="Các sách đã chọn">
-      <h2>{similarId ? 'Sách dùng tạm' : 'Sở thích đã chọn'} ({seeds.length}/3 tác phẩm)</h2>
-      <div className="actions">{seeds.map(id => <span className="badge badge-blue seed-chip" key={id}>
+      <h2>{similarId ? 'Sách dùng tạm' : 'Sách yêu thích'} ({displayedIds.length} tác phẩm)</h2>
+      <div className="actions">{displayedIds.map(id => <span className="badge badge-blue seed-chip" key={id}>
         <span className="seed-chip-title">{books[id]?.title ?? id}</span>
-        {!similarId && <Button variant="outline" aria-label={`Bỏ chọn ${books[id]?.title ?? id}`} onClick={() => remove(id)}>Bỏ chọn</Button>}
+        {!similarId && <Button variant="outline" aria-label={`Bỏ chọn ${books[id]?.title ?? id}`} onClick={() => updateAfterRemoval(id)}>Bỏ chọn</Button>}
       </span>)}</div>
-      {!seeds.length && <p>Hãy chọn từ 1 đến 3 tác phẩm để nhận gợi ý.</p>}
+      {!seeds.length && <p>Hãy yêu thích một tác phẩm để nhận gợi ý.</p>}
       <div className="actions">
         <Button variant="outline" onClick={() => onNavigate(withSnapshot('/', snapshot))}>Chọn sách từ Khám phá</Button>
         {similarId ? <>
-          <Button onClick={() => void useSimilar()} disabled={switching}>Dùng làm sở thích</Button>
+          <Button onClick={() => void useSimilar()} disabled={switching}>Thêm vào yêu thích</Button>
           <Button variant="outline" onClick={() => onNavigate(withSnapshot('/recommendations', stored.snapshot_id))}>Về sở thích đã lưu</Button>
-        </> : <Button variant="outline" onClick={() => { invalidate(); save({ seed_book_ids: [], exclude_book_ids: [], preference_books: {}, preference_conflicts: {} }); }}>Xóa lựa chọn</Button>}
+        </> : <Button variant="outline" onClick={() => {
+          invalidate();
+          saveFavorites([], { exclude_book_ids: [], preference_books: {}, preference_conflicts: {} });
+          setStored(loadTabState()); onSeedChange();
+        }}>Xóa lựa chọn</Button>}
         <Button variant="outline" disabled={!excludes.length} onClick={() => {
           if (similarId) { setTemporaryExcludes([]); temporaryUrl(filters, k, []); } else save({ exclude_book_ids: [] });
           invalidate(); if (seeds.length) void run([]);
@@ -228,17 +237,14 @@ export function RecommendPage({ onNavigate, onSeedChange, onActiveSnapshot }: {
     </section>
     {mixedSnapshot && <p role="alert" className="alert alert-warning">Sở thích và URL thuộc hai phiên bản khác nhau. Hãy tải dữ liệu mới chủ động hoặc quay về phiên bản đã lưu.</p>}
     {!!Object.keys(conflicts).length && <section className="card" role="alert"><h2>Cần xử lý lựa chọn sau khi đổi bộ dữ liệu</h2>
-      {Object.entries(conflicts).map(([id, reason]) => <p key={id}>{books[id]?.title ?? id}: {reason} <Button variant="outline" onClick={() => {
-        invalidate(); const next = { ...stored.preference_conflicts }; delete next[id];
-        save({ seed_book_ids: stored.seed_book_ids.filter(bid => bid !== id), exclude_book_ids: stored.exclude_book_ids.filter(bid => bid !== id), preference_conflicts: next });
-      }}>Bỏ ID {id}</Button></p>)}
+      {Object.entries(conflicts).map(([id, reason]) => <p key={id}>{books[id]?.title ?? id}: {reason} <Button variant="outline" onClick={() => updateAfterRemoval(id, true)}>Bỏ ID {id}</Button></p>)}
     </section>}
     <div className="actions"><Button variant="outline" disabled={switching || isDemo} onClick={() => void loadNew()}>{switching ? 'Đang kiểm tra bộ dữ liệu…' : 'Tải dữ liệu mới'}</Button></div>
     {notice && <p className="alert alert-warning" role="status">{notice}</p>}
     {contextError && <div className="alert alert-warning" role="status">{contextError.message} <Button variant="outline" onClick={() => setContextRetry(n => n + 1)}>Tải lại thông tin lựa chọn</Button></div>}
     {retired && <p role="alert">Nguồn trích dẫn này không còn được phục vụ. Lựa chọn vẫn được giữ. Bấm Tải dữ liệu mới để kiểm tra lại ID và tác phẩm.</p>}
     <div className="catalog-layout">
-      <CatalogFilters facets={facets} value={filters} onChange={changeFilters} pending={loading || !seeds.length || invalidK || mixedSnapshot || !!Object.keys(conflicts).length}
+      <CatalogFilters facets={facets} value={filters} onChange={changeFilters} pending={loading || !seeds.length || invalidK || mixedSnapshot || hasConflicts}
         onApply={() => void run()} onClear={() => changeFilters({})} />
       <section className="recommend-results" aria-label="Kết quả gợi ý" aria-busy={loading}>
         <div className="card actions">
@@ -246,7 +252,7 @@ export function RecommendPage({ onNavigate, onSeedChange, onActiveSnapshot }: {
             aria-invalid={invalidK} aria-describedby={invalidK ? 'recommendation-k-error' : undefined}
             onChange={event => { invalidate(); const value = event.target.value; setK(value);
               if (similarId) temporaryUrl(filters, value); else if (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 10) save({ recommendation_k: Number(value) }); }} />
-          <Button disabled={loading || switching || !seeds.length || invalidK || mixedSnapshot || !!Object.keys(conflicts).length} onClick={() => void run()}>{loading ? 'Đang lấy gợi ý…' : 'Gợi ý cho tôi'}</Button>
+          <Button disabled={loading || switching || !seeds.length || invalidK || mixedSnapshot || hasConflicts} onClick={() => void run()}>{loading ? 'Đang lấy gợi ý…' : 'Gợi ý cho tôi'}</Button>
           {invalidK && <p id="recommendation-k-error" role="alert">Số kết quả phải là số nguyên từ 1 đến 10.</p>}
         </div>
         {loading && <LoadingState message="Đang tải gợi ý…" />}

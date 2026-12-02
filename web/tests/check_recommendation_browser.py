@@ -114,6 +114,48 @@ async def stored(page):
     return await page.evaluate("JSON.parse(sessionStorage.getItem('ai_library_v1'))")
 
 
+async def recent_favorites_check(browser, base):
+    context = await browser.new_context(viewport={'width': 1280, 'height': 900})
+    fixture = Fixture()
+    page = await context.new_page()
+    await page.route('**/api/v1/**', fixture.respond)
+    await page.goto(base+'/recommendations?snapshot_id=ui-v1')
+    await expect(page.get_by_text('Hãy yêu thích một tác phẩm để nhận gợi ý.', exact=True)).to_be_visible()
+    assert not fixture.calls
+
+    for bid in ['S', 'S2', 'S3', 'S4', 'S5']:
+        await page.goto(base+f'/books/{bid}?snapshot_id=ui-v1')
+        await page.get_by_role('button', name='Yêu thích', exact=True).click()
+        if bid == 'S2':
+            await expect(page.get_by_text('Tác phẩm này đã có trong danh sách yêu thích.')).to_be_visible()
+        else:
+            await expect(page.get_by_role('button', name='Bỏ yêu thích', exact=True)).to_be_visible()
+    assert (await stored(page))['favorite_book_ids'] == ['S', 'S3', 'S4', 'S5']
+    assert (await stored(page))['seed_book_ids'] == ['S5', 'S4', 'S3']
+
+    await page.goto(base+'/books/R6?snapshot_id=ui-v1')
+    await page.get_by_role('button', name='Lưu sách', exact=True).click()
+    await expect(page.get_by_role('button', name='Đã lưu sách', exact=True)).to_be_visible()
+    assert await page.evaluate("JSON.parse(localStorage.getItem('smartlib_saved_books_v1'))") == ['R6']
+    async with page.expect_request('**/api/v1/recommend') as home_request:
+        await page.get_by_role('button', name='Xem gợi ý', exact=True).click()
+    assert (await home_request.value).post_data_json['seed_book_ids'] == ['S5', 'S4', 'S3']
+    await expect(page.locator('.book-tile-title').first).to_have_text('Title R1')
+
+    fresh_page = await context.new_page()
+    await fresh_page.route('**/api/v1/**', fixture.respond)
+    async with fresh_page.expect_request('**/api/v1/recommend') as reopened_request:
+        await fresh_page.goto(base+'/')
+    assert (await reopened_request.value).post_data_json['seed_book_ids'] == ['S5', 'S4', 'S3']
+    await fresh_page.goto(base+'/books/S4?snapshot_id=ui-v1')
+    await fresh_page.get_by_role('button', name='Bỏ yêu thích', exact=True).click()
+    async with fresh_page.expect_request('**/api/v1/recommend') as updated_request:
+        await fresh_page.get_by_role('button', name='Xem gợi ý', exact=True).click()
+    assert (await updated_request.value).post_data_json['seed_book_ids'] == ['S5', 'S3', 'S']
+    assert await fresh_page.evaluate("JSON.parse(localStorage.getItem('smartlib_saved_books_v1'))") == ['R6']
+    await context.close()
+
+
 async def mock_checks(browser, base, output):
     passed=[]
     async def setup(initial, *, raw=None, unavailable=False):
@@ -131,28 +173,8 @@ async def mock_checks(browser, base, output):
         await page.route('**/api/v1/**',fixture.respond)
         return context,page,fixture
 
-    c,p,f=await setup(state())
-    await p.goto(base+'/recommendations?snapshot_id=ui-v1')
-    await expect(p.get_by_text('Hãy chọn từ 1 đến 3 tác phẩm để nhận gợi ý.',exact=True)).to_be_visible()
-    assert not f.calls
-    for bid in ['S','S2','S3','S4','S5']:
-        await p.goto(base+'/books/'+bid+'?snapshot_id=ui-v1')
-        await p.get_by_role('button',name='Chọn làm sở thích',exact=True).click()
-        if bid=='S2': await expect(p.get_by_text('Tác phẩm này đã có trong lựa chọn.',exact=False)).to_be_visible()
-        elif bid=='S5': await expect(p.get_by_text('Bạn chỉ có thể chọn tối đa 3 tác phẩm',exact=False)).to_be_visible()
-        else: await expect(p.get_by_role('button',name='Bỏ chọn sở thích',exact=True)).to_be_visible()
-    assert (await stored(p))['seed_book_ids']==['S','S3','S4']
-    await p.get_by_role('button',name='Xem gợi ý',exact=True).click()
-    await p.get_by_role('button',name='Gợi ý cho tôi',exact=True).click()
-    await expect(p.locator('.recommendation-card')).to_have_count(5)
-    assert f.calls[-1]['payload']['seed_book_ids']==['S','S3','S4']
-    await p.get_by_role('button',name='Bỏ chọn Title S3',exact=True).click()
-    assert (await stored(p))['seed_book_ids']==['S','S4']
-    await expect(p.locator('.recommendation-card')).to_have_count(0)
-    await p.get_by_role('button',name='Gợi ý cho tôi',exact=True).click()
-    await expect(p.locator('.recommendation-card')).to_have_count(5)
-    assert f.calls[-1]['payload']['seed_book_ids']==['S','S4']
-    passed.append('selection_0_to_3_duplicate_work_fourth_seed_remove'); await c.close()
+    await recent_favorites_check(browser, base)
+    passed.append('three_most_recent_favorites_restore_remove_duplicate_work_and_saved_books')
 
     c,p,f=await setup(state(['S']))
     await p.goto(base+'/recommendations?snapshot_id=ui-v1')
@@ -170,9 +192,9 @@ async def mock_checks(browser, base, output):
     await expect(p.get_by_role('heading',name='Title R2',exact=True)).to_be_visible()
     assert f.calls[-1]['payload']['exclude_book_ids']==['R1']
     await p.goto(base+'/books/S3?snapshot_id=ui-v1')
-    await p.get_by_role('button',name='Chọn làm sở thích',exact=True).click()
-    await expect(p.get_by_role('button',name='Bỏ chọn sở thích',exact=True)).to_be_visible()
-    await p.get_by_role('button',name='Xem gợi ý',exact=True).click()
+    await p.get_by_role('button',name='Yêu thích',exact=True).click()
+    await expect(p.get_by_role('button',name='Bỏ yêu thích',exact=True)).to_be_visible()
+    await p.goto(base+'/recommendations')
     await p.get_by_role('button',name='Bỏ chọn Title S',exact=True).click()
     assert (await stored(p))['exclude_book_ids']==['R1']
     await p.get_by_role('checkbox',name='Genre 1',exact=True).uncheck()
@@ -198,10 +220,10 @@ async def mock_checks(browser, base, output):
     assert (await stored(p))['exclude_book_ids']==['S3alt','R2']
     await p.reload()
     await expect(p.get_by_role('heading',name='Title R2',exact=True)).to_be_visible()
-    await p.get_by_role('button',name='Dùng làm sở thích',exact=True).click()
+    await p.get_by_role('button',name='Thêm vào yêu thích',exact=True).click()
     await expect(p.get_by_role('heading',name='Gợi ý sách theo sở thích',exact=True)).to_be_visible()
     saved=await stored(p)
-    assert saved['seed_book_ids']==['S3'] and saved['exclude_book_ids']==['R2']
+    assert saved['seed_book_ids']==['S3','S'] and saved['exclude_book_ids']==['R2']
     passed.append('similar_get_temporary_hide_post_reload_explicit_adoption_work_conflict');await c.close()
 
     c,p,f=await setup(state(['S']))
@@ -290,7 +312,7 @@ async def mock_checks(browser, base, output):
     await p.goto(base+'/recommendations?similar=S&snapshot_id=ui-v2')
     await expect(p.locator('.seed-chip-title')).to_have_text('New snapshot S')
     assert (await stored(p))['preference_books']['S']['title']=='Title S'
-    await p.get_by_role('button',name='Dùng làm sở thích',exact=True).click()
+    await p.get_by_role('button',name='Thêm vào yêu thích',exact=True).click()
     await expect(p.get_by_text('Sở thích đã lưu thuộc phiên bản khác.',exact=False)).to_be_visible()
     assert (await stored(p))['snapshot_id']=='ui-v1'
     passed.append('similar_metadata_cache_isolated_by_snapshot');await c.close()
@@ -302,8 +324,8 @@ async def mock_checks(browser, base, output):
         if unavailable:
             await p.get_by_role('button',name='Chọn sách từ Khám phá',exact=True).click()
             await p.get_by_role('heading',name='Title S',exact=True).get_by_role('link').click()
-            await p.get_by_role('button',name='Chọn làm sở thích',exact=True).click()
-            await p.get_by_role('button',name='Xem gợi ý',exact=True).click()
+            await p.get_by_role('button',name='Yêu thích',exact=True).click()
+            await p.goto(base+'/recommendations')
             await expect(p.get_by_role('button',name='Bỏ chọn Title S',exact=True)).to_be_visible()
         passed.append('storage_unavailable_memory' if unavailable else 'storage_invalid_schema');await c.close()
 
@@ -356,12 +378,12 @@ async def real_checks(browser,base,output,directory):
     page.on('request',lambda r: calls.append(r.post_data_json) if r.method=='POST' and r.url.split('?')[0].endswith('/recommend') else None)
     await page.goto(base+'/?snapshot_id='+sid)
     await page.get_by_role('heading',name=seed['title'],exact=True).get_by_role('link').click()
-    await page.get_by_role('button',name='Chọn làm sở thích',exact=True).click()
+    await page.get_by_role('button',name='Yêu thích',exact=True).click()
     for other in selected[1:]:
         await page.goto(base+'/books/'+other['book_id']+'?snapshot_id='+sid)
-        await page.get_by_role('button',name='Chọn làm sở thích',exact=True).click()
-        await expect(page.get_by_role('button',name='Bỏ chọn sở thích',exact=True)).to_be_visible()
-    await page.get_by_role('button',name='Xem gợi ý',exact=True).click()
+        await page.get_by_role('button',name='Yêu thích',exact=True).click()
+        await expect(page.get_by_role('button',name='Bỏ yêu thích',exact=True)).to_be_visible()
+    await page.goto(base+'/recommendations')
     await expect(page.get_by_role('button',name='Bỏ chọn '+selected[2]['title'],exact=True)).to_be_visible()
     await page.screenshot(path=str(output/'flow-01-selected.png'),full_page=True)
     for count in (3,2):
@@ -433,9 +455,9 @@ async def real_checks(browser,base,output,directory):
         pending=[r[0] for r in conn.execute("SELECT b.book_id FROM books b WHERE b.snapshot_id=? AND (SELECT count(DISTINCT content_type) FROM sources s WHERE s.snapshot_id=b.snapshot_id AND s.book_id=b.book_id AND content_type IN ('metadata','summary') AND rights_status='approved')<2",(sid,))]
     if pending:
         await page.goto(base+'/books/'+pending[0]+'?snapshot_id='+sid)
-        await page.get_by_role('button',name='Chọn làm sở thích',exact=True).click()
-        await expect(page.get_by_role('button',name='Bỏ chọn sở thích',exact=True)).to_be_visible()
-        await page.get_by_role('button',name='Xem gợi ý',exact=True).click()
+        await page.get_by_role('button',name='Yêu thích',exact=True).click()
+        await expect(page.get_by_role('button',name='Bỏ yêu thích',exact=True)).to_be_visible()
+        await page.goto(base+'/recommendations')
         await page.get_by_role('button',name='Gợi ý cho tôi',exact=True).click()
         await expect(page.get_by_role('heading',name='Chưa tải được dữ liệu',exact=True)).to_be_visible()
         await expect(page.get_by_text('seed_book_ids',exact=False)).to_be_visible()
