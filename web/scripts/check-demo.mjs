@@ -81,10 +81,11 @@ try {
     for (const path of ['/read/SLB_B0001/chuong-minh-hoa', '/read/sach-minh-hoa/chuong-khac', '/read/SLB_B0001']) {
       globalThis.window = mockWindow(path);
       const html = renderToStaticMarkup(createElement(App));
-      assert.ok(html.includes('Trình đọc sách'));
-      assert.ok(html.includes('reader-grid') && html.includes('reader-toc') && html.includes('reader-content'));
+      assert.ok(html.includes('reader-topbar') && html.includes('Quay lại sách') && html.includes('Trợ lý AI'));
+      assert.ok(html.includes('reader-hardcover') && html.includes('reader-toc-toggle') && html.includes('reader-chapter-navigation'));
       assert.ok(html.includes('Đang tải mục lục'));
-      assert.ok(html.includes('<header') && html.includes('<main') && html.includes('<footer'));
+      assert.ok(html.includes('<header') && html.includes('<main'));
+      assert.ok(!html.includes('class="app-header"'));
       assert.ok(html.includes('main-content') && html.includes('skip-link'));
       assert.ok(!html.includes('<textarea'));
     }

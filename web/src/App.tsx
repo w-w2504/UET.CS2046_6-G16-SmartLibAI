@@ -13,6 +13,7 @@ import { withSnapshot, getSnapshotId } from './services/navigation';
 import { checkHealth } from './services/apiClient';
 import { isDemo } from './services/demo';
 import { DemoPanel } from './components/DemoPanel';
+import { BookOpeningTransition, type ReadingTransition } from './components/BookOpeningTransition';
 
 export const App: React.FC = () => {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
@@ -21,6 +22,12 @@ export const App: React.FC = () => {
   const [storageNotice, setStorageNotice] = useState<string | null>(null);
   const [activeSnapshot, setActiveSnapshot] = useState<string | null>(null);
   const [previewBook, setPreviewBook] = useState<BookSummary | null>(null);
+  const [readingBook, setReadingBook] = useState<BookSummary | null>(null);
+  const [readingTransition, setReadingTransition] = useState<ReadingTransition | null>(null);
+  const isReading = currentPath.startsWith('/read/');
+  const readerReady = useCallback(() => {
+    setReadingTransition(current => current?.phase === 'waiting' ? { ...current, phase: 'ready' } : current);
+  }, []);
 
   useEffect(() => {
     document.getElementById('main-content')?.focus({ preventScroll: true });
@@ -49,6 +56,7 @@ export const App: React.FC = () => {
       setCurrentSearch(window.location.search);
       setSnapshotId(getSnapshotId());
       setPreviewBook(null);
+      setReadingTransition(null);
     };
     window.addEventListener('popstate', handlePopState);
     return () => {
@@ -116,6 +124,13 @@ export const App: React.FC = () => {
           initialBook={previewBook?.book_id === bookId ? previewBook : null}
           onNavigate={navigate}
           onSeedChange={updateSeeds}
+          opening={readingTransition?.book.book_id === bookId}
+          onRead={(book, origin, targetSnapshot) => {
+            if (readingTransition) return;
+            setReadingBook(book);
+            setReadingTransition({ book, origin: { left: origin.left, top: origin.top, width: origin.width, height: origin.height },
+              snapshotId: targetSnapshot, phase: 'opening' });
+          }}
         />
       );
     }
@@ -136,6 +151,8 @@ export const App: React.FC = () => {
             onNavigate={navigate}
             snapshotId={params.get('snapshot_id') || undefined}
             fixture={import.meta.env.DEV && params.get('reader_fixture') === '1'}
+            book={readingBook?.book_id === decodeURIComponent(bookId) ? readingBook : null}
+            onReady={readerReady}
           />
         </motion.div>
       );
@@ -167,7 +184,7 @@ export const App: React.FC = () => {
     <MotionConfig reducedMotion="user">
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <a className="skip-link" href="#main-content">Đến nội dung chính</a>
-        <Header onNavigate={navigate} />
+        {!isReading && <Header onNavigate={navigate} />}
         {isDemo && <DemoPanel />}
         {storageNotice && (
           <p className="app-container alert alert-warning" role="status">
@@ -193,7 +210,13 @@ export const App: React.FC = () => {
             </AnimatePresence>
           </LayoutGroup>
         </main>
-        <footer
+        {readingTransition && <BookOpeningTransition transition={readingTransition}
+          onOpened={() => {
+            setReadingTransition(current => current ? { ...current, phase: 'waiting' } : null);
+            navigate(withSnapshot(`/read/${encodeURIComponent(readingTransition.book.book_id)}`, readingTransition.snapshotId));
+          }}
+          onFinished={() => setReadingTransition(null)} />}
+        {!isReading && <footer
           style={{
             borderTop: '1px solid var(--border-color)',
             background: 'var(--bg-app)',
@@ -206,7 +229,7 @@ export const App: React.FC = () => {
           <div className="app-container">
             SmartLibAI · BTL môn Trí tuệ nhân tạo (CS2046)
           </div>
-        </footer>
+        </footer>}
       </div>
     </MotionConfig>
   );

@@ -156,7 +156,9 @@ def run(base_url, production_url, output_dir=DEFAULT_OUTPUT):
             page.get_by_role('button', name='Chương sau', exact=True).click()
             expect(page.get_by_role('alert')).to_contain_text('Lỗi chương kiểm thử')
             expect(page.get_by_test_id('reader-body')).not_to_contain_text('Nội dung chương 1')
+            page.get_by_role('button', name='Mục lục', exact=True).click()
             expect(page.get_by_role('navigation', name='Danh sách chương')).to_be_visible()
+            page.get_by_role('button', name='Đóng mục lục', exact=True).click()
             toc_count = sum('/books/' in url for url in requests)
             page.get_by_role('button', name='Thử lại chương').click()
             expect(body(page)).to_contain_text('Nội dung chương 2')
@@ -186,6 +188,7 @@ def run(base_url, production_url, output_dir=DEFAULT_OUTPUT):
             expect(body(page)).to_contain_text('Nội dung chương 1')
             page.get_by_role('button', name='Chương sau', exact=True).click()
             expect(page.get_by_text('Đang tải nội dung chương…', exact=True)).to_be_visible()
+            page.get_by_role('button', name='Mục lục', exact=True).click()
             page.get_by_role('button', name='3 Chương kiểm thử 3').click()
             expect(body(page)).to_contain_text('Nội dung chương 3')
             assert pending
@@ -242,6 +245,7 @@ def run(base_url, production_url, output_dir=DEFAULT_OUTPUT):
             def override(route, path):
                 if '/books/B_second/' in path:
                     pending.append(route)
+                    page.evaluate('window.__secondBookRequestIntercepted = true')
                     return True
                 if path.endswith('/chapters/H_other_1'):
                     data = chapter(1, book='B_second')
@@ -259,6 +263,7 @@ def run(base_url, production_url, output_dir=DEFAULT_OUTPUT):
             }''', f'/read/B_second/H_other_1?snapshot_id={SNAPSHOT}')
             expect(page.get_by_text('Đang tải mục lục…', exact=True)).to_be_visible()
             expect(body(page)).to_have_count(0)
+            page.wait_for_function('window.__secondBookRequestIntercepted === true')
             assert pending
             for route in pending:
                 route.fulfill(json={'book_id': 'B_second', 'snapshot_id': SNAPSHOT,

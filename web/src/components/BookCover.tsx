@@ -38,6 +38,11 @@ function hashSeed(input: string): number {
   return hash >>> 0;
 }
 
+/** Shared by the closed cover and the reader's hardcover edge. */
+export function getBookPalette(bookId: string, title = ''): CoverPalette {
+  return COVER_PALETTES[hashSeed(bookId || title || 'smartlib') % COVER_PALETTES.length];
+}
+
 function CoverMotif({ index }: { index: number }) {
   switch (index % 6) {
     case 0:
@@ -121,7 +126,7 @@ export function BookCover({
   const prefersReducedMotion = useReducedMotion();
 
   const seed = hashSeed(bookId || title || 'smartlib');
-  const palette = COVER_PALETTES[seed % COVER_PALETTES.length];
+  const palette = getBookPalette(bookId || '', title);
   const motifIndex = (seed >>> 3) % 6;
   const sharedLayoutId = bookId ? `book-cover-${bookId}` : undefined;
 
