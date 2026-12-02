@@ -155,7 +155,7 @@ def run(base_url, demo_url, production_url, output_dir):
             page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
             page.wait_for_function('window.scrollY === 0')
             page.screenshot(path=str(output / f'c02-detail-{width}.png'), full_page=True)
-            page.get_by_role('navigation', name='Điều hướng chính').get_by_role('link', name='Khám phá', exact=True).click()
+            page.get_by_role('link', name='SmartLibAI', exact=True).click()
             expect(cards).to_have_count(len(rows))
             query = page.get_by_label('Bạn muốn đọc về điều gì?', exact=True)
             query.fill(rows[0]['title'])
@@ -178,7 +178,7 @@ def run(base_url, demo_url, production_url, output_dir):
             expect(page.get_by_text('Dữ liệu mẫu phát triển', exact=False)).to_be_visible()
             assert not any('/chapters/' in url or '/books/' in url or '/qa' in url for url in requests)
             assert page.evaluate('sessionStorage.getItem("ai_library_v1")') == real
-            page.get_by_role('navigation', name='Điều hướng chính').get_by_role('link', name='Khám phá', exact=True).click()
+            page.get_by_role('link', name='SmartLibAI', exact=True).click()
             expect(page.get_by_role('alert')).to_contain_text('Danh mục trả về dữ liệu khác phiên bản')
             page.goto(demo_url + '/?snapshot_id=demo-c02')
             expect(page.locator('.book-card')).to_have_count(len(rows))

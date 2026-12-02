@@ -1,33 +1,18 @@
-// ==============================================================================
-// API Client với quản lý ui_operation_id theo Mục 13.6
-// ==============================================================================
-
 import { ErrorResponse, HealthResponse } from '../types/api';
 import { loadTabState, saveTabState } from './tabStorage';
 import { isDemo, demoRequest } from './demo';
 
 import { getSnapshotId } from './navigation';
 
-let currentUiOpId = 0;
-
-export function getNextUiOperationId(): number {
-  currentUiOpId += 1;
-  return currentUiOpId;
-}
-
-export function isLatestOperation(opId: number): boolean {
-  return opId === currentUiOpId;
-}
-
 const API_BASE = '/api/v1';
 
-export async function checkHealth(): Promise<HealthResponse> {
+export async function checkHealth(signal?: AbortSignal): Promise<HealthResponse> {
 
   let data: HealthResponse;
   if (isDemo) {
     data = await demoRequest('/health') as HealthResponse;
   } else {
-    const res = await fetch(`${API_BASE}/health`);
+    const res = await fetch(`${API_BASE}/health`, { signal });
     if (!res.ok) throw new Error('Không thể kết nối đến máy chủ');
     data = await res.json();
   }
