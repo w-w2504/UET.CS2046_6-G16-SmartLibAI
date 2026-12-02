@@ -91,4 +91,5 @@ Nếu chỉ muốn xem giao diện bằng dữ liệu mẫu, chạy `npm --prefi
 
 - [Triển khai bằng Docker và Caddy](documents/DEPLOY.md)
 - [Cách build snapshot và đầu vào dữ liệu](data/README.md)
+- [Cách sinh chunk và chỉ mục FAISS theo chương](pipeline/README.md)
 - [Cách chạy kiểm thử frontend](web/README.md)

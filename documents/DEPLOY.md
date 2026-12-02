@@ -33,6 +33,12 @@ $env:CONTROL_ROOT = Join-Path $PWD "data\control\native-local"
 
 Để chọn snapshot mặc định trên máy mới, dùng CLI `validate` và `activate` khi API đang chạy. Có thể gửi `snapshot_id` trực tiếp khi thử một phiên bản cụ thể. [Chạy local và thử RAG](../README.md#3-kích-hoạt-snapshot-và-thử-rag)
 
+### Tệp local và kết nối bên ngoài
+
+- Khi chạy từ gốc repo, API đọc `.env` tại đó. Cấu hình local mặc định trong README đặt model, snapshot và control trong repo. Có thể trỏ các thư mục này sang vị trí khác qua biến môi trường. Trong Docker, `/models` và `/data` là đường dẫn bên trong container, được gắn từ host hoặc volume.
+- Cài dependencies và tải E5 lần đầu cần truy cập các kho gói và Hugging Face. Backend nạp E5 từ cache local. RAG gửi câu hỏi và các đoạn dẫn chứng đã chọn tới Gemini qua `LLM_BASE_URL`. Câu hỏi trực tiếp về tác giả và mô tả dùng SQLite.
+- Danh mục có liên kết ghi nguồn. Trình duyệt mở trang ngoài khi người đọc bấm liên kết và có thể tải ảnh bìa ngoài nếu bản ghi dùng URL ảnh từ xa. Các bìa đã lưu dưới `web/public/covers/` được phục vụ cùng frontend.
+
 ## Chạy Docker trên localhost
 
 Dùng Docker Desktop ở chế độ Linux containers. Đặt cache đúng nơi dùng trong bước build snapshot. Chạy từ thư mục gốc có `compose.core.local.yaml`.

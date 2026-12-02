@@ -200,7 +200,7 @@ Pool test mới dùng cùng snapshot và tập sách đủ điều kiện, gồm
 
 ## Chạy lại
 
-Lượt đo FAISS chạy trên Ubuntu WSL, Python 3.12.3, `faiss-cpu` 1.16.0, NumPy 2.5.5, PyTorch CPU 2.10.0 và Transformers 4.57.6. Cần snapshot r8, cache model đúng revision và các tệp C30 theo SHA-256 trong [manifest pool](c30_pool_r8_faiss_check/manifest.json).
+Lượt đo FAISS chạy trên Ubuntu WSL, Python 3.12.3, `faiss-cpu` 1.16.0, NumPy 2.5.5, PyTorch CPU 2.10.0 và Transformers 4.57.6. Cần snapshot r8, cache model đúng revision và các tệp C30 theo SHA-256 trong [manifest pool](candidate-pool-r8/manifest.json).
 
 Khi checkout Windows bật `core.autocrlf`, hash của `pool.csv`, `manifest.json` và `build_c30_pool.py` có thể lệch do CRLF. Tạo bản sao kiểm tra và đối chiếu byte của từng tệp với blob Git và SHA-256 đã lưu. Ba tệp trên cần byte LF từ blob Git. Một số đầu vào đã được băm dưới dạng CRLF khi tạo manifest, vì vậy giữ kiểu xuống dòng khớp hash của từng tệp.
 

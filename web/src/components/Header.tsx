@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Library } from 'lucide-react';
+import { Library } from 'lucide-react';
 
 import { withSnapshot } from '../services/navigation';
 
@@ -23,10 +23,7 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate, bookshelf = false, e
             onNavigate('/');
           }}
         >
-          {!editorial && <span className="brand-mark" aria-hidden="true">
-            <BookOpen size={20} strokeWidth={2} />
-          </span>}
-          <span>SmartLibAI</span>
+          SmartLibAI
         </a>
         {editorial ? <nav className="bookshelf-main-nav" aria-label="Điều hướng chính">
           <a href={withSnapshot('/')} aria-current={explore ? 'page' : undefined} onClick={event => {

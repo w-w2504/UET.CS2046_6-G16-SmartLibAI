@@ -8,7 +8,7 @@ Từ root repo, dùng Python đã cài API/pipeline/PyICU:
 
 ```powershell
 $env:PYTHONPATH = "$PWD/pipeline;$PWD/api"
-.\.venv\Scripts\python.exe -B -m ai_library.reader_snapshot --batch data/raw/p4_w03_reader2 --output-dir data/demo/p4-reader2-rebuild/snapshots/p4-c42-reader2-20261122 --snapshot p4-c42-reader2-20261122 --cldr-version 49.0
+.\.venv\Scripts\python.exe -B -m ai_library.reader_snapshot --batch data/archive/input/reader/reviewed-two --output-dir data/snapshots/p4-c42-reader2-20261122 --snapshot p4-c42-reader2-20261122 --cldr-version 49.0
 ```
 
 CLDR49.0 đã đọc thực từ ICU79.1 của môi trường build; máy khác phải dùng phiên bản CLDR đã xác minh của chính ICU đó. Không tự cấp lại ID hoặc sửa snapshot cũ. Gói hiện tại chỉ phục vụ localhost Việt Nam, không RAG/QA, không thay tiêu chí20toànvăn hoặc nghiệmthu toàn hệthống.

@@ -39,6 +39,10 @@ venv/
 ENV/
 env/
 .pytest_cache/
+pytest-cache-files-*/
+/pytest-of-*/
+/torchinductor_*/
+/tmp/
 .coverage
 htmlcov/
 
@@ -197,6 +201,7 @@ pytorch_model*.bin
 /data/archive/demo/search/initial-289/*
 !/data/archive/demo/search/v1/
 /data/archive/demo/search/v1/*
+!/data/archive/demo/search/v1/README.md
 !/data/archive/demo/search/v4/
 /data/archive/demo/search/v4/*
 !/data/archive/input/catalog/source-v4/search/

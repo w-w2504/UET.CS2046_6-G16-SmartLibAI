@@ -23,8 +23,8 @@ Tài liệu ghi lại bộ truy vấn C30, baseline BM25 C32 và kết quả t�
 
 ### Pool E5/BM25 trên snapshot r8
 
-- [Pool dùng để chấm](c30_pool_r8_faiss_check/pool.csv) có 1.530 cặp `(query_id, book_id)` duy nhất, gồm 611 cặp `dev` và 919 cặp `test`. Công cụ gộp các sách trong top-20 của E5 và BM25 cho từng truy vấn. Cả hai dùng cùng snapshot, bộ lọc và tập 286 sách đủ điều kiện.
-- Đã đối chiếu trên Ubuntu qua WSL 2. [Manifest](c30_pool_r8_faiss_check/manifest.json) ghi `faiss_comparison.status=matched`: NumPy và FAISS khớp thứ tự top-20 trên cả 50 truy vấn.
+- [Pool dùng để chấm](candidate-pool-r8/pool.csv) có 1.530 cặp `(query_id, book_id)` duy nhất, gồm 611 cặp `dev` và 919 cặp `test`. Công cụ gộp các sách trong top-20 của E5 và BM25 cho từng truy vấn. Cả hai dùng cùng snapshot, bộ lọc và tập 286 sách đủ điều kiện.
+- Đã đối chiếu trên Ubuntu qua WSL 2. [Manifest](candidate-pool-r8/manifest.json) ghi `faiss_comparison.status=matched`: NumPy và FAISS khớp thứ tự top-20 trên cả 50 truy vấn.
 - Nhóm giữ nguyên `DEV-018`, `TEST-014` và `TEST-017` cùng split của các câu này. Ba sách làm căn cứ đang `pending` trong r8 đã bị loại khỏi xếp hạng.
 
 ### Trạng thái C30
