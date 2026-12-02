@@ -80,6 +80,7 @@ def _file_entry(root: Path, name: str) -> dict:
 
 def build_rag_snapshot(source: Path, chunk_file: Path, bundle: Path, output: Path, *, tokenizer) -> dict:
     from src.services.catalog import LOCAL_CORE_KIND, TABLES, dataset_hash
+    from src.services.rag_prompt import PROMPT_FILE, release_prompt_bytes
 
     output = output.parent.resolve() / output.name
     sid = output.name
@@ -132,6 +133,9 @@ def build_rag_snapshot(source: Path, chunk_file: Path, bundle: Path, output: Pat
                 name = f"chunks/{index_name[7:]}.faiss"
                 shutil.copyfile(bundle / name, stage / name)
                 names.add(name)
+            prompt = release_prompt_bytes()
+            (stage / PROMPT_FILE).write_bytes(prompt)
+            names.add(PROMPT_FILE)
             files = [_file_entry(stage, name) for name in sorted(names)]
             manifest.update(
                 snapshot_id=sid,
@@ -147,6 +151,7 @@ def build_rag_snapshot(source: Path, chunk_file: Path, bundle: Path, output: Pat
             )
             manifest["counts"]["vector_count"].update(counts)
             manifest["thresholds"]["rag"] = None
+            manifest["qa_config"]["prompt_hash"] = hashlib.sha256(prompt).hexdigest()
             manifest["source_manifests"]["core_sha256"] = source_proof["manifest_sha256"]
             (stage / "manifest.json").write_text(
                 json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n",

@@ -106,18 +106,10 @@ class SnapshotService:
             return False
 
     def is_rag_ready(self) -> bool:
-        """rag_ready cần catalog, encoder, ít nhất một chỉ mục đoạn, khóa Gemini."""
-        if settings.demo_snapshot is not None or not settings.GEMINI_API_KEY:
+        if settings.demo_snapshot is not None or not settings.GEMINI_API_KEY or not settings.LLM_BASE_URL:
             return False
-        if not self.is_catalog_ready():
-            return False
-        sdir = self.get_snapshot_dir()
-        if not sdir:
-            return False
-        chunks_dir = sdir / "chunks"
-        if not chunks_dir.exists() or not any(chunks_dir.glob("*.faiss")):
-            return False
-        return True
+        from src.services.rag_qa import qa_service
+        return qa_service.is_ready()
 
 
 snapshot_service = SnapshotService()

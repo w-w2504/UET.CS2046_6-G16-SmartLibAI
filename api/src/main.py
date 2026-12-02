@@ -12,6 +12,7 @@ from src.middleware.contract import ContractMiddleware, error_response
 from src.middleware.request_id import RequestIDMiddleware
 from src.middleware.search_deadline import SearchDeadlineMiddleware
 from src.middleware.recommendation_deadline import RecommendationDeadlineMiddleware
+from src.middleware.qa_deadline import QADeadlineMiddleware
 from src.routes import health, books, search, recommend, reader, qa
 from src.services.catalog import CatalogError
 from src.schemas.common import Filters
@@ -72,6 +73,7 @@ app.add_middleware(
 app.add_middleware(ContractMiddleware)
 app.add_middleware(SearchDeadlineMiddleware)
 app.add_middleware(RecommendationDeadlineMiddleware)
+app.add_middleware(QADeadlineMiddleware)
 app.add_middleware(RequestIDMiddleware)
 
 

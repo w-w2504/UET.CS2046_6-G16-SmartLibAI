@@ -19,8 +19,7 @@ class ChunkHit:
     chunk: Row
 
 
-def rank_chunks(catalog: CatalogHandle, directory: Path, book_id: str, query: np.ndarray) -> list[ChunkHit]:
-    """Return at most eight results by descending score and ascending row ID."""
+def load_chunk_index(catalog: CatalogHandle, directory: Path, book_id: str):
     book = catalog.book(book_id)
     if not book["has_fulltext"]:
         raise ValueError("Ấn bản chưa có toàn văn")
@@ -28,7 +27,6 @@ def rank_chunks(catalog: CatalogHandle, directory: Path, book_id: str, query: np
     count = catalog.manifest["counts"]["vector_count"].get(index_name, 0)
     if not count or catalog.manifest["embedding"] != embedding_config():
         raise ValueError("Chưa có chỉ mục đoạn với cấu hình E5 phù hợp")
-    validate_vectors(query, 1)
     name = f"chunks/{book_id}.faiss"
     entry = next((item for item in catalog.manifest["files"] if item["path"] == name), None)
     if entry is None:
@@ -39,10 +37,17 @@ def rank_chunks(catalog: CatalogHandle, directory: Path, book_id: str, query: np
     index = faiss.deserialize_index(np.frombuffer(payload, dtype=np.uint8))
     if not isinstance(index, faiss.IndexFlatIP) or index.d != DIMENSION or index.ntotal != count:
         raise ValueError("Chỉ mục đoạn không khớp cấu hình hoặc số vector")
+    return index
 
+
+def rank_chunks(catalog: CatalogHandle, directory: Path, book_id: str, query: np.ndarray) -> list[ChunkHit]:
+    """Return at most eight results by descending score and ascending row ID."""
+    index_name = f"chunks:{book_id}"
+    index = load_chunk_index(catalog, directory, book_id)
+    validate_vectors(query, 1)
     # FlatIP scores every row in any event. Sorting the scores also resolves
     # ties at the boundary of the top eight consistently.
-    scores, row_ids = index.search(query, count)
+    scores, row_ids = index.search(query, index.ntotal)
     ranked = sorted(zip(scores[0], row_ids[0]), key=lambda hit: (-hit[0], hit[1]))[:8]
     hits = []
     for score, row_id in ranked:
