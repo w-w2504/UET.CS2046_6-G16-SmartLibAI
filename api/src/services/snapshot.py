@@ -107,9 +107,9 @@ class SnapshotService:
 
     def is_rag_ready(self) -> bool:
         """rag_ready cần catalog, encoder, ít nhất một chỉ mục đoạn, khóa Gemini."""
-        if settings.demo_snapshot is not None or not self.is_catalog_ready():
+        if settings.demo_snapshot is not None or not settings.GEMINI_API_KEY:
             return False
-        if not settings.GEMINI_API_KEY:
+        if not self.is_catalog_ready():
             return False
         sdir = self.get_snapshot_dir()
         if not sdir:

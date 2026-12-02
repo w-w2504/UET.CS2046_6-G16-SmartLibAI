@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
+from src.config import settings
 from src.main import app
+from src.services.snapshot import snapshot_service
 
 client = TestClient(app)
 
@@ -15,6 +17,18 @@ def test_health_endpoint():
     assert "request_id" in data
     assert "X-Request-ID" in response.headers
     assert response.headers["X-Request-ID"] == data["request_id"]
+
+
+def test_rag_without_gemini_key_skips_catalog_validation(monkeypatch):
+    monkeypatch.setattr(settings, "SMARTLIBAI_DEMO_SNAPSHOT", None)
+    monkeypatch.setattr(settings, "CLASSROOM_DEMO_SNAPSHOT", None)
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "")
+
+    def unexpected_catalog_probe():
+        raise AssertionError("RAG cannot be ready without a Gemini key")
+
+    monkeypatch.setattr(snapshot_service, "is_catalog_ready", unexpected_catalog_probe)
+    assert snapshot_service.is_rag_ready() is False
 
 
 def test_404_error_envelope():
