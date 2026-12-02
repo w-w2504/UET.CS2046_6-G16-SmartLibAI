@@ -32,6 +32,12 @@ async def lifespan(app: FastAPI):
 
         if not await asyncio.to_thread(search_service.is_ready):
             logger.warning("Snapshot hoặc encoder demo lớp học chưa sẵn sàng")
+    elif settings.local_core_enabled and settings.GEMINI_API_KEY and settings.LLM_BASE_URL:
+        from src.services.snapshot import snapshot_service
+
+        logger.info("Đang nạp dữ liệu và encoder E5 để thử hỏi đáp RAG trên localhost")
+        if not await asyncio.to_thread(snapshot_service.is_rag_ready):
+            logger.warning("Dữ liệu hoặc cấu hình hỏi đáp RAG trên localhost chưa sẵn sàng")
     from src.services.snapshot_activation import watch_activation_requests
 
     stop = asyncio.Event()
