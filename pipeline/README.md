@@ -37,17 +37,22 @@ PYTHONPATH=api:pipeline python pipeline/scripts/verify_chunking.py \
 
 Lệnh `hf download` chỉ chuẩn bị file tokenizer ở máy có mạng; bước kiểm chạy từ cache. Kiểm thử trong `tests/test_chunking.py` dùng tokenizer tự viết, không tải model qua mạng. Lệnh kiểm trên kiểm riêng với tokenizer E5 thật và dữ liệu snapshot. Bước này chỉ chia và kiểm chunk; embedding, FAISS, xuất bản snapshot RAG và UI hỏi đáp được triển khai riêng.
 
-## Ghép snapshot thử nghiệm cho C54
+## Build snapshot RAG local
 
-Từ thư mục gốc, dùng bản xuất `chunks.jsonl` cùng thư mục embedding gồm `build-report.json`, `mapping.jsonl` và `chunks/<book_id>.faiss`.
+Chuẩn bị snapshot core và cache E5 theo hướng dẫn triển khai. Từ gốc repo, dùng hai đường dẫn đầu ra mới cho mỗi lần build. [Chuẩn bị snapshot và E5](../documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5)
 
-```sh
-PYTHONPATH=api:pipeline python -m ai_library.rag_snapshot \
-  --source data/snapshots/local-core-v2 \
-  --chunks data/reports/rag/local-core-v2/chunks.jsonl \
-  --bundle data/reports/rag/local-core-v2/indexes \
-  --output-dir data/reports/rag/local-core-v2/verified-local-rag-v1 \
+```powershell
+$env:PYTHONPATH = "api;pipeline"
+$source = 'data/snapshots/local-core-v2'
+$bundle = 'data/reports/rag/local-core-v2-bundle'
+$snapshot = 'data/snapshots/local-rag-qa-v2'
+
+.\.venv\Scripts\python.exe -B pipeline/scripts/verify_chunking.py --snapshot $source `
+  --cache-dir models/hub --bundle-dir $bundle
+
+.\.venv\Scripts\python.exe -m ai_library.rag_snapshot --source $source `
+  --chunks "$bundle/chunks.jsonl" --bundle $bundle --output-dir $snapshot `
   --tokenizer-cache models/hub
 ```
 
-Lệnh dùng lại chỉ mục sách, kiểm token và đối chiếu từng chunk với văn bản gốc trong SQLite. Bộ thử nghiệm có ID mới và được lưu trong `data/reports/` để kiểm truy xuất theo ấn bản. Ngưỡng `rag` để trống cho tới khi hiệu chỉnh trên tập dev theo SPEC.
+Lệnh đầu chia đoạn và xuất `chunks.jsonl`, `mapping.jsonl`, `build-report.json` và FAISS theo từng ấn bản. Lệnh sau dùng lại chỉ mục sách, đối chiếu từng chunk với SQLite và ghi snapshot mới. Các bước build chạy với cache E5 tại máy. Snapshot tạo ra phục vụ demo localhost. Khi kích hoạt, dùng ID mới `local-rag-qa-v2`. [Cách kích hoạt và thử RAG](../README.md#3-kích-hoạt-snapshot-và-thử-rag)
