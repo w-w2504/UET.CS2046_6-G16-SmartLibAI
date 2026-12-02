@@ -4,27 +4,39 @@ Bản demo nội bộ dùng một backend và một snapshot có 306 ấn bản,
 
 ## Chạy bản gộp bằng Docker
 
-Sau khi build snapshot, chạy từ thư mục gốc. Đặt `$snapshotId` theo tên thư mục kết quả. Dùng cùng thư mục cache E5 ở bước build và bước chạy. [Cách build snapshot gộp](../data/README.md#build-snapshot-demo-gộp)
+Sau khi có snapshot hợp lệ, chạy từ thư mục gốc. Đặt `$snapshotPath` theo thư mục snapshot và `SMARTLIBAI_CORE_MODELS` theo cache E5 đã dùng khi build. Docker volume giữ SQLite trên filesystem Linux của Docker Desktop để các probe readiness tránh chi phí đọc qua Windows bind mount. [Cách build snapshot gộp](../data/README.md#build-snapshot-demo-gộp)
 
 ```powershell
 $snapshotId = 'local-core-v2'
-if ($snapshotId -cnotmatch '^[a-z0-9][a-z0-9._-]*$') { throw 'ID snapshot không hợp lệ.' }
 $snapshotPath = (Resolve-Path "data/snapshots/$snapshotId" -ErrorAction Stop).Path
+$env:SMARTLIBAI_CORE_MODELS = (Resolve-Path 'models' -ErrorAction Stop).Path
+$snapshotVolume = 'smartlib-core-local-snapshot'
+$env:SMARTLIBAI_CORE_SNAPSHOT_VOLUME = $snapshotVolume
 $core = @('compose', '-p', 'smartlib-core-local', '-f', 'compose.yaml', '-f', 'compose.core.local.yaml')
-docker volume create smartlib-core-local-snapshot
+
+docker volume create $snapshotVolume
 if ($LASTEXITCODE -ne 0) { throw 'Không tạo được volume snapshot.' }
-docker run --rm --mount "type=bind,source=$snapshotPath,target=/from,readonly" `
-  --mount 'type=volume,source=smartlib-core-local-snapshot,target=/to' `
-  alpine:3.20 sh -ec 'test ! -e /to/$1; stage=$(mktemp -d /to/.stage.XXXXXX); if cp /from/catalog.sqlite /from/books.faiss /from/mapping.jsonl /from/manifest.json $stage/ && chmod 755 $stage && mv -T $stage /to/$1; then exit 0; fi; rm -rf -- $stage; exit 1' sh $snapshotId
-if ($LASTEXITCODE -ne 0) { throw 'Không nạp được snapshot. Mỗi lần nạp bản mới phải dùng ID mới.' }
-New-Item -ItemType Directory -Force openspec/tmp/core-local-control | Out-Null
-@{active_snapshot_id = $snapshotId} | ConvertTo-Json | Set-Content -Encoding ascii openspec/tmp/core-local-control/active.json
-docker @core up -d --build caddy
+docker @core --profile tools build api web pipeline
+if ($LASTEXITCODE -ne 0) { throw 'Không build được image demo.' }
+
+docker @core run --rm --no-deps --entrypoint python `
+  --volume "${snapshotPath}:/snapshot-source:ro" `
+  pipeline /app/pipeline/scripts/stage_demo_snapshot.py /snapshot-source $snapshotId
+if ($LASTEXITCODE -ne 0) { throw 'Không nạp được snapshot. Kiểm tra log và dùng ID mới cho dữ liệu mới.' }
+
+docker @core run --rm --no-deps pipeline validate --snapshot $snapshotId
+if ($LASTEXITCODE -ne 0) { throw 'Không kiểm định được snapshot.' }
+docker @core up -d caddy
+if ($LASTEXITCODE -ne 0) { throw 'Không khởi động được demo.' }
+docker @core run --rm --no-deps pipeline activate --snapshot $snapshotId
+if ($LASTEXITCODE -ne 0) { throw 'API chưa xác nhận kích hoạt. Kiểm tra trạng thái và log API.' }
 ```
 
-Lệnh nạp volume chạy một lần cho mỗi ID. Để khởi động lại cùng bản, chạy `docker @core up -d --build caddy`. Khi đổi ID đang chạy, dùng `docker @core restart api` để API nạp lại `active.json`.
+Bước nạp kiểm tra bản sao bằng validator của pipeline trước khi công bố thư mục theo ID. Lệnh từ chối ghi đè ID đã có. API gắn volume snapshot chỉ đọc, pipeline có quyền ghi và cả hai dùng chung volume control với khóa vòng đời. Khi chuyển từ cấu hình cũ từng ghi `active.json` trên host, dùng CLI `validate` và `activate` cho ID đã có sẵn trong volume để đăng ký trong volume control mới.
 
-Trước khi trình diễn, `/api/v1/health` cần báo `catalog_ready`, `search_ready` và `recommend_ready` là `true`. Docker gắn snapshot ở chế độ chỉ đọc và dùng CA nội bộ của Caddy cho HTTPS. [SmartLibAI localhost](https://localhost:54466/) · [Kiểm chứng Docker và Caddy](../specs/p4/week-03/C46.md#chạy-bản-kiểm-localhost)
+Khi khởi động lại, chạy `docker @core up -d caddy`. Khi đưa bản mới vào, lặp lại nạp, validate và activate với ID mới trong lúc API đang chạy. Dùng `docker @core run --rm --no-deps pipeline rollback --snapshot ID_CU` để quay về ID đã được kiểm định và còn trong volume. Giữ cả volume snapshot và volume control để có thể phục hồi phiên bản trước. [Vòng đời snapshot](../data/README.md#vòng-đời-snapshot)
+
+Sau khi API khởi động và nạp E5, kiểm tra `/api/v1/health` có `catalog_ready`, `search_ready` và `recommend_ready` đều là `true`. Trong cold start, các cờ có thể là `false` trong lúc dữ liệu và encoder đang nạp. Caddy phục vụ HTTPS với CA nội bộ. [SmartLibAI localhost](https://localhost:54466/)
 
 ## Luồng trình diễn
 

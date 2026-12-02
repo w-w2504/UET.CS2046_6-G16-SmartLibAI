@@ -18,10 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pipeline/requirements.txt .
-RUN pip install --upgrade pip && \
-    pip install torch --index-url https://download.pytorch.org/whl/cpu && \
-    pip install -r requirements.txt
+COPY pipeline/requirements.txt pipeline/requirements-embedding.txt ./
+RUN pip install -r requirements.txt && pip check
 
 COPY pipeline/ ./pipeline/
 # Offline validation and Reader builds share the API's catalog rules.

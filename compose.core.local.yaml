@@ -9,10 +9,15 @@ services:
       TRANSFORMERS_OFFLINE: "1"
     volumes:
       - core-snapshot:/data/snapshots:ro
-      - ./openspec/tmp/core-local-control:/data/control:rw
+      - core-control:/data/control:rw
       - ${SMARTLIBAI_CORE_MODELS:-./models}:/models:ro
     healthcheck:
       start_period: 75s
+  pipeline:
+    volumes:
+      - core-snapshot:/data/snapshots:rw
+      - core-control:/data/control:rw
+      - ${SMARTLIBAI_CORE_MODELS:-./models}:/models:ro
   web:
     container_name: smartlib-core-local-web
   caddy:
@@ -27,4 +32,5 @@ services:
 volumes:
   core-snapshot:
     external: true
-    name: smartlib-core-local-snapshot
+    name: ${SMARTLIBAI_CORE_SNAPSHOT_VOLUME:-smartlib-core-local-snapshot}
+  core-control:
