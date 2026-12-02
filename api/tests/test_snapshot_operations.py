@@ -1,6 +1,7 @@
 """Snapshot lifecycle regressions, using authored data and synthetic vectors."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import hashlib
 import json
 import sqlite3
@@ -68,7 +69,7 @@ def test_validate_rejects_bad_snapshots_and_preserves_active(store, damage):
             stream.write(b"tampered")
     else:
         from catalog_fixture import refresh_manifest
-        with sqlite3.connect(directory / "catalog.sqlite") as db:
+        with closing(sqlite3.connect(directory / "catalog.sqlite")) as db, db:
             db.execute("UPDATE paragraphs SET char_start=char_start+1")
         refresh_manifest(directory)
     before = (control / "active.json").read_bytes()
@@ -202,7 +203,12 @@ def test_remove_refuses_active_loading_or_unsafe_snapshot(store, guard):
         (control / "active.json").write_text("not JSON")
     elif guard == "symlink":
         sid = "alias"
-        (root / sid).symlink_to(second["snapshot_dir"], target_is_directory=True)
+        try:
+            (root / sid).symlink_to(second["snapshot_dir"], target_is_directory=True)
+        except OSError as error:
+            if sys.platform == "win32" and error.winerror == 1314:
+                pytest.skip("Windows session lacks permission to create symlinks")
+            raise
     if guard == "reader":
         with snapshot_service.open_catalog(sid), ThreadPoolExecutor() as pool:
             failure = pool.submit(remove_snapshot, root, control, sid)
@@ -278,7 +284,7 @@ def add_synthetic_vectors(directory):
     index.add(vectors)
     faiss.write_index(index, str(directory / "books.faiss"))
     (directory / "mapping.jsonl").write_text("".join(json.dumps(row)+"\n" for row in mapping))
-    with sqlite3.connect(directory / "catalog.sqlite") as db:
+    with closing(sqlite3.connect(directory / "catalog.sqlite")) as db, db:
         db.executemany("INSERT INTO vector_mapping VALUES (:snapshot_id,:index_name,:row_id,:object_id,:content_hash)", mapping)
     manifest["counts"]["vector_count"]["books"] = len(mapping)
     manifest["thresholds"]["search"] = .5
@@ -309,7 +315,7 @@ def test_validator_checks_real_faiss_and_mapping_even_with_matching_file_hashes(
         rows = [json.loads(line) for line in (directory / "mapping.jsonl").read_bytes().splitlines()]
         rows[0]["content_hash"] = "0" * 64
         (directory / "mapping.jsonl").write_text("".join(json.dumps(row)+"\n" for row in rows))
-        with sqlite3.connect(directory / "catalog.sqlite") as db:
+        with closing(sqlite3.connect(directory / "catalog.sqlite")) as db, db:
             db.execute("UPDATE vector_mapping SET content_hash=? WHERE row_id=0", ("0"*64,))
     refresh_artifacts(directory, manifest)
     if damage is None:

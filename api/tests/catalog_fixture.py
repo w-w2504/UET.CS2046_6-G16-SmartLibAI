@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import closing
 import hashlib
 import json
 import sqlite3
@@ -26,7 +27,7 @@ def refresh_manifest(directory: Path) -> dict:
     """Recompute hashes/counts after an intentional test-only SQLite mutation."""
     manifest_path = directory / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    with sqlite3.connect(directory / "catalog.sqlite") as conn:
+    with closing(sqlite3.connect(directory / "catalog.sqlite")) as conn:
         manifest["counts"] = {
             "book_count": conn.execute("SELECT count(*) FROM books").fetchone()[0],
             "work_count": conn.execute("SELECT count(*) FROM works").fetchone()[0],
