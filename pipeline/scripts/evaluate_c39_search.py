@@ -13,8 +13,9 @@ import platform
 from build_c30_pool import (
     BM25Index, REPO, SNAPSHOT_ID, TOP_K, file_hash, load_faiss_ranker, load_inputs,
 )
+from p3_artifacts import historical_path
 
-POOL = REPO / "data/evaluation/search/c30_pool_r8_faiss_check"
+POOL = REPO / "data/evaluation/search/candidate-pool-r8"
 LABELS = REPO / "outputs/c30-r8-labeling-20261127"
 METHODS = ("e5", "bm25")
 RULE = "E5 top-1 relevance 2: fit; 0 or 1: weak"
@@ -54,8 +55,9 @@ class Evaluation:
                  Path(__file__).resolve())
         self.hashes = {p.relative_to(REPO).as_posix(): file_hash(p) for p in paths}
         for name, digest in (m["input_sha256"] | m["code_sha256"]).items():
-            if file_hash(REPO / name) != digest:
-                raise ValueError(f"SHA-256 mismatch in C30 input or code: {name}")
+            if file_hash(historical_path(REPO, name)) != digest:
+                raise ValueError(f"SHA-256 mismatch in C30 input or code: {name}. "
+                                 "Use the original frozen checkout and labels to reproduce C39.")
         if (m["snapshot_id"] != SNAPSHOT_ID or m["embedding"] != self.c30.metadata["embedding"]
                 or m["pool_csv_sha256"] != self.hashes[paths[0].relative_to(REPO).as_posix()]
                 or m["eligible_book_count"] != len(self.c30.books) or len(self.c30.books) != 286

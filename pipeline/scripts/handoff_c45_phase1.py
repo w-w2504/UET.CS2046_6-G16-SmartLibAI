@@ -7,8 +7,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
 REPORTS=ROOT/'data/reports'
-FINAL=REPORTS/'c45-phase1-final-closure-20261123'
-OUT=REPORTS/'c45-phase1-handoff-20261123'
+FINAL=REPORTS/'audit/search/closure'
+OUT=REPORTS/'audit/search/handoff'
 def read(p):return json.loads(p.read_text(encoding='utf-8'))
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def git(*args):return subprocess.check_output(['git',*args],cwd=ROOT,text=True,encoding='utf-8').strip()
@@ -20,7 +20,7 @@ def main():
     assert len(checks)==33 and len(exceptions)==9 and len({key(c) for c in checks})==33
     assert Counter(c['status'] for c in checks)=={'PASS':24,'WARNING':7,'UNVERIFIED':2}
     protected={str(p.relative_to(ROOT)):sha(p) for directory in
-               (FINAL,REPORTS/'c45-r8-phase1-20261123-v12',ROOT/'data/raw/c41_reader20_batch1',ROOT/'data/demo/p4-w03-c38-reviewed-r8-20261122')
+               (FINAL,REPORTS/'audit/search/run-r8',ROOT/'data/raw/c41_reader20_batch1',ROOT/'data/demo/search/r8')
                for p in directory.rglob('*') if p.is_file()}
     for p in [ROOT/'.gitignore',ROOT/'.gitattributes',*ROOT.glob('pipeline/scripts/*c41*'),*ROOT.glob('pipeline/tests/*c41*')]:
         if p.is_file():protected[str(p.relative_to(ROOT))]=sha(p)
@@ -77,7 +77,7 @@ Bước tiếp: P3 có thể ghi quyết định chấp nhận ngoại lệ theo
         'pipeline/requirements-c45-tests.txt']]
     candidates+=list((ROOT/'openspec/changes/c45-data-quality-audit').rglob('*.md'))+list((ROOT/'openspec/changes/c45-data-quality-audit').glob('*.yaml'))
     candidates+=list(FINAL.glob('*'))
-    candidates+=[REPORTS/'c45-r8-phase1-20261123-v12'/n for n in ('audit_run.json','checks.jsonl','url_comparison.jsonl','e5_full_inference.json')]
+    candidates+=[REPORTS/'audit/search/run-r8'/n for n in ('audit_run.json','checks.jsonl','url_comparison.jsonl','e5_full_inference.json')]
     candidates+=[REPORTS/n for n in ('c45-r8-search-api-20261123.json','c45-r8-recommendation-api-20261123.json',
         'c45-r8-recommendation-errors-20261123.json','c45-r8-recommendation-faiss-20261123.json',
         'c45-r8-faiss-top5-20261123.json','c45-r8-token-limit-20261123.json')]
@@ -86,7 +86,7 @@ Bước tiếp: P3 có thể ghi quyết định chấp nhận ngoại lệ theo
     # Required tracked inputs and declared runtimes are recorded separately, never copied into this commit.
     base=read(REPORTS/'c45-r8-phase1-20261123-v12/audit_run.json')
     dependencies=[Path(x['path']) for x in base['inputs'].values()]
-    dependencies+=[ROOT/'data/raw/c35_reviewed150/quality_by_book_id.jsonl',ROOT/'data/raw/c20_c34/id_registry.json',
+    dependencies+=[ROOT/'data/archive/input/catalog/reviewed-150/quality_by_book_id.jsonl',ROOT/'data/archive/input/catalog/expanded/id_registry.json',
         ROOT/'pipeline/scripts/in_memory_http.py',ROOT/'pipeline/requirements-p3-demo.txt',
         ROOT/'pipeline/requirements-embedding.txt',ROOT/'pipeline/requirements.txt']
     dependency_rows=[]

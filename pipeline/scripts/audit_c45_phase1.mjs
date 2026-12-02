@@ -7,17 +7,24 @@ import { DatabaseSync } from 'node:sqlite';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const rel = (p) => path.relative(root, p).replaceAll('\\', '/');
-const r8 = path.join(root, 'data/demo/p4-w03-c38-reviewed-r8-20261122');
+const r8 = path.join(root, 'data/demo/search/r8');
 const sid = 'p4-w03-c38-reviewed-r8-20261122';
-const snap = path.join(r8, 'snapshot', sid);
+const manifestPath = path.join(root, 'data/manifest.json');
+const fileInRepo = (relative) => {
+  const file = path.resolve(root, relative);
+  if (path.isAbsolute(relative) || !file.startsWith(root + path.sep)) throw Error('Invalid data path: ' + relative);
+  return file;
+};
+const searchGroup = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).groups.search_r8;
+const snap = fileInRepo(searchGroup.snapshot);
 const input = {
-  p3_catalog: path.join(root, 'data/raw/p3_v4/catalog.jsonl'),
-  p3_search: path.join(root, 'data/raw/p3_v4/search/catalog.jsonl'),
-  p3_verification: path.join(root, 'data/demo/smartlibai-fasttrack/smartlibai-demo-v4/verification.json'),
-  p3_bundle_mapping: path.join(root, 'data/demo/smartlibai-fasttrack/smartlibai-demo-v4/bundle/mapping.jsonl'),
-  p3_bundle_vectors: path.join(root, 'data/demo/smartlibai-fasttrack/smartlibai-demo-v4/bundle/vectors.npy'),
-  catalog: path.join(r8, 'search/catalog.jsonl'), taxonomy: path.join(r8, 'search/taxonomy.json'),
-  review: path.join(r8, 'review.json'), handoff: path.join(r8, 'handoff_manifest.json'),
+  p3_catalog: path.join(root, 'data/archive/input/catalog/source-v4/catalog.jsonl'),
+  p3_search: path.join(root, 'data/archive/input/catalog/source-v4/search/catalog.jsonl'),
+  p3_verification: path.join(root, 'data/archive/demo/search/v4/verification.json'),
+  p3_bundle_mapping: path.join(root, 'data/archive/demo/search/v4/bundle/mapping.jsonl'),
+  p3_bundle_vectors: path.join(root, 'data/archive/demo/search/v4/bundle/vectors.npy'),
+  catalog: fileInRepo(searchGroup.catalog), taxonomy: fileInRepo(searchGroup.taxonomy),
+  review: path.join(r8, 'review.json'), handoff: manifestPath,
   bundle_manifest: path.join(r8, 'bundle/manifest.json'), bundle_mapping: path.join(r8, 'bundle/mapping.jsonl'),
   vectors: path.join(r8, 'bundle/vectors.npy'), index_manifest: path.join(r8, 'index/index_manifest.json'),
   index_mapping: path.join(r8, 'index/mapping.jsonl'), index: path.join(r8, 'index/books.faiss'),
@@ -233,7 +240,7 @@ export function runAudit(output) {
   const outputPath = path.resolve(output);
   if (fs.existsSync(outputPath) || outputPath === root || outputPath.startsWith(snap + path.sep) || outputPath.startsWith(r8 + path.sep)) throw Error('Output phải là thư mục mới ngoài dữ liệu nguồn và snapshot');
   const before = Object.fromEntries(Object.entries(input).map(([k, p]) => { if (fs.lstatSync(p).isSymbolicLink()) throw Error(`Không đọc symlink: ${p}`); return [k, { path: rel(p), sha256: hash(p), size_bytes: fs.statSync(p).size }]; }));
-  const checks = [], taxonomy = json(input.taxonomy), handoff = json(input.handoff), review = json(input.review);
+  const checks = [], taxonomy = json(input.taxonomy), handoff = json(input.handoff).groups.search_r8, review = json(input.review);
   const p3 = screenCatalogNode(input.p3_catalog, taxonomy), data = screenCatalogNode(input.catalog, taxonomy);
   const nodeScreening = { p3_catalog: omitBooks(p3), search_r8: omitBooks(data) };
   for (const [label, result, p] of [['p3_catalog', p3, input.p3_catalog], ['search_r8', data, input.catalog]]) {
@@ -265,8 +272,12 @@ export function runAudit(output) {
   const pendingIds = new Set(source.pending.map((x) => x.book_id));
   let hashErrors = 0;
   for (const [name, expected] of Object.entries(handoff.files)) {
-    const p = path.resolve(r8, name);
-    if (!p.startsWith(r8 + path.sep) || hash(p) !== expected) { hashErrors++; check(checks, 'C45-FILE-HASH', 'snapshot', 'FAIL', 'blocking_snapshot', expected, hash(p), rel(p)); }
+    const p = fileInRepo(name);
+    const actual = hash(p);
+    if (actual !== expected.sha256 || fs.statSync(p).size !== expected.bytes) {
+      hashErrors++;
+      check(checks, 'C45-FILE-HASH', 'snapshot', 'FAIL', 'blocking_snapshot', expected, actual, rel(p));
+    }
   }
   check(checks, 'C45-HANDOFF-HASH', 'snapshot', hashErrors ? 'FAIL' : 'PASS', 'blocking_snapshot', 'mọi hash handoff khớp', { files: Object.keys(handoff.files).length, mismatches: hashErrors }, rel(input.handoff), { source_requirement: 'SPEC §3 / PR #22' });
   const bundleRows = lines(input.bundle_mapping).map((x) => JSON.parse(x.text));
@@ -314,7 +325,7 @@ export function runAudit(output) {
       if (!(e instanceof UnsupportedArtifact) && !['ENOENT', 'EACCES', 'EPERM'].includes(e.code)) throw e;
     }
   }
-  check(checks, 'C45-P3-V4-DIFF', 'embedding', sameChanges === null ? 'UNVERIFIED' : sameChanges ? 'PASS' : 'WARNING', sameChanges === null ? 'environment_dependent' : 'non_blocking', 'mọi summary đổi từ P3 v4 đi kèm vector row đổi', { summary_changed: diff.summary.length, url_changed: diff.urls.length, vector_rows_changed: sameChanges === null ? null : diff.vector_changed.length, same_book_ids: sameChanges, baseline: 'P3 Search v4, không phải ngay trước r8' }, `${rel(input.p3_search)}; ${rel(input.catalog)}; data/demo/smartlibai-fasttrack/smartlibai-demo-v4/bundle/`, { source_requirement: 'PR #22' });
+  check(checks, 'C45-P3-V4-DIFF', 'embedding', sameChanges === null ? 'UNVERIFIED' : sameChanges ? 'PASS' : 'WARNING', sameChanges === null ? 'environment_dependent' : 'non_blocking', 'mọi summary đổi từ P3 v4 đi kèm vector row đổi', { summary_changed: diff.summary.length, url_changed: diff.urls.length, vector_rows_changed: sameChanges === null ? null : diff.vector_changed.length, same_book_ids: sameChanges, baseline: 'P3 Search v4, không phải ngay trước r8' }, `${rel(input.p3_search)}; ${rel(input.catalog)}; data/archive/demo/search/v4/bundle/`, { source_requirement: 'PR #22' });
   check(checks, 'C45-P4-BASELINE', 'source', 'UNVERIFIED', 'human_review', 'baseline P4 tức thời để tái hiện 119/63/64', 'chỉ có diff P3 Search v4: 116 summary/101 URL; review.json 269 decisions', `${rel(input.review)}; specs/p4/week-03/acceptance.md`, { source_requirement: 'PR #22', recommended_action: 'P4 cung cấp input trước review r8, commit/path và quy tắc đếm; không dùng 116/101 để bác bỏ 63/64.' });
   check(checks, 'C45-ID-REGISTRY', 'catalog', 'UNVERIFIED', 'human_review', 'ID registry cho toàn bộ r8', 'không có id_registry.json trong gói r8', `${rel(input.catalog)}; ${rel(input.review)}`, { source_requirement: 'SPEC §3.1 / C45', recommended_action: 'P3/P4 cung cấp registry hoặc provenance ID tương ứng r8.' });
   const sqlite = sqliteChecks(checks, data.books, indexRows);

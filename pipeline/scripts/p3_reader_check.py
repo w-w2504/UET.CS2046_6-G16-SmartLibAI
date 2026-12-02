@@ -30,7 +30,7 @@ SNAPSHOT = 'smartlibai-reader-contract-test'
 
 def verify(root=REPO):
     root = Path(root).resolve(strict=True)
-    BATCH = root / 'data/raw/p3_reader'
+    BATCH = root / 'data/archive/input/reader/source-two'
     data_result = verify_reader_data(root)
     enable_for_restricted_windows()
     taxonomy = BATCH / 'taxonomy.json'
