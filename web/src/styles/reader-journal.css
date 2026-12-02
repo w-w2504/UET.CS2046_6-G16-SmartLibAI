@@ -1,22 +1,4 @@
-/* Reading surfaces share one palette, including hardcover, page edges and overlays. */
-.reader-studio {
-  --reader-bg: #FAF8F5; --reader-paper: #FFFDF9; --reader-ink: #1C1917;
-  --reader-muted: #57534E; --reader-border: #E7E5E4; --reader-cover: #C9A292;
-  --reader-edge-light: #E6DFD3; --reader-edge-dark: #BDB4A5; --reader-ribbon: #9B2C2C;
-}
-.reader-studio[data-tone='sepia'] {
-  --reader-bg: #F2E9D8; --reader-paper: #F8F1E3; --reader-ink: #292118;
-  --reader-muted: #6D5C47; --reader-border: #D9CCB9; --reader-cover: #98765D;
-  --reader-edge-light: #DFD1B9; --reader-edge-dark: #AD9678;
-}
-.reader-studio[data-tone='night'] {
-  --reader-bg: #161413; --reader-paper: #1F1C1A; --reader-ink: #DFDBD4;
-  --reader-muted: #A8A29E; --reader-border: #34302D; --reader-cover: #4A3531;
-  --reader-edge-light: #2A2624; --reader-edge-dark: #211D1B; --reader-ribbon: #B08968;
-  color-scheme: dark;
-}
-html:has(.reader-studio[data-tone='night']), body:has(.reader-studio[data-tone='night']) { background: #161413; }
-html:has(.reader-studio[data-tone='sepia']), body:has(.reader-studio[data-tone='sepia']) { background: #F2E9D8; }
+/* Annotation accents use the reader palette; never override book or paper colors. */
 .reader-studio .reader-hardcover { background: var(--reader-cover); }
 .reader-studio .reader-hardcover::before, .reader-studio .reader-hardcover::after {
   background: repeating-linear-gradient(90deg, var(--reader-edge-light) 0, var(--reader-paper) 1px, var(--reader-edge-dark) 2px, var(--reader-edge-light) 3px);
@@ -76,8 +58,10 @@ html:has(.reader-studio[data-tone='sepia']), body:has(.reader-studio[data-tone='
   .reader-studio .reader-chapter-navigation > :first-child { grid-column: 2; justify-self: stretch; padding: 4px 2px; }
   .reader-studio .reader-chapter-navigation > :last-child { grid-column: 3; justify-self: stretch; padding: 4px 2px; }
   .reader-studio .reader-page-label { position: absolute; bottom: 100%; left: 0; right: 0; padding: 6px; border-top: 1px solid var(--reader-border); background: var(--reader-bg); }
+  .reader-studio .reader-reading-progress { position: fixed; z-index: 33; left: 0; right: 0; bottom: calc(86px + env(safe-area-inset-bottom)); width: 100%; max-width: none; margin: 0; }
+  .reader-studio .reader-reading-progress > span { position: absolute; right: 12px; bottom: -26px; font-size: 10px; }
   .reader-studio .reader-toc-popover { position: fixed; left: 12px; bottom: calc(94px + env(safe-area-inset-bottom)); top: auto; width: calc(100vw - 24px); max-height: min(65dvh, 540px); }
-  .reader-studio .reader-topbar { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; }
+  .reader-studio .reader-topbar { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; height: auto; min-height: 88px; }
   .reader-studio .reader-toolbar { grid-column: 2; grid-row: 1; width: auto; justify-content: end; }
   .reader-studio .reader-book-context { grid-column: 1 / -1; grid-row: 2; }
   .reader-studio .reader-tones { gap: 0; }

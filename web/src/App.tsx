@@ -30,8 +30,17 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    document.getElementById('main-content')?.focus({ preventScroll: true });
-  }, [currentPath]);
+    if (!readingTransition) document.getElementById('main-content')?.focus({ preventScroll: true });
+  }, [currentPath, !!readingTransition]);
+
+  useEffect(() => {
+    if (!readingTransition) return;
+    // The overlay covers both routes; keyboard navigation must not reach either
+    // route until the incoming page is ready, including when data loading fails.
+    const surfaces = Array.from(document.querySelectorAll<HTMLElement>('#main-content, .app-header, .app-footer'));
+    surfaces.forEach(element => { element.inert = true; });
+    return () => { surfaces.forEach(element => { element.inert = false; }); };
+  }, [!!readingTransition]);
 
   const updateSeeds = () => {
     setSnapshotId(getSnapshotId());
@@ -217,7 +226,7 @@ export const App: React.FC = () => {
             navigate(withSnapshot(`/read/${encodeURIComponent(readingTransition.book.book_id)}`, readingTransition.snapshotId));
           }}
           onFinished={() => setReadingTransition(null)} />}
-        {!isReading && <footer
+        {!isReading && <footer className="app-footer"
           style={{
             borderTop: '1px solid var(--border-color)',
             background: 'var(--bg-app)',

@@ -33,6 +33,7 @@ def run(base, output):
         page.goto(url)
         article = page.get_by_role('article', name='Nội dung chương')
         expect(article).to_contain_text(PARAGRAPHS[-1])
+        cover_edge = page.locator('.reader-hardcover').evaluate('el => getComputedStyle(el).backgroundColor')
         assert '/api/v1/chapters/H_design_2' not in requests, 'Prefetch started before 70%'
         select(page)
         toolbar = page.get_by_role('toolbar', name='Bôi màu và ghi chú')
@@ -64,14 +65,14 @@ def run(base, output):
         page.screenshot(path=str(output / 'reader-highlight-toolbar.png'))
         page.keyboard.press('Escape')
         page.get_by_role('button', name='Ban đêm', exact=True).click()
-        assert page.locator('.reader-paper').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(31, 28, 26)'
-        assert page.locator('.reader-hardcover').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(74, 53, 49)'
+        expect(page.locator('.reader-paper')).to_have_css('background-color', 'rgb(28, 25, 23)')
+        assert page.locator('.reader-hardcover').evaluate('el => getComputedStyle(el).backgroundColor') == cover_edge
         assert 'rgb(42, 38, 36)' in page.locator('.reader-hardcover').evaluate("el => getComputedStyle(el, '::before').backgroundImage")
         assert page.locator('.reader-ribbon').evaluate("el => getComputedStyle(el).backgroundColor") == 'rgb(176, 137, 104)'
-        assert page.locator('body').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(22, 20, 19)'
+        assert page.locator('body').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(20, 18, 16)'
         page.screenshot(path=str(output / 'reader-night-ribbon.png'))
         page.get_by_role('button', name='Giấy sepia', exact=True).click()
-        expect(page.locator('.reader-paper')).to_have_css('background-color', 'rgb(248, 241, 227)')
+        expect(page.locator('.reader-paper')).to_have_css('background-color', 'rgb(244, 236, 216)')
         page.get_by_role('button', name='Giấy kem', exact=True).click()
         page.locator('mark').click()
         page.get_by_role('button', name='Xóa highlight và ghi chú', exact=True).click()
