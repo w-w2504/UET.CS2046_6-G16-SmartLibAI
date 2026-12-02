@@ -22,7 +22,7 @@ $env:VITE_DEMO_MODE = "true"
 npm run dev:demo -- --host localhost --port 3001 --strictPort
 ```
 
-Mở `http://localhost:3001/`. Danh mục/Search demo không gửi request tới backend, nên không cần Uvicorn. Health trả 200 ở API thật chỉ cho biết API nhận được request; phải xem các cờ readiness, không suy ra Books/Search đã có dữ liệu. Demo C02 có 20 sách metadata-only nên bật bộ lọc toàn văn sẽ trả rỗng.
+Mở `http://localhost:3001/`. Danh mục/Search demo không gửi request tới backend, nên không cần Uvicorn. Health trả 200 ở API thật chỉ cho biết API nhận được request; phải xem các cờ readiness, không suy ra Books/Search đã có dữ liệu. Demo C02 có 20 sách metadata-only nên bộ lọc toàn văn trên `/search` sẽ trả rỗng.
 
 ### Frontend nối API bình thường, không dùng mock
 
@@ -45,11 +45,11 @@ $env:VITE_DEMO_MODE = "false"
 npm run dev -- --host localhost --port 3000 --strictPort
 ```
 
-Mở `http://localhost:3000/` trong tab mới. API docs ở `http://localhost:8000/docs`. `npm ci` là bước cài dependency theo lockfile khi môi trường chưa được chuẩn bị. Các lệnh trên dùng Python/dependency trong `.venv` hiện có; không dùng runner fixture trong openspec/tmp hoặc `dev:demo`.
+Mở `http://localhost:3000/` trong tab mới. API docs ở `http://localhost:8000/docs`. `npm ci` cài phụ thuộc theo lockfile. Các lệnh backend dùng môi trường Python trong `.venv`.
 
 Để Search chạy E5 thật, cần snapshot được kiểm nhận gồm `catalog.sqlite`, `books.faiss`, `mapping.jsonl`, `manifest.json` dưới `data/snapshots/<snapshot_id>/`, con trỏ `data/control/active.json` và model/tokenizer đúng revision trong cache `models/hub` của C08. Dependency encoder theo `pipeline/requirements-embedding.txt`. Thiếu kho hoặc model thì API trả 503; frontend khởi động được không đồng nghĩa Search/E5 đã sẵn sàng. Không đổi tên bundle C11/C14 nội bộ thành snapshot phục vụ.
 
-Trong Search, checkbox toàn văn gửi lại yêu cầu ngay khi bật hoặc tắt. Trong Catalog, lựa chọn chỉ áp dụng khi bấm Áp dụng bộ lọc. `check_search_filters.py` kiểm cả hai hành vi này. Kiểm thử C15 bằng `python -B web/tests/check_catalog_browser.py` từ gốc repo với Playwright và Edge. Chạy frontend HTTP trên cổng 3000 và demo trên cổng 3001. Bộ kiểm thử dùng HTTP mock cho Catalog và Search.
+`check_search_filters.py` kiểm bộ lọc toàn văn trên đường dẫn `/search`. Kiểm thử trang chủ bằng `python -B web/tests/check_catalog_browser.py` từ gốc repo với Playwright và Edge. Chạy frontend HTTP trên cổng 3000 và demo trên cổng 3001. Bộ kiểm thử dùng HTTP mock cho danh mục, gợi ý và tìm kiếm.
 
 ## Phần dùng chung
 
@@ -71,11 +71,13 @@ Trong Search, checkbox toàn văn gửi lại yêu cầu ngay khi bật hoặc t
 
 ## Route và bàn giao
 
-- `/`: Khám phá, danh mục C15 và tìm kiếm nhanh.
+- `/`: Trang chủ với ô tìm kiếm gọn và lưới ảnh bìa. Khi chưa tìm kiếm, sách được gợi ý xếp đầu danh mục nếu có; khi tìm, danh sách theo thứ tự kết quả Search.
 - `/search`: Tìm sách theo nhu cầu với bộ lọc tác giả, thể loại và toàn văn.
 - `/books/:book_id`: Chi tiết — phối hợp P3.
-- `/recommendations`: Gợi ý C27 — chọn 1–3 tác phẩm, bộ lọc, lý do từ API và ẩn/thử lại.
-- `/recommendations?similar=<book_id>&snapshot_id=<snapshot>`: Sách tương tự tạm, không thay sở thích đã lưu; có nút Dùng làm sở thích.
+- `/library`: Tủ sách trên trình duyệt với ba mục Đã lưu, Yêu thích và Lịch sử đọc, có nút Đọc tiếp để mở chương gần nhất.
+- Trang chủ ưu tiên gợi ý theo tối đa ba tác phẩm được yêu thích gần nhất. Trình duyệt lưu sách yêu thích và sách đã lưu bằng hai danh sách riêng.
+- Chi tiết sách có kệ **Sách tương tự** và bộ lọc chỉ sách toàn văn.
+- Khi có snapshot mới, bấm **Tải dữ liệu mới** trong thông báo trên trang đang mở.
 - `/read/:book_id/:chapter_id`: Reader C18 trong layout chung, có mục lục, Trước/Sau và lỗi/thử lại riêng vùng đọc. `/read/:book_id` tải mục lục rồi chuyển sang chương đầu cùng snapshot.
 
 ### Kiểm tra Reader khi C02 chưa có chương
@@ -97,7 +99,7 @@ Các trang danh mục/chi tiết/gợi ý dùng API client chuyển giữa demo 
 
 Liên kết nội bộ giữ `snapshot_id` nếu đã có, kể cả mở bằng href; snapshot trên URL được ưu tiên khi gọi API thật. Health chỉ khởi tạo phiên chưa có snapshot, không tự chuyển snapshot đang dùng. Demo chỉ có một bộ C02 nên query snapshot trong demo dùng để thử giữ URL, không mô phỏng nhiều phiên bản dữ liệu. C27 bổ sung nút Tải dữ liệu mới trên Gợi ý và đối chiếu xung đột ID/work trước khi gửi theo mục 13.5.
 
-Chi tiết C27, optional fields trong `ai_library_v1`, điểm nối DetailPage cho P3, cấu hình snapshot P4 thật, lệnh kiểm thử và bằng chứng local: [documents/C27.md](../documents/C27.md). Khi Similar có tập ẩn tạm, client dùng POST Recommend vì GET Similar không nhận exclude; sở thích đã lưu vẫn giữ nguyên. Frontend không tự tính score/lý do hoặc suy eligibility.
+Khi Similar có tập ẩn tạm, client dùng POST Recommend vì GET Similar không nhận exclude. Sở thích đã lưu giữ nguyên. Điểm, lý do và điều kiện gợi ý do API cung cấp. [Cấu hình snapshot và chạy backend](../documents/DEPLOY.md)
 
 tabStorage kiểm tra cấu trúc trước khi dùng, báo trạng thái lưu lỗi và giữ lựa chọn trong bộ nhớ nếu sessionStorage không hoạt động. Điều hướng đặt focus vào vùng main; form tìm kiếm không lấy focus khỏi ô nhập khi nhận kết quả.
 
@@ -133,6 +135,6 @@ C04 cung cấp nền tảng và dữ liệu C02 để làm song song, có phân 
 
 ## Kiểm thử Catalog C15
 
-Chạy `npm run dev:demo` trong web để duyệt 20 sách metadata. Chọn tác giả, thể loại hoặc toàn văn, rồi bấm Áp dụng bộ lọc. Trên điện thoại, mở vùng Bộ lọc trước khi chọn. Xóa bộ lọc đưa danh mục về trang đầu.
+Chạy `npm run dev:demo` trong web để duyệt ảnh bìa và tên của 20 sách metadata. Bấm một thẻ để mở trang chi tiết. Mở `/search` để thử tìm kiếm theo tác giả, thể loại hoặc toàn văn.
 
 Từ gốc repo chạy `node web/tests/check_catalog_data.mjs` để kiểm fixture nhiều trang mà không sửa dữ liệu nguồn. Demo dùng Intl.Collator tiếng Việt. HTTP giữ thứ tự API, vì khóa ICU của máy chủ không nhất thiết giống trình duyệt. Demo chỉ dùng snapshot nội bộ, Catalog HTTP giữ snapshot của phiên duyệt.

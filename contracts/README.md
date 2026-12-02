@@ -18,7 +18,7 @@ Chỉ authors và genres được lặp ở query. Endpoint dữ liệu nhận s
 
 ## Seed chưa đủ quyền trong Recommendation/Similar
 
-Ngày 22/11/2026, Vân/P02 xác nhận hành vi cho sách tồn tại nhưng chưa có đủ nguồn `metadata` và `summary` với `rights_status=approved` trong snapshot của request: `POST /recommend` trả **422 invalid_input**, field `seed_book_ids`; `GET /books/{id}/similar` trả **422 invalid_input**, field `id`. Không tự thay seed bằng ấn bản khác. Đây là xác nhận của P02, không phải biên bản phê duyệt toàn nhóm. Chi tiết eligibility và triển khai tại [C17](../documents/C17.md).
+Khi sách thiếu nguồn `metadata` hoặc `summary` có `rights_status=approved` trong snapshot của request, `POST /recommend` trả **422 invalid_input** với field `seed_book_ids`. `GET /books/{id}/similar` trả cùng mã lỗi với field `id`. API giữ nguyên ấn bản được yêu cầu. [Mã kiểm tra eligibility](../api/src/services/eligibility.py)
 
 Theo yêu cầu review của nhóm trưởng cho PR #23 do Vân/P02 chuyển lại, **Similar với book_id không tồn tại trả 404 `resource_not_found`, field `id`**; **POST Recommend với seed không tồn tại giữ 422 `invalid_input`, field `seed_book_ids`**. Seed pending vẫn trả 422 `invalid_input` ở cả hai endpoint, field lần lượt `seed_book_ids` và `id`. Ngoại lệ Similar áp dụng khi FAISS bình thường hoặc lỗi; vẫn xác thực snapshot/catalog và ID trước khi nạp FAISS. Snapshot không còn được phục vụ trả 404 `resource_not_found`. Exclude được kiểm tồn tại và xung đột work; không áp dụng điều kiện quyền của seed cho exclude.
 
