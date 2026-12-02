@@ -36,6 +36,7 @@ async def lifespan(app: FastAPI):
         from src.services.snapshot import snapshot_service
 
         logger.info("Đang nạp dữ liệu và encoder E5 để thử hỏi đáp RAG trên localhost")
+        await asyncio.to_thread(snapshot_service.is_catalog_ready)
         if not await asyncio.to_thread(snapshot_service.is_rag_ready):
             logger.warning("Dữ liệu hoặc cấu hình hỏi đáp RAG trên localhost chưa sẵn sàng")
     from src.services.snapshot_activation import watch_activation_requests

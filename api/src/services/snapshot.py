@@ -7,10 +7,13 @@ from pathlib import Path
 from ai_library.classroom_demo import check_demo_path
 from ai_library.snapshot_control import snapshot_lease
 from src.config import settings
-from src.services.catalog import CatalogError, ID_PATTERN, check_id, open_catalog
+from src.services.catalog import CatalogError, CatalogValidationCache, ID_PATTERN, check_id, open_catalog
 
 
 class SnapshotService:
+    def __init__(self):
+        self._local_catalog_validation = CatalogValidationCache()
+
     def demo_snapshot_dir(self, snapshot_id: str | None) -> Path:
         configured = settings.demo_snapshot
         if configured:
@@ -71,6 +74,7 @@ class SnapshotService:
             raise CatalogError(503, "service_unavailable", "Danh mục chưa sẵn sàng")
         if settings.local_core_enabled:
             options["allow_local_core"] = True
+            options.setdefault("validation_cache", self._local_catalog_validation)
         try:
             with snapshot_lease(settings.control_path, sid):
                 directory = self.get_snapshot_dir(sid)
