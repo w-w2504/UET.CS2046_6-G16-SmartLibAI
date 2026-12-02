@@ -5,7 +5,7 @@ import { Header } from './components/Header';
 import { ExplorePage } from './pages/ExplorePage';
 import { SearchPage } from './pages/SearchPage';
 import { DetailPage } from './pages/DetailPage';
-import { LibraryPage } from './pages/LibraryPage';
+import { BookshelfPage } from './pages/BookshelfPage';
 import { RecommendPage } from './pages/RecommendPage';
 import { ReaderPage } from './pages/ReaderPage';
 import { getStorageNotice } from './services/tabStorage';
@@ -97,7 +97,7 @@ export const App: React.FC = () => {
       );
     }
     if (currentPath === '/library') {
-      return <LibraryPage key="library" search={currentSearch} onNavigate={navigate} />;
+      return <BookshelfPage key="library" search={currentSearch} onNavigate={navigate} />;
     }
     if (currentPath === '/recommendations') {
       return (
@@ -184,7 +184,7 @@ export const App: React.FC = () => {
     <MotionConfig reducedMotion="user">
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <a className="skip-link" href="#main-content">Đến nội dung chính</a>
-        {!isReading && <Header onNavigate={navigate} />}
+        {!isReading && <Header onNavigate={navigate} bookshelf={currentPath === '/library'} />}
         {isDemo && <DemoPanel />}
         {storageNotice && (
           <p className="app-container alert alert-warning" role="status">
@@ -203,7 +203,8 @@ export const App: React.FC = () => {
             </button>
           </p>
         )}
-        <main id="main-content" data-snapshot-id={snapshotId || undefined} tabIndex={-1} style={{ flex: 1 }}>
+        <main id="main-content" className={currentPath === '/library' ? 'bookshelf-main' : undefined}
+          data-snapshot-id={snapshotId || undefined} tabIndex={-1} style={{ flex: 1 }}>
           <LayoutGroup>
             <AnimatePresence mode="wait" initial={false}>
               {renderPage()}

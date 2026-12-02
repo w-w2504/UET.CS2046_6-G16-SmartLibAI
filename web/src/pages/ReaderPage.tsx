@@ -6,6 +6,7 @@ import { recordReading } from '../services/libraryStorage';
 import { getReaderChapter, getReaderChapters } from '../services/readerClient';
 import { apiRequest } from '../services/apiClient';
 import { useReaderPagination } from '../services/useReaderPagination';
+import { resumeFontSize, useReaderProgress } from '../services/useReaderProgress';
 import { getBookPalette } from '../components/BookCover';
 import { ReaderAssistantPanel } from '../components/ReaderAssistantPanel';
 import '../styles/reader.css';
@@ -42,7 +43,7 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
   const tocOperation = useRef(0);
   const chapterOperation = useRef(0);
   const [metadata, setMetadata] = useState<BookSummary | null>(book ?? null);
-  const [fontSize, setFontSize] = useState(18);
+  const [fontSize, setFontSize] = useState(() => resumeFontSize(bookId, snapshotId, chapterId));
   const [tone, setTone] = useState<'cream' | 'sepia' | 'night'>('cream');
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assistantModal, setAssistantModal] = useState(() => window.matchMedia('(max-width: 1599px)').matches);
@@ -129,6 +130,8 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
   const position = chapters.findIndex(item => item.chapter_id === chapterId);
   const selected = chapters[position];
   const visibleChapter = chapter && chapter.chapter_id === chapterId && chapter.book_id === bookId ? chapter : null;
+  const restoringPosition = useReaderProgress({ bookId, chapter: visibleChapter, snapshotId: pinnedSnapshot,
+    chapterNumber: position + 1, chapterCount: chapters.length, fixture, fontSize, pagination });
 
   useEffect(() => {
     if (tocError || (!tocLoading && (chapters.length === 0 || chapterError || (visibleChapter && !chapterLoading)))) onReady?.();
@@ -271,7 +274,9 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
                   {chapterError && <div className="reader-local-error" role="alert"><p>{chapterError}</p>
                     <button type="button" className="reader-tool" onClick={() => setChapterAttempt(value => value + 1)}>Thử lại chương</button></div>}
                   {!chapterError && !chapterLoading && visibleChapter && <article ref={pagination.text} className="reader-book-text" aria-label="Nội dung chương"
-                    style={{ transform: pagination.desktop ? `translateX(-${pagination.spread * pagination.step}px)` : undefined }}>
+                    data-chapter-id={visibleChapter.chapter_id}
+                    style={{ visibility: restoringPosition ? 'hidden' : undefined,
+                      transform: pagination.desktop ? `translateX(-${pagination.spread * pagination.step}px)` : undefined }}>
                     <p className="reader-chapter-eyebrow">Chương {position + 1}</p>
                     <h1 id="reader-heading">{selected?.title || 'Đọc sách'}</h1>
                     {visibleChapter.paragraphs.map(paragraph => <p key={paragraph.paragraph_id}
