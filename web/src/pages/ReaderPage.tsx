@@ -12,7 +12,6 @@ import { useReaderJournal } from '../services/readerJournal';
 import { useReaderPrefetch } from '../services/useReaderPrefetch';
 import { AnnotatedParagraph, ReaderAnnotationToolbar } from '../components/ReaderAnnotations';
 import { ReaderRibbon } from '../components/ReaderRibbon';
-import { ReaderProgress } from '../components/ReaderProgress';
 import { getBookPalette } from '../components/BookCover';
 import { ReaderAssistantPanel } from '../components/ReaderAssistantPanel';
 import '../styles/reader.css';
@@ -53,7 +52,7 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
   const [fontSize, setFontSize] = useState(() => resumeFontSize(bookId, snapshotId, chapterId));
   const [tone, setTone] = useState<'cream' | 'sepia' | 'night'>('cream');
   const [assistantOpen, setAssistantOpen] = useState(false);
-  const [assistantModal, setAssistantModal] = useState(() => window.matchMedia('(max-width: 1199px)').matches);
+  const [assistantModal, setAssistantModal] = useState(() => window.matchMedia('(max-width: 1599px)').matches);
   const [closing, setClosing] = useState(false);
   const [mobile, setMobile] = useState(() => typeof document !== 'undefined' && window.matchMedia('(max-width: 899px)').matches);
   const reducedMotion = useReducedMotion();
@@ -70,7 +69,7 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
     viewport: pagination.viewport, ready: !!chapter && chapter.chapter_id === chapterId && !chapterLoading, fixture });
 
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 1199px)');
+    const query = window.matchMedia('(max-width: 1599px)');
     const update = () => setAssistantModal(query.matches);
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
@@ -155,9 +154,8 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
     chapterNumber: position + 1, chapterCount: chapters.length, fixture, fontSize, pagination });
 
   useEffect(() => {
-    if (tocError || (!tocLoading && (chapters.length === 0 || chapterError ||
-        (visibleChapter && !chapterLoading && !restoringPosition && pagination.step > 0)))) onReady?.();
-  }, [tocError, tocLoading, chapters.length, chapterError, visibleChapter, chapterLoading, restoringPosition, pagination.step, onReady]);
+    if (tocError || (!tocLoading && (chapters.length === 0 || chapterError || (visibleChapter && !chapterLoading)))) onReady?.();
+  }, [tocError, tocLoading, chapters.length, chapterError, visibleChapter, chapterLoading, onReady]);
 
   function turnPage(direction: -1 | 1) {
     if (tocLoading || chapterLoading || !visibleChapter) return;
@@ -204,7 +202,7 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
     panel?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
     const trap = (event: KeyboardEvent) => {
       if (!assistantModal || event.key !== 'Tab' || !panel) return;
-      const controls = Array.from(panel.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex="0"]:not([disabled])'));
+      const controls = Array.from(panel.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input, textarea, [tabindex="0"]'));
       const first = controls[0], last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -247,8 +245,6 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
     <button type="button" className="reader-tool" disabled={position < 0 || position === chapters.length - 1 || tocLoading}
       onClick={() => onNavigate(pathFor(chapters[position + 1].chapter_id))}>Chương sau <ArrowRight size={16} aria-hidden="true" /></button>
   </nav>;
-  const readingProgress = <ReaderProgress viewport={pagination.viewport} chapterKey={visibleChapter?.chapter_id}
-    position={position} chapterCount={chapters.length} mobile={mobile} spread={pagination.spread} pages={pagination.pages} />;
 
   return (
     <motion.div className={`reader-page reader-studio${assistantOpen ? ' has-assistant' : ''}`} data-tone={tone}
@@ -261,12 +257,9 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
         onNavigate(`/books/${encodeURIComponent(bookId)}${params}`, metadata ?? undefined);
       }}>
       <header className="reader-topbar">
-        <div className="reader-toolbar-leading">
-          <button type="button" className="reader-tool reader-back" disabled={closing} onClick={() => setClosing(true)}>
-            <ArrowLeft size={18} aria-hidden="true" /><span>Quay lại sách</span>
-          </button>
-          {!mobile && <>{tocToggle}{toc}</>}
-        </div>
+        <button type="button" className="reader-tool reader-back" disabled={closing} onClick={() => setClosing(true)}>
+          <ArrowLeft size={18} aria-hidden="true" /><span>Quay lại sách</span>
+        </button>
         <div className="reader-book-context" title={`${title} · ${selected?.title || 'Đang mở sách'}`}>
           <strong>{title}</strong><span>{selected?.title || 'Đang mở sách'}</span>
         </div>
@@ -295,6 +288,7 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
         <div className="reader-reading-area">
           <motion.div className="reader-book-stage" layout="position"
             transition={{ layout: { duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] } }}>
+            {!mobile && <>{tocToggle}{toc}</>}
             <button type="button" className="reader-page-arrow reader-page-arrow-prev" aria-label="Trang trước" disabled={previousDisabled}
               onClick={() => turnPage(-1)}><ChevronLeft size={24} aria-hidden="true" /></button>
             <motion.section className="reader-hardcover" aria-label="Trang sách đang mở" aria-busy={chapterLoading || tocLoading}
@@ -336,7 +330,7 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
             <button type="button" className="reader-page-arrow reader-page-arrow-next" aria-label="Trang sau" disabled={nextDisabled}
               onClick={() => turnPage(1)}><ChevronRight size={24} aria-hidden="true" /></button>
           </motion.div>
-          {!mobile && <>{chapterNavigation}{readingProgress}</>}
+          {!mobile && chapterNavigation}
           <span className="sr-only" aria-live="polite">
             {journal.notice || (visibleChapter && !chapterLoading ? `Đã tải ${visibleChapter.title}` : '')}
           </span>
@@ -346,9 +340,9 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
             <button type="button" className="reader-assistant-scrim" tabIndex={-1} aria-label="Đóng ngăn trợ lý AI" onClick={closeAssistant} />
             <motion.aside ref={assistantPanel} id="reader-assistant" className="reader-assistant" aria-labelledby="reader-assistant-title"
               role={assistantModal ? 'dialog' : undefined} aria-modal={assistantModal || undefined}
-              initial={{ x: reducedMotion ? 0 : '100%', opacity: 0 }} animate={{ x: 0, opacity: 1 }}
-              exit={{ x: reducedMotion ? 0 : '100%', opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}>
-              <ReaderAssistantPanel chapterTitle={selected?.title} onClose={closeAssistant} />
+              initial={{ x: reducedMotion ? 0 : 32, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
+              exit={{ x: reducedMotion ? 0 : 16, opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}>
+              <ReaderAssistantPanel onClose={closeAssistant} />
             </motion.aside>
           </>}
         </AnimatePresence>
@@ -356,7 +350,7 @@ function ReaderSession({ bookId, chapterId, snapshotId, fixture = false, book, o
       <ReaderAnnotationToolbar chapter={visibleChapter} article={pagination.text} viewport={pagination.viewport}
         journal={journal} context={`${pagination.spread}:${fontSize}:${tone}:${assistantOpen}`} tone={tone} />
       {mobile && typeof document !== 'undefined' && createPortal(<div className="reader-studio reader-mobile-controls" data-tone={tone}>
-        {tocToggle}{chapterNavigation}{readingProgress}{aiToggle}{toc}
+        {tocToggle}{chapterNavigation}{aiToggle}{toc}
       </div>, document.body)}
     </motion.div>
   );

@@ -71,25 +71,13 @@ Mở `http://localhost:3000/` trong tab mới. API docs ở `http://localhost:80
 
 ## Route và bàn giao
 
-### Giao diện đọc Warm Paper Editorial
-
-Nút **Đọc ngay** trên trang chi tiết mở bìa quanh gáy bằng Framer Motion. Chuyển cảnh dùng cùng kích thước CSS với trang đọc, giữ lớp giấy tới khi nội dung hoặc lỗi có thể thử lại đã sẵn sàng. Hỗ trợ `prefers-reduced-motion` và ngăn focus lọt xuống trang phía sau lúc mở sách.
-
-Reader có hai trang từ 900px, một trang cuộn dọc trên điện thoại; thanh công cụ desktop cao 56px. Viền bìa dùng `getBookPalette`, giấy kem `#FCFBF9`, sepia `#F4ECD8`, ban đêm `#1C1917`. Ngăn AI mặc định đóng; từ 1200px ngăn này đẩy sách sang trái mà không đổi kích thước trang/cỡ chữ; bên dưới dùng dialog có Escape và giữ focus. Phím trái/phải, mục lục, ghi chú, bookmark, prefetch và khôi phục vị trí đọc giữ luồng hiện có.
-
-Thanh tiến độ chỉ hiển thị ước tính theo chương và trang hoặc vị trí cuộn, không thay kho lưu tiến độ. `readerClient.ts` chưa có tóm tắt/hỏi đáp AI; các vùng tóm tắt, câu hỏi và ô gửi trong ngăn kéo được hiển thị ở trạng thái chưa khả dụng, không gửi request QA hay tạo câu trả lời giả.
-
-Kiểm thử bằng dữ liệu tổng hợp: `tests/check_reader_design.py`, `tests/check_reader_journal.py`, `tests/check_bookshelf_browser.py` và `tests/check_reader_browser.py`. Các script dùng Playwright/Edge hiện có; kiểm tra bản dựng bằng `npm run build` và `node scripts/check-demo.mjs`.
-
-### Các route
-
 - `/`: Trang chủ với ô tìm kiếm gọn và lưới ảnh bìa. Khi chưa tìm kiếm, sách được gợi ý xếp đầu danh mục nếu có; khi tìm, danh sách theo thứ tự kết quả Search.
 - `/search`: Tìm sách theo nhu cầu với bộ lọc tác giả, thể loại và toàn văn.
 - `/books/:book_id`: Chi tiết — phối hợp P3.
 - `/library`: Tủ sách trên trình duyệt với ba mục Đã lưu, Yêu thích và Lịch sử đọc, có nút Đọc tiếp để mở chương gần nhất.
 - `/recommendations`: Gợi ý C27 — dùng tối đa 3 tác phẩm được yêu thích gần nhất, có bộ lọc, lý do từ API và thao tác ẩn/thử lại. Danh sách yêu thích được lưu trên trình duyệt riêng với sách đã lưu.
 - `/recommendations?similar=<book_id>&snapshot_id=<snapshot>`: Sách tương tự tạm, không thay sở thích đã lưu; có nút Dùng làm sở thích.
-- `/read/:book_id/:chapter_id`: Reader toàn màn hình, có mục lục, Trước/Sau và lỗi/thử lại riêng vùng đọc. `/read/:book_id` tải mục lục rồi chuyển sang chương đầu cùng snapshot.
+- `/read/:book_id/:chapter_id`: Reader C18 trong layout chung, có mục lục, Trước/Sau và lỗi/thử lại riêng vùng đọc. `/read/:book_id` tải mục lục rồi chuyển sang chương đầu cùng snapshot.
 
 ### Kiểm tra Reader khi C02 chưa có chương
 
@@ -102,7 +90,7 @@ Sách C02 có `fulltext_approved=false` vẫn hiển thị **Chỉ có thông ti
 ### Bàn giao P4
 
 - File chính: `web/src/pages/ReaderPage.tsx`, nhận `bookId`, `chapterId?`, `snapshotId?`, `fixture?`, `onNavigate` từ App.
-- App cung cấp main và ẩn Header/footer chung khi đọc; CSS Reader dùng `.reader-studio`, `.reader-hardcover` và các lớp Reader riêng.
+- Header, main, footer do App cung cấp; CSS Reader dùng `.reader-grid`, `.reader-content.card` và các lớp Reader riêng.
 - `readerClient.ts` gọi `GET /books/:book_id/chapters` và `GET /chapters/:chapter_id`, truyền snapshot đã nhận, kiểm tra ID/quan hệ/offset Unicode và bỏ response đến muộn.
 - Retry chỉ tải lại chương bị lỗi, không reload mục lục/toàn trang hoặc gọi QA. Đổi sách/snapshot bỏ trạng thái đọc cũ. Khung QA hiện là thông báo chưa khả dụng; chưa triển khai hỏi đáp/highlight citation.
 

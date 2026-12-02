@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import type { CSSProperties } from 'react';
 import type { BookSummary } from '../types/api';
@@ -20,24 +20,14 @@ export function BookOpeningTransition({ transition, onOpened, onFinished }: {
 }) {
   const reducedMotion = useReducedMotion();
   const opened = useRef(false);
-  const target = useRef<HTMLDivElement>(null);
-  const [geometry, setGeometry] = useState<{ left: number; top: number; width: number; height: number }>();
   const { book, origin, phase } = transition;
-  // Read the same CSS geometry as ReaderPage, including its responsive breakpoints.
-  // This also avoids a mismatched spread when the viewport changes during opening.
-  useLayoutEffect(() => {
-    const element = target.current;
-    if (!element) return;
-    const measure = () => {
-      const rect = element.getBoundingClientRect();
-      setGeometry({ left: rect.left + rect.width / 2, top: rect.top, width: rect.width / 2, height: rect.height });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    window.addEventListener('resize', measure);
-    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
-  }, []);
+  const desktop = window.innerWidth >= 900;
+  const spreadWidth = desktop ? Math.min(1152, window.innerWidth * 0.6) : window.innerWidth - 40;
+  const width = spreadWidth / 2;
+  const compactHeader = window.innerWidth < 1200;
+  const height = desktop ? Math.max(400, window.innerHeight - (compactHeader ? 181 : 144)) : Math.min(720, Math.max(360, window.innerHeight - 200));
+  const left = window.innerWidth / 2;
+  const top = desktop ? (compactHeader ? 108 : 71) : Math.max(80, (window.innerHeight - height) / 2);
   const palette = getBookPalette(book.book_id, book.title);
   const finishOpening = () => {
     if (opened.current) return;
@@ -45,18 +35,17 @@ export function BookOpeningTransition({ transition, onOpened, onFinished }: {
     onOpened();
   };
 
-  return <motion.div className="book-opening-overlay" data-phase={phase} role="status" aria-live="polite"
+  return <motion.div className="book-opening-overlay" role="status" aria-live="polite"
     initial={{ opacity: 1 }} animate={{ opacity: phase === 'ready' ? 0 : 1 }}
     transition={{ duration: reducedMotion ? 0 : 0.2 }}
     onAnimationComplete={() => { if (phase === 'ready') onFinished(); }}>
     <span className="sr-only">Đang mở {book.title}…</span>
     <motion.div className="book-opening-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
       transition={{ duration: reducedMotion ? 0 : 0.2 }} />
-    <div ref={target} className="book-opening-target" aria-hidden="true" />
-    {geometry && <motion.div className="book-opening-volume" aria-hidden="true"
-      style={{ ...geometry, '--book-edge': palette.spine } as CSSProperties}
-      initial={{ x: origin.left - geometry.left, y: origin.top - geometry.top,
-        scaleX: origin.width / geometry.width, scaleY: origin.height / geometry.height }}
+    <motion.div className="book-opening-volume" aria-hidden="true"
+      style={{ left, top, width, height, '--book-edge': palette.spine } as CSSProperties}
+      initial={{ x: origin.left - left, y: origin.top - top,
+        scaleX: origin.width / width, scaleY: origin.height / height }}
       animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1 }}
       transition={{ duration: reducedMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}>
       <div className="book-opening-right" />
@@ -72,7 +61,7 @@ export function BookOpeningTransition({ transition, onOpened, onFinished }: {
       </motion.div>
       <motion.div className="book-opening-gutter" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
         transition={{ delay: reducedMotion ? 0 : 0.65, duration: 0.15 }} />
-    </motion.div>}
+    </motion.div>
     {phase === 'waiting' && <p className="book-opening-status">Đang chuẩn bị trang sách…</p>}
   </motion.div>;
 }
