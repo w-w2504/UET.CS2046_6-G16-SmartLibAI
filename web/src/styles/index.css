@@ -172,30 +172,25 @@ select:focus-visible {
 .header-library-link { flex-shrink: 0; }
 
 .brand-title {
-  font-size: 1.1875rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-main);
+  font-family: var(--font-serif);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: #1C1917;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   min-height: var(--control-min-size);
 }
 
 .brand-title:hover {
-  color: var(--text-main);
+  color: #1C1917;
   opacity: 0.86;
 }
 
-.brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--text-main);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+@media (max-width: 650px) {
+  .brand-title {
+    font-size: 22px;
+  }
 }
 
 /* Buttons & Inputs */
