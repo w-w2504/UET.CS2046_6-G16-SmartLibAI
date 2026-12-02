@@ -146,13 +146,17 @@ def run(base_url, production_url, output_dir=DEFAULT_OUTPUT):
             def override(route, path):
                 if path.endswith('/chapters/H_2'):
                     attempts.append(path)
-                    if len(attempts) == 1:
+                    # The short first chapter is already past 70%: fail both
+                    # its silent prefetch and the subsequent explicit request.
+                    if len(attempts) <= 2:
                         route.fulfill(status=503, json=api_error('Lỗi chương kiểm thử'))
                         return True
                 return False
             requests = install_api(page, override)
             page.goto(base_url + f'/read/{BOOK}/H_1?snapshot_id={SNAPSHOT}')
             expect(body(page)).to_contain_text('Nội dung chương 1')
+            page.wait_for_function("performance.getEntriesByType('resource').some(r => r.name.includes('/chapters/H_2'))")
+            expect(page.get_by_role('alert')).to_have_count(0)
             page.get_by_role('button', name='Chương sau', exact=True).click()
             expect(page.get_by_role('alert')).to_contain_text('Lỗi chương kiểm thử')
             expect(page.get_by_test_id('reader-body')).not_to_contain_text('Nội dung chương 1')
@@ -162,7 +166,7 @@ def run(base_url, production_url, output_dir=DEFAULT_OUTPUT):
             toc_count = sum('/books/' in url for url in requests)
             page.get_by_role('button', name='Thử lại chương').click()
             expect(body(page)).to_contain_text('Nội dung chương 2')
-            assert len(attempts) == 2
+            assert len(attempts) == 3
             assert sum('/books/' in url for url in requests) == toc_count
             assert not any('/qa' in url for url in requests)
 

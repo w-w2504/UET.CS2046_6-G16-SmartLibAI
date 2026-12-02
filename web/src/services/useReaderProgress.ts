@@ -6,6 +6,19 @@ import { useReaderPagination } from './useReaderPagination';
 const useReaderLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;
 type Pagination = ReturnType<typeof useReaderPagination>;
 
+// Highlights add inline elements; bookmark offsets still refer to the original text.
+function textPoint(element: HTMLElement, offset: number): [Node, number] {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let node: Node | null;
+  let remaining = offset;
+  while ((node = walker.nextNode())) {
+    const length = node.textContent?.length ?? 0;
+    if (remaining <= length) return [node, remaining];
+    remaining -= length;
+  }
+  return [element, element.childNodes.length];
+}
+
 export function resumeFontSize(bookId: string, snapshotId?: string, chapterId?: string): number {
   if (typeof window === 'undefined' || new URLSearchParams(window.location.search).get('resume') !== '1') return 18;
   const saved = readReadingPosition(bookId, snapshotId);
@@ -47,11 +60,9 @@ export function useReaderProgress({ bookId, chapter, snapshotId, chapterNumber, 
       const paragraph = saved.paragraphId ? document.getElementById(`paragraph-${saved.paragraphId}`) : null;
       if (paragraph && article.contains(paragraph) && (!sameLayout || !pagination.desktop)) {
         const range = document.createRange();
-        const node = paragraph.firstChild;
-        if (node?.nodeType === Node.TEXT_NODE) {
-          range.setStart(node, Math.min(saved.paragraphOffset ?? 0, node.textContent?.length ?? 0));
-          range.setEnd(node, Math.min((saved.paragraphOffset ?? 0) + 1, node.textContent?.length ?? 0));
-        } else range.selectNodeContents(paragraph);
+        const length = paragraph.textContent?.length ?? 0;
+        range.setStart(...textPoint(paragraph, Math.min(saved.paragraphOffset ?? 0, length)));
+        range.setEnd(...textPoint(paragraph, Math.min((saved.paragraphOffset ?? 0) + 1, length)));
         const rect = range.getBoundingClientRect();
         if (pagination.desktop) {
           target = Math.floor((rect.left - viewport.getBoundingClientRect().left + pagination.spread * pagination.step) / pagination.step);
@@ -81,7 +92,10 @@ export function useReaderProgress({ bookId, chapter, snapshotId, chapterNumber, 
       if (paragraph) {
         const y = Math.max(top + 4, paragraph.getBoundingClientRect().top + 4);
         const caret = document.caretRangeFromPoint?.(bounds.left + 4, Math.min(y, bottom - 2));
-        if (caret && caret.startContainer === paragraph.firstChild) paragraphOffset = caret.startOffset;
+        if (caret && paragraph.contains(caret.startContainer)) {
+          const before = document.createRange(); before.selectNodeContents(paragraph);
+          before.setEnd(caret.startContainer, caret.startOffset); paragraphOffset = before.toString().length;
+        }
       }
       saveReadingPosition({ bookId, chapterId: chapter.chapter_id, snapshotId, chapterNumber, chapterCount,
         pageNumber: pagination.desktop ? pagination.spread * 2 + 1 : 1,

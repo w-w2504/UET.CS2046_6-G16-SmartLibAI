@@ -25,13 +25,13 @@ BOOK_DATA = dict(book_id=BOOK, work_id='W_reader_design', title=TITLE, authors=[
                  has_fulltext=True, cover_url=None, sources=[])
 
 
-def install_api(page, *, fail_chapter=False):
+def install_api(page, *, fail_chapter=False, snapshot=SNAPSHOT):
     requests = []
 
     def handle(route):
         path = urlparse(route.request.url).path
         requests.append(path)
-        envelope = dict(snapshot_id=SNAPSHOT, request_id='reader-design-test')
+        envelope = dict(snapshot_id=snapshot, request_id='reader-design-test')
         if path.endswith('/health'):
             data = dict(envelope, catalog_ready=True, search_ready=True, recommend_ready=True, rag_ready=False)
         elif path.endswith('/chapters'):
@@ -155,9 +155,9 @@ def run(base, output):
         page.get_by_role('button', name='Tăng cỡ chữ').click()
         assert article.evaluate('el => getComputedStyle(el).fontSize') == '20px'
         page.get_by_role('button', name='Giấy sepia', exact=True).click()
-        assert page.locator('.reader-paper').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(244, 236, 216)'
+        assert page.locator('.reader-paper').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(248, 241, 227)'
         page.get_by_role('button', name='Ban đêm', exact=True).click()
-        assert page.locator('.reader-paper').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(28, 25, 23)'
+        assert page.locator('.reader-paper').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(31, 28, 26)'
         page.screenshot(path=str(output / 'night-spread.png'))
         page.get_by_role('button', name='Giấy kem', exact=True).click()
         before_assistant = reader_metrics(page)
