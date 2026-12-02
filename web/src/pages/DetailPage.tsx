@@ -18,6 +18,8 @@ interface DetailPageProps {
   initialBook?: BookSummary | null;
   onNavigate: (path: string) => void;
   onSeedChange: () => void;
+  onRead?: (book: BookSummary, origin: DOMRect, snapshotId: string | null) => void;
+  opening?: boolean;
 }
 
 type DetailState = { mode: 'api'; book: BookDetail } | { mode: 'demo'; book: DemoBookDetail };
@@ -54,6 +56,8 @@ export const DetailPage: React.FC<DetailPageProps> = ({
   initialBook,
   onNavigate,
   onSeedChange,
+  onRead,
+  opening = false,
 }) => {
   const preview = initialBook && initialBook.book_id === bookId ? initialBook : null;
   const [detail, setDetail] = useState<DetailState | null>(null);
@@ -69,6 +73,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
   const [detailSnapshot, setDetailSnapshot] = useState(getSnapshotId);
   const selection = useRef<AbortController | null>(null);
   const mounted = useRef(true);
+  const coverStage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     mounted.current = true;
@@ -122,7 +127,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || opening) return;
       const target = event.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       event.preventDefault();
@@ -130,7 +135,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleBack]);
+  }, [handleBack, opening]);
 
   const toggleFavorite = async () => {
     if (!displayBook || !detailSnapshot) return;
@@ -202,7 +207,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
 
       <div className="detail-layout">
         {/* Nửa bên trái (45%): Sân khấu sách 3D đứng thẳng, không khung nền */}
-        <div className="detail-stage-column">
+        <div ref={coverStage} className="detail-stage-column" style={{ visibility: opening ? 'hidden' : undefined }}>
           <BookCover
             bookId={displayBook.book_id}
             coverUrl={displayBook.cover_url}
@@ -217,7 +222,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
           className="detail-info-column"
           variants={detailColumnVariants}
           initial="hidden"
-          animate="visible"
+          animate={opening ? { opacity: 0, transition: { duration: 0.2 } } : 'visible'}
           exit="exit"
         >
           <motion.div className="detail-genres" variants={detailItemVariants}>
@@ -259,7 +264,12 @@ export const DetailPage: React.FC<DetailPageProps> = ({
               <button
                 type="button"
                 className="btn btn-primary btn-pill detail-cta-primary"
-                onClick={() => onNavigate(`/read/${displayBook.book_id}`)}
+                disabled={opening}
+                onClick={() => {
+                  const origin = coverStage.current?.querySelector('.book-cover')?.getBoundingClientRect();
+                  if (onRead && origin) onRead(displayBook, origin, detailSnapshot);
+                  else onNavigate(withSnapshot(`/read/${encodeURIComponent(displayBook.book_id)}`, detailSnapshot));
+                }}
               >
                 <BookOpen size={18} aria-hidden="true" />
                 <span>Đọc ngay</span>

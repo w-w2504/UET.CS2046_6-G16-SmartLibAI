@@ -81,10 +81,11 @@ try {
     for (const path of ['/read/SLB_B0001/chuong-minh-hoa', '/read/sach-minh-hoa/chuong-khac', '/read/SLB_B0001']) {
       globalThis.window = mockWindow(path);
       const html = renderToStaticMarkup(createElement(App));
-      assert.ok(html.includes('Trình đọc sách'));
-      assert.ok(html.includes('reader-grid') && html.includes('reader-toc') && html.includes('reader-content'));
+      assert.ok(html.includes('reader-topbar') && html.includes('Quay lại sách') && html.includes('Trợ lý AI'));
+      assert.ok(html.includes('reader-hardcover') && html.includes('reader-toc-toggle') && html.includes('reader-chapter-navigation'));
       assert.ok(html.includes('Đang tải mục lục'));
-      assert.ok(html.includes('<header') && html.includes('<main') && html.includes('<footer'));
+      assert.ok(html.includes('<header') && html.includes('<main'));
+      assert.ok(!html.includes('class="app-header"'));
       assert.ok(html.includes('main-content') && html.includes('skip-link'));
       assert.ok(!html.includes('<textarea'));
     }
@@ -92,7 +93,7 @@ try {
     const fixtureHtml = renderToStaticMarkup(createElement(App));
     assert.ok(fixtureHtml.includes('Dữ liệu mẫu phát triển'));
     assert.ok(fixtureHtml.includes('reader-fixture-v1'));
-    for (const [path, label] of [['/', 'Khám phá những cuốn sách'], ['/search', 'Tìm cuốn sách phù hợp'], ['/books/' + rows[0].book_id, 'Đang tải thông tin sách'], ['/recommendations', 'Gợi ý sách theo sở thích']]) {
+    for (const [path, label] of [['/', 'Khám phá những cuốn sách'], ['/library', 'Tủ sách của bạn'], ['/search', 'Tìm cuốn sách phù hợp'], ['/books/' + rows[0].book_id, 'Đang tải thông tin sách'], ['/recommendations', 'Gợi ý sách theo sở thích']]) {
       globalThis.window = mockWindow(path);
       assert.ok(renderToStaticMarkup(createElement(App)).includes(label));
     }
