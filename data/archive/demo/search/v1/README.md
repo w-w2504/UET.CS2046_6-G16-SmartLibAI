@@ -1,6 +1,6 @@
 # SmartLibAI Demo v1
 
-Tài liệu lưu cách dựng gói lớp học v1. [Hướng dẫn deploy snapshot](../documents/DEPLOY.md)
+Hồ sơ dựng gói lớp học v1. [Hướng dẫn triển khai hiện hành](../../../../../documents/DEPLOY.md)
 
 Gói lớp học chứa catalog con, vector E5 và chỉ mục FAISS để trình diễn Semantic Search và thử nghiệm Recommendation. Tóm tắt do AI biên soạn dựa trên các URL đối chiếu trong catalog. Quyết định duyệt của lô 20 sách mẫu giữ nguyên. Các nguồn của phần mở rộng vẫn mang trạng thái `pending`.
 

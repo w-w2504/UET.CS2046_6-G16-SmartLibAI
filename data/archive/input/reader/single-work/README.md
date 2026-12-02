@@ -16,7 +16,7 @@ Với `.venv` đã cài requirements của pipeline/API và ICU thật, từ rep
 
 ```powershell
 $env:PYTHONPATH = "$PWD/pipeline;$PWD/api"
-.\.venv\Scripts\python.exe -B -m ai_library.reader_snapshot --batch data/raw/c29_fulltext1 --output-dir data/demo/c29-reader-rebuild/snapshots/c29-songchet-20261121 --snapshot c29-songchet-20261121 --cldr-version 49.0
+.\.venv\Scripts\python.exe -B -m ai_library.reader_snapshot --batch data/archive/input/reader/single-work --output-dir data/snapshots/c29-songchet-20261121 --snapshot c29-songchet-20261121 --cldr-version 49.0
 ```
 
 `49.0` là CLDR đọc thực từ ICU79.1 của môi trường đã kiểm. Nếu build bằng ICU khác, xác minh và truyền phiên bản CLDR tương ứng, không chép số này để giả môi trường. Snapshot chỉ có catalog/Reader; không sinh vector/chunk hoặc tự sửa active. Mã producer từ chối đích tồn tại, nguồn chưa approved, registry thiếu và dữ liệu không qua validator API.

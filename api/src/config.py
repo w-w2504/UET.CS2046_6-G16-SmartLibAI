@@ -56,16 +56,16 @@ class Settings(BaseSettings):
     APP_CONTEXT_BUDGET: int = 8192
     OUTPUT_RESERVE: int = 2048
 
-    # Tìm file .env ở cả thư mục hiện tại lẫn thư mục cha (khi chạy từ api/)
+    # Chạy local từ thư mục gốc. Compose truyền biến môi trường vào container.
     if SettingsConfigDict is not None:
         model_config = SettingsConfigDict(
-            env_file=(".env", "../.env"),
+            env_file=".env",
             env_file_encoding="utf-8",
             extra="ignore"
         )
     else:
         class Config:
-            env_file = (".env", "../.env")
+            env_file = ".env"
             env_file_encoding = "utf-8"
             extra = "ignore"
 
