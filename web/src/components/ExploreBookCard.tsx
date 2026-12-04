@@ -29,7 +29,7 @@ export function ExploreBookCard({ book, snapshotId, saved, progress, onSave, onO
       <h3><a href={path} onClick={open}>{book.title}</a></h3>
       <p className="explore-book-author" title={book.authors.join(', ')}>{book.authors.join(', ') || 'Chưa có tác giả'}</p>
       <div className="explore-book-meta">{progress ? <>
-        <span>Đang đọc · Chương {progress.chapterNumber}/{progress.chapterCount}</span>
+        <span>Đang đọc · Mục {progress.chapterNumber}/{progress.chapterCount}</span>
         <progress max={100} value={(progress.chapterNumber - 1 + progress.pageNumber / progress.pageCount) / progress.chapterCount * 100} aria-label={`Tiến độ ${book.title}`} />
       </> : <span>{book.genres.map(code => genreNames?.get(code) ?? genreLabel(code)).slice(0, 2).join(' · ') || 'Sách tiếng Việt'}</span>}</div>
       <p className="explore-book-summary">{book.summary}</p>

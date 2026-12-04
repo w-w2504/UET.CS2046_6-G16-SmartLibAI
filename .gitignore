@@ -57,6 +57,13 @@ web/vite.config.ts.timestamp-*.mjs
 
 # Data, Models, & Pipeline Artefacts
 data/snapshots/*
+data/release/*
+# Scope10 local evidence with source passages; share only public derivatives.
+/data/reader/scope10/hyphen-transform-v3.json
+/data/reader/scope10/reader-final-v4-transform.json
+/data/reader/scope10/deep-preflight.json
+/data/reader/scope10/deep-shortlist-preflight.json
+/data/reader/scope10/song-mon-preflight.json
 !data/snapshots/.gitkeep
 data/raw/*
 # Nguồn toàn văn phục hồi để build Reader cục bộ.

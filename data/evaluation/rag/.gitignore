@@ -1,0 +1,8 @@
+stack/
+cache/
+rag_eval_cases.jsonl
+rag_eval_review.csv
+rag_eval_dev_live.jsonl
+rag_eval_test_live.jsonl
+rag_eval_dataset_review.md
+rag_label_audit.md

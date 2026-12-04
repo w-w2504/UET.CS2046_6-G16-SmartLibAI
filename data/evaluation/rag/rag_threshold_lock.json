@@ -1,0 +1,19 @@
+{
+  "dataset_sha256": "f8dfff2c88a02729fddd49997be80a49b5203a2a4ef9af907ec93d6c2808dba4",
+  "dev_retrieval_sha256": "c58db519665fd7704032dfdcad153766c6d406a3949b7a47f88dc3a58e711d00",
+  "frozen_at": "2026-12-04T05:41:40+00:00",
+  "selected_row": {
+    "balanced_proxy": 0.5,
+    "false_refusals_by_threshold": 0,
+    "gold_in_context_pass": 4,
+    "grounded_pass": 4,
+    "grounded_total": 4,
+    "insufficient_blocked": 0,
+    "insufficient_total": 4,
+    "threshold": -1.0
+  },
+  "selected_threshold": -1.0,
+  "selection_rule": "max balanced proxy; then gold in context; then fewer grounded blocks; then lower threshold",
+  "snapshot_id": "local-rag-scope10-rc1",
+  "sweep_sha256": "e37cbd056a607c0ddb71ca72a6b285014f6e05fe8857e169985efdc3dfdcfdd2"
+}
