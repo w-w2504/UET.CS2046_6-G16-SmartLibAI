@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from 'react';
+import { COVER_OVERRIDES } from '../data/coverOverrides';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 
 export const BOOK_SPRING = {
@@ -120,7 +121,11 @@ export function BookCover({
   decorative = false,
   className = '',
 }: BookCoverProps) {
-  const source = (coverUrl ?? url)?.trim() || null;
+  const candidateSource = (COVER_OVERRIDES[bookId ?? '']?.url ?? coverUrl ?? url)?.trim();
+  // Explicit local overrides may use SVG during the generated-cover pilot.
+  // Remote catalog pointers stay fallback.
+  const source = candidateSource && /^\/covers\/[A-Za-z0-9_-]+\.(?:webp|svg)$/.test(candidateSource)
+    ? candidateSource : null;
   const [failedSource, setFailedSource] = useState<string>();
   const [loadedSource, setLoadedSource] = useState<string>();
   const hasImage = Boolean(source && source !== failedSource);

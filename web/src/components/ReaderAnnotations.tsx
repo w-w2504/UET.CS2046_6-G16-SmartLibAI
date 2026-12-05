@@ -4,23 +4,31 @@ import { Pencil, Trash2, X } from 'lucide-react';
 import type { ChapterDetail, Paragraph } from '../types/api';
 import { HIGHLIGHT_COLORS, overlaps, type HighlightColor, type ReaderAnnotation, type TextSegment, useReaderJournal } from '../services/readerJournal';
 
-export function AnnotatedParagraph({ paragraph, annotations, citation }: {
+export function AnnotatedParagraph({ paragraph, annotations, citation, footnoteSourceUrl }: {
   paragraph: Paragraph;
   annotations: ReaderAnnotation[];
   citation?: { char_start: number; char_end: number };
+  footnoteSourceUrl?: string;
 }) {
   const parts: ReactNode[] = [];
   const points = citation ? Array.from(paragraph.text) : [];
   const citationStart = citation ? points.slice(0, Math.max(0, citation.char_start - paragraph.char_start)).join('').length : 0;
   const citationEnd = citation ? points.slice(0, Math.max(0, citation.char_end - paragraph.char_start)).join('').length : 0;
+  function visibleText(value: string) {
+    if (!footnoteSourceUrl) return value;
+    return value.split(/(\[\d+\])/g).map((part, index) => /^\[\d+\]$/.test(part)
+      ? <sup className="reader-footnote-ref" key={index}><a href={`${footnoteSourceUrl}#cite_note-${part.slice(1, -1)}`}
+          target="_blank" rel="noreferrer" title="Đọc chú thích tại bản Wikisource">{part}</a></sup>
+      : part);
+  }
   function passage(start: number, end: number) {
     const from = Math.max(start, citationStart);
     const to = Math.min(end, citationEnd);
-    if (from >= to) return paragraph.text.slice(start, end);
+    if (from >= to) return visibleText(paragraph.text.slice(start, end));
     return <span key={start}>
-      {paragraph.text.slice(start, from)}
-      <span className="reader-citation-highlight">{paragraph.text.slice(from, to)}</span>
-      {paragraph.text.slice(to, end)}
+      {visibleText(paragraph.text.slice(start, from))}
+      <span className="reader-citation-highlight">{visibleText(paragraph.text.slice(from, to))}</span>
+      {visibleText(paragraph.text.slice(to, end))}
     </span>;
   }
   const segments = annotations.flatMap(annotation => annotation.segments.filter(segment => segment.paragraphId === paragraph.paragraph_id

@@ -1,0 +1,22 @@
+{
+  "source_snapshot": "local-reader-scope10-v4",
+  "accepted_snapshot": "local-reader-scope10-accepted-v1",
+  "acceptance": "USER_ACCEPTED_READER_EXPERIENCE",
+  "accepted_titles": [
+    "Sống chết mặc bay",
+    "Cha con nghĩa nặng",
+    "Con nhà nghèo",
+    "Nửa chừng xuân",
+    "Sợi tóc",
+    "Anh phải sống",
+    "Sống mòn",
+    "Hai Thà cưới vợ",
+    "Thầy Chung trúng số",
+    "Dây oan"
+  ],
+  "chapter_text_unchanged": true,
+  "paragraph_text_unchanged": true,
+  "book_faiss_sha256": "4b81b880b957ed8216c00356d002ed9fd484685733820def5af8d740d6ae0870",
+  "source_manifest_sha256": "973b600fd33086dcc6a4f629a7aacafdac0370462c3ef4da26a1cf0528d79332",
+  "scholarly_fidelity_claim": false
+}

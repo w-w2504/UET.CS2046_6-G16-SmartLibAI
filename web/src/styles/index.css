@@ -397,7 +397,7 @@ select:focus-visible {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 /* Subtle left spine crease on flat covers & front face */
@@ -878,6 +878,13 @@ select:focus-visible {
   gap: 12px;
 }
 
+.book-card .search-book-cover {
+  width: 112px;
+  aspect-ratio: 2 / 3;
+  align-self: center;
+  margin-bottom: 4px;
+}
+
 .book-card h2 {
   font-size: 1.25rem;
   line-height: 1.4;
@@ -1055,4 +1062,13 @@ select:focus-visible {
   .book-grid, .search-filters { grid-template-columns: minmax(0, 1fr); }
   .page { padding-top: 24px; }
   .section-heading { flex-wrap: wrap; }
+}
+
+.cover-attribution {
+  position: relative;
+  z-index: 2;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-decoration: underline;
 }
