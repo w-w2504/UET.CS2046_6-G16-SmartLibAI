@@ -1,3 +1,5 @@
+import { isBookHidden, requireVisibleBook } from './bookVisibility';
+
 const SAVED_BOOKS_KEY = 'smartlib_saved_books_v1';
 const READING_HISTORY_KEY = 'smartlib_reading_history_v1';
 
@@ -33,10 +35,11 @@ function writeList<T>(key: string, entries: T[]): void {
 const isId = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
 export function readSavedBookIds(): string[] {
-  return [...new Set(readList(SAVED_BOOKS_KEY, savedBooks, isId))];
+  return [...new Set(readList(SAVED_BOOKS_KEY, savedBooks, isId))].filter(book_id => !isBookHidden({ book_id }));
 }
 
 export function toggleSavedBookId(bookId: string): boolean {
+  requireVisibleBook({ book_id: bookId });
   const current = readSavedBookIds();
   const exists = current.includes(bookId);
   savedBooks = exists ? current.filter(id => id !== bookId) : [...current, bookId];
@@ -51,10 +54,11 @@ function isReadingEntry(value: unknown): value is ReadingEntry {
 }
 
 export function readReadingHistory(): ReadingEntry[] {
-  return readList(READING_HISTORY_KEY, readingHistory, isReadingEntry);
+  return readList(READING_HISTORY_KEY, readingHistory, isReadingEntry).filter(entry => !isBookHidden({ book_id: entry.bookId }));
 }
 
 export function recordReading(entry: ReadingEntry): void {
+  requireVisibleBook({ book_id: entry.bookId });
   readingHistory = [entry, ...readReadingHistory().filter(previous => previous.bookId !== entry.bookId)];
   writeList(READING_HISTORY_KEY, readingHistory);
 }

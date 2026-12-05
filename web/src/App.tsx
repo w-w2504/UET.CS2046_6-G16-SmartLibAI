@@ -14,6 +14,7 @@ import { migratePreferences, removeFavorite } from './services/preferenceSelecti
 import { isDemo } from './services/demo';
 import { DemoPanel } from './components/DemoPanel';
 import { BookOpeningTransition, type ReadingTransition } from './components/BookOpeningTransition';
+import { isHiddenBookRoute } from './services/bookVisibility';
 
 export const App: React.FC = () => {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
@@ -119,6 +120,12 @@ export const App: React.FC = () => {
   }, []);
 
   const renderPage = () => {
+    if (isHiddenBookRoute(currentPath)) {
+      return <section className="app-container" style={{ padding: '48px 0' }}>
+        <h1>Sách không khả dụng trên bản demo này.</h1>
+        <button className="btn btn-primary" onClick={() => navigate('/')}>Về Khám phá</button>
+      </section>;
+    }
     if (currentPath === '/' || currentPath === '') {
       return (
         <ExplorePage key="explore" search={currentSearch} onNavigate={navigate} preferencesRevision={preferencesRevision} />

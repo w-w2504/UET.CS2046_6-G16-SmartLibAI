@@ -1,5 +1,6 @@
 import type { BookDetailResponse, BooksResponse, FacetsResponse, Filters, RecommendationRequest, RecommendationResponse } from '../types/api';
 import { apiRequest } from './apiClient';
+import { visibleBooks, requireVisibleBook } from './bookVisibility';
 
 export async function bookAt(id: string, snapshot: string, signal?: AbortSignal) {
   const { data } = await apiRequest<BookDetailResponse>(`/books/${encodeURIComponent(id)}?snapshot_id=${encodeURIComponent(snapshot)}`, { signal });
@@ -25,10 +26,11 @@ export async function catalogBooksAt(snapshot: string, signal?: AbortSignal) {
     if (!data.items.length) throw new Error('Danh mục bị thiếu trang.');
     offset += data.items.length;
   }
-  return new Map(books.map(book => [book.book_id, book]));
+  return new Map(visibleBooks(books).map(book => [book.book_id, book]));
 }
 
 export async function recommendAt(payload: RecommendationRequest, similar: boolean, signal: AbortSignal) {
+  payload.seed_book_ids.forEach(book_id => requireVisibleBook({ book_id }));
   let endpoint = '/recommend';
   let options: RequestInit = { method: 'POST', body: JSON.stringify(payload), signal };
   if (similar) {
@@ -49,5 +51,6 @@ export async function recommendAt(payload: RecommendationRequest, similar: boole
       || new Set(data.items.map(book => book.work_id)).size !== data.items.length) {
     throw new Error('Phản hồi gợi ý không đúng hợp đồng dữ liệu.');
   }
-  return data;
+  // Keep the actual response's rank/order/status; this is only a display view.
+  return { ...data, items: visibleBooks(data.items) };
 }
