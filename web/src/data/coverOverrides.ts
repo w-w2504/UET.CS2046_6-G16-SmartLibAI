@@ -6,6 +6,6 @@ export interface CoverOverride {
   sourceLabel: string;
 }
 
-// The shared catalog uses one generated SVG per book. Local-only image files
-// are intentionally not imported into this distribution mapping.
+// The catalog uses procedural WebP covers keyed by the exact book_id.
+// These are SmartLibAI illustrations, not original publisher artwork.
 export const COVER_OVERRIDES: Record<string, CoverOverride> = GENERATED_CATALOG_COVERS;

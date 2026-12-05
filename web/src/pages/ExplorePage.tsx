@@ -13,6 +13,7 @@ import { genreLabel, topicLabel } from '../services/taxonomy';
 import { hasRecommendationConflicts, loadTabState, recommendationExcludes, saveTabState } from '../services/tabStorage';
 import { recommendAt } from '../services/recommendationClient';
 import { apiRequest } from '../services/apiClient';
+import { isBookHidden, visibleBooks } from '../services/bookVisibility';
 import { loadExploreCatalog, loadExploreTopics, type ExploreBook, type ExploreCatalog } from '../services/exploreCatalog';
 import { EXPLORE_BATCH, explorePath, readExploreReturn, readExploreState, rememberExplore, type ExploreState, type ExploreFilterKey } from '../services/exploreNavigation';
 import '../styles/explore.css';
@@ -133,10 +134,10 @@ export function ExplorePage({ onNavigate, search, preferencesRevision }: {
         if (data.snapshot_id !== catalog.snapshotId || !Array.isArray(data.items)
           || data.items.some((item, index) => item.rank !== index + 1)
           || new Set(data.items.map(item => item.book_id)).size !== data.items.length
-          || data.items.some(item => !catalog.books.some(book => book.book_id === item.book_id))) {
+          || data.items.some(item => !isBookHidden(item) && !catalog.books.some(book => book.book_id === item.book_id))) {
           throw new Error('Kết quả tìm kiếm không khớp bộ dữ liệu đang xem.');
         }
-        setSearchItems(data.items);
+        setSearchItems(visibleBooks(data.items));
         setWeakMatch(data.status === 'weak_match');
       })
       .catch(reason => {

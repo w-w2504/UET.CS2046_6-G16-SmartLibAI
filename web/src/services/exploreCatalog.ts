@@ -1,5 +1,6 @@
 import type { BookDetailResponse, BookSummary, BooksResponse, FacetsResponse } from '../types/api';
 import { apiRequest } from './apiClient';
+import { visibleBooks } from './bookVisibility';
 
 export type ExploreBook = BookSummary & { topics?: string[]; updated_at?: string };
 export interface ExploreCatalog { books: ExploreBook[]; snapshotId: string; total: number; facets: FacetsResponse | null }
@@ -43,7 +44,9 @@ export async function loadExploreCatalog(snapshot: string | null, signal: AbortS
     if (value.snapshot_id === first.snapshot_id && Array.isArray(value.genres) && Array.isArray(value.topics)) facets = value;
   } catch { /* The verified catalog can still provide genre/author filters. */ }
   if (signal.aborted) throw new DOMException('Đã hủy', 'AbortError');
-  const result = { books, total: first.total, snapshotId: first.snapshot_id, facets };
+  // Validate and assemble all API pages first; filter before UI pagination.
+  const visible = visibleBooks(books);
+  const result = { books: visible, total: visible.length, snapshotId: first.snapshot_id, facets };
   if (catalogCache.size >= 2) catalogCache.delete(catalogCache.keys().next().value!);
   catalogCache.set(result.snapshotId, result);
   return result;

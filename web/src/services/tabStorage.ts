@@ -4,6 +4,7 @@
 
 import { Filters } from '../types/api';
 import { isDemo } from './demo';
+import { isBookHidden } from './bookVisibility';
 
 const STORAGE_KEY = isDemo ? 'ai_library_demo_c02_v1' : 'ai_library_v1';
 const FAVORITES_KEY = isDemo ? 'smartlib_demo_favorites_v1' : 'smartlib_favorites_v1';
@@ -53,7 +54,8 @@ let favoritesStorageUnavailable = false;
 export function getStorageNotice() { return storageNotice; }
 
 export function favoriteBookIds(state: TabSessionState): string[] {
-  return state.favorite_book_ids ?? state.seed_book_ids;
+  return (state.favorite_book_ids ?? state.seed_book_ids).filter(id =>
+    !isBookHidden(state.preference_books?.[id] ?? { book_id: id }));
 }
 
 function newestSeeds(ids: string[]): string[] {
@@ -103,7 +105,7 @@ function validState(value: unknown): value is TabSessionState {
     && Number.isFinite(s.list_state.scroll_y) && s.list_state.scroll_y >= 0;
 }
 
-function restoreFavorites(state: TabSessionState): TabSessionState {
+function restoreFavoritesUnfiltered(state: TabSessionState): TabSessionState {
   if (favoritesStorageUnavailable) return state;
   try {
     const raw = localStorage.getItem(FAVORITES_KEY);
@@ -128,6 +130,24 @@ function restoreFavorites(state: TabSessionState): TabSessionState {
   } catch {
     return state;
   }
+}
+
+function restoreFavorites(state: TabSessionState): TabSessionState {
+  const restored = restoreFavoritesUnfiltered(state);
+  const visible = (id: string) => !isBookHidden(restored.preference_books?.[id] ?? { book_id: id });
+  const favorites = restored.favorite_book_ids?.filter(visible);
+  const listState = { ...restored.list_state };
+  if (listState.opened_book_id && !visible(listState.opened_book_id)) delete listState.opened_book_id;
+  // Filter the view without rewriting stored records merely on load.
+  return {
+    ...restored,
+    ...(favorites ? { favorite_book_ids: favorites } : {}),
+    seed_book_ids: favorites ? newestSeeds(favorites) : restored.seed_book_ids.filter(visible),
+    exclude_book_ids: restored.exclude_book_ids.filter(visible),
+    ...(restored.preference_books ? { preference_books: Object.fromEntries(Object.entries(restored.preference_books).filter(([id]) => visible(id))) } : {}),
+    ...(restored.preference_conflicts ? { preference_conflicts: Object.fromEntries(Object.entries(restored.preference_conflicts).filter(([id]) => visible(id))) } : {}),
+    list_state: listState,
+  };
 }
 
 export function loadTabState(): TabSessionState {
