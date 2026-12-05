@@ -75,8 +75,8 @@ export function ExploreSearchControls({ state, sections, inputRef, loading, onQu
       event.preventDefault(); onQuery(state.q, true); setSuggestionsOpen(false);
     }}>
       <Search size={19} strokeWidth={1.5} aria-hidden="true" />
-      <label htmlFor="explore-query" className="sr-only">Tìm sách, tác giả, thể loại hoặc danh mục</label>
-      <input id="explore-query" ref={inputRef} type="search" autoComplete="off" placeholder="Tìm sách, tác giả, thể loại…"
+      <label htmlFor="explore-query" className="sr-only">Mô tả sách bạn muốn tìm</label>
+      <input id="explore-query" ref={inputRef} type="search" autoComplete="off" maxLength={500} placeholder="Mô tả sách bạn muốn tìm…"
         value={state.q} aria-controls={suggestionsOpen ? 'explore-search-suggestions' : undefined}
         onFocus={openSuggestions} onClick={openSuggestions}
         onChange={event => { onQuery(event.target.value); openSuggestions(); }} />
