@@ -78,6 +78,20 @@ def _file_entry(root: Path, name: str) -> dict:
     return {"path": name, "size_bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
 
 
+def _rag_capability(counts: Counter, files: list[dict]) -> bool:
+    """Describe the assembled artifacts, independently of provider availability."""
+    from src.services.rag_prompt import PROMPT_FILE
+
+    if not counts:
+        return False
+    names = {entry["path"] for entry in files}
+    required = {"catalog.sqlite", "mapping.jsonl", PROMPT_FILE}
+    required.update(f"chunks/{name[7:]}.faiss" for name in counts)
+    if any(not name.startswith("chunks:") or count <= 0 for name, count in counts.items()) or not required <= names:
+        raise ValueError("Không đủ artifact cho capability RAG")
+    return True
+
+
 def build_rag_snapshot(source: Path, chunk_file: Path, bundle: Path, output: Path, *, tokenizer) -> dict:
     from src.services.catalog import LOCAL_CORE_KIND, TABLES, dataset_hash
     from src.services.rag_prompt import PROMPT_FILE, release_prompt_bytes
@@ -150,6 +164,10 @@ def build_rag_snapshot(source: Path, chunk_file: Path, bundle: Path, output: Pat
                 }},
             )
             manifest["counts"]["vector_count"].update(counts)
+            # The source core has no chunk indexes. A successful bundle check and
+            # stage validation establish snapshot capability; provider readiness
+            # (including Gemini credentials) remains a separate runtime concern.
+            manifest.setdefault("capabilities", {})["rag"] = _rag_capability(counts, files)
             manifest["thresholds"]["rag"] = None
             manifest["qa_config"]["prompt_hash"] = hashlib.sha256(prompt).hexdigest()
             manifest["source_manifests"]["core_sha256"] = source_proof["manifest_sha256"]

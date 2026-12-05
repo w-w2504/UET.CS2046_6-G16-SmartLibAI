@@ -15,6 +15,7 @@ from src.main import app
 from src.services.catalog import dataset_hash
 from src.services.gemini_adapter import GeminiOutput, GeminiResult
 from src.services import rag_qa
+from src.schemas.qa import QARequest
 from src.services.rag_prompt import PROMPT_FILE, release_prompt_bytes
 
 
@@ -147,6 +148,22 @@ def test_qa_requests_clarification_for_unresolved_scope(qa, question, current):
     assert response.status_code == 200, response.text
     assert response.json()["status"] == "out_of_scope"
     assert not qa.counts and not qa.generations
+
+
+def test_chapter_number_uses_source_title_after_preface():
+    class Catalog:
+        snapshot_id = 'qa-v1'
+
+        def rows(self, *_args):
+            return [
+                {'chapter_id': 'H_preface', 'order_no': 1, 'title': 'Lời tựa'},
+                {'chapter_id': 'H_first', 'order_no': 2, 'title': 'Chương I'},
+                {'chapter_id': 'H_second', 'order_no': 3, 'title': 'Chương II'},
+            ]
+
+    payload = QARequest(book_id=BOOK_ID, question='Tóm tắt chương 1')
+    chapter, error = rag_qa._chapter_scope(Catalog(), payload)
+    assert error is None and chapter['chapter_id'] == 'H_first'
 
 
 @pytest.mark.parametrize(("question", "field", "kind"), [

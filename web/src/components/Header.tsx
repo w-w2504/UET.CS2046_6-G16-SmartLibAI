@@ -23,9 +23,9 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate, bookshelf = false, e
             onNavigate('/');
           }}
         >
-          {!editorial && <span className="brand-mark" aria-hidden="true">
+          <span className="brand-mark" aria-hidden="true">
             <BookOpen size={20} strokeWidth={2} />
-          </span>}
+          </span>
           <span>SmartLibAI</span>
         </a>
         {editorial ? <nav className="bookshelf-main-nav" aria-label="Điều hướng chính">

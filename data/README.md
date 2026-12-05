@@ -1,5 +1,7 @@
 # Dữ liệu SmartLibAI
 
+Corpus Reader/RAG phát hành có tối thiểu 10 `work_id` toàn văn; catalog có tối thiểu 200 sách, không giới hạn tối đa 300. Bản scope10 giữ 306 sách và 10 tác phẩm đã nghiệm thu. Hồ sơ, provenance và bàn giao nằm tại [reader/scope10](reader/scope10/README.md). Các mô tả snapshot 20 tác phẩm bên dưới là lịch sử của bản demo trước, không phải số liệu của RC scope10.
+
 [Catalog chính](raw/catalog.jsonl) chứa 306 ấn bản, gộp danh mục Search r8 và Reader theo `book_id`. Với ba ấn bản có mặt ở cả hai bộ, catalog dùng metadata và tóm tắt của r8, bổ sung nguồn toàn văn đã duyệt của Reader. Biên tập danh mục tại đây và dùng bộ nhãn trong [taxonomy chung](taxonomy.json).
 
 [Manifest chung](manifest.json) ghi đường dẫn, phạm vi sử dụng, kích thước và SHA-256 của các gói bàn giao. Các nhóm `catalog`, `search_r8` và `reader_demo` là đầu mối của bản demo hiện tại.

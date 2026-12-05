@@ -1,0 +1,59 @@
+{
+  "gates": {
+    "citation_structure": true,
+    "claim_support": true,
+    "insufficient_refusal": true
+  },
+  "metrics": {
+    "answer_correctness": {
+      "denominator": 3,
+      "human_confirmed": false,
+      "numerator": 0
+    },
+    "answer_rate": {
+      "denominator": 18,
+      "numerator": 3
+    },
+    "citation_structural_validity": {
+      "denominator": 3,
+      "numerator": 3
+    },
+    "claim_support": {
+      "denominator": 6,
+      "human_confirmed": true,
+      "numerator": 6
+    },
+    "false_refusal_rate": {
+      "denominator": 6,
+      "numerator": 3
+    },
+    "gold_in_selected_context": {
+      "denominator": 6,
+      "numerator": 3
+    },
+    "grounded_answered": {
+      "denominator": 6,
+      "numerator": 3
+    },
+    "insufficient_refusal": {
+      "denominator": 6,
+      "numerator": 6
+    },
+    "out_of_scope_accuracy": {
+      "denominator": 6,
+      "numerator": 6
+    },
+    "semantic_citation_correctness": {
+      "denominator": 6,
+      "human_confirmed": false,
+      "numerator": 0
+    },
+    "service_errors": 0,
+    "status_classification_accuracy": {
+      "denominator": 18,
+      "numerator": 15
+    },
+    "test_cases": 18,
+    "valid_responses": 18
+  }
+}

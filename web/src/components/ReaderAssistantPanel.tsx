@@ -77,7 +77,7 @@ function CitationCard({ sources, chapters, onCitation }: { sources: AnswerCitati
       const expanded = expandedQuotes.includes(key);
       const chapter = !isMetadata(source) ? chapters.find(chapter => chapter.chapter_id === source.chapter_id) : undefined;
       const location = isMetadata(source) ? (source.field === 'authors' ? 'Thông tin tác giả' : 'Giới thiệu sách')
-        : `${chapter ? `Chương ${chapter.order_no}` : 'Vị trí trong sách'} · Đoạn ${source.paragraph_start}`;
+        : `${chapter ? chapter.title : 'Vị trí trong sách'} · Đoạn ${source.paragraph_start}`;
       return <li key={key}>
         <button type="button" className={`reader-chat-quote${expanded ? ' is-expanded' : ''}`} aria-expanded={expanded}
           aria-label={`${expanded ? 'Thu gọn' : 'Mở rộng'} đoạn trích ${index + 1}`}
@@ -92,12 +92,11 @@ function CitationCard({ sources, chapters, onCitation }: { sources: AnswerCitati
   </details>;
 }
 
-export function ReaderAssistantPanel({ qa, turns, bookTitle, chapterTitle, chapterNumber, chapters, availability, onRefresh, onCitation, onClose }: {
+export function ReaderAssistantPanel({ qa, turns, bookTitle, chapterTitle, chapters, availability, onRefresh, onCitation, onClose }: {
   qa: ReaderQA;
   turns: ConversationTurn[];
   bookTitle: string;
   chapterTitle: string;
-  chapterNumber?: number;
   chapters: ChapterSummary[];
   availability: 'checking' | 'available' | 'unavailable' | 'error' | 'fixture';
   onRefresh: () => void;
@@ -144,8 +143,8 @@ export function ReaderAssistantPanel({ qa, turns, bookTitle, chapterTitle, chapt
         <h2 id="reader-assistant-title"><Sparkles size={20} aria-hidden="true" /> Libby</h2>
         <button type="button" className="reader-tool" onClick={onClose} aria-label="Đóng Libby"><X size={19} aria-hidden="true" /></button>
       </div>
-      <p className="reader-chat-context" title={`Đang đọc cùng bạn: ${bookTitle}${chapterNumber ? ` · Chương ${chapterNumber}` : ''}`}>
-        <span>Đang đọc cùng bạn: {bookTitle}</span>{chapterNumber && <span>· Chương {chapterNumber}</span>}
+      <p className="reader-chat-context" title={`Đang đọc cùng bạn: ${bookTitle}${chapterTitle ? ` · ${chapterTitle}` : ''}`}>
+        <span>Đang đọc cùng bạn: {bookTitle}</span>{chapterTitle && <span>· {chapterTitle}</span>}
       </p>
     </div>
 

@@ -9,6 +9,7 @@ import { readSavedBookIds, toggleSavedBookId } from '../services/libraryStorage'
 import { favoriteBookIds, loadTabState } from '../services/tabStorage';
 import { LoadingState, ErrorState } from '../components/ui';
 import { BookCover } from '../components/BookCover';
+import { COVER_OVERRIDES } from '../data/coverOverrides';
 import { SimilarBookshelf } from '../components/SimilarBookshelf';
 import { genreLabel, topicLabel } from '../services/taxonomy';
 import { removeFavorite, selectPreference } from '../services/preferenceSelection';
@@ -245,6 +246,14 @@ export const DetailPage: React.FC<DetailPageProps> = ({
               <span className="badge">Chỉ có thông tin sách</span>
             )}
           </motion.div>
+          {COVER_OVERRIDES[displayBook.book_id] && (
+            COVER_OVERRIDES[displayBook.book_id].sourceUrl ? (
+              <a className="cover-attribution" href={COVER_OVERRIDES[displayBook.book_id].sourceUrl}
+                target="_blank" rel="noreferrer">{'\u1ea2nh b\u00eca: ' + COVER_OVERRIDES[displayBook.book_id].sourceLabel}</a>
+            ) : (
+              <span className="cover-attribution">{'\u1ea2nh b\u00eca: ' + COVER_OVERRIDES[displayBook.book_id].sourceLabel}</span>
+            )
+          )}
 
           <motion.h1 className="detail-title" variants={detailItemVariants}>
             {displayBook.title}

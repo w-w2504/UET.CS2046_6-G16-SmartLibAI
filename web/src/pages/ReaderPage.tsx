@@ -139,7 +139,8 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
   }, [bookId, snapshotId, fixture, tocAttempt]);
 
   useEffect(() => {
-    if (!tocLoading && !tocError && chapters.length && !chapterId && pinnedSnapshot) {
+    if (!tocLoading && !tocError && chapters.length && pinnedSnapshot &&
+        (!chapterId || !chapters.some(item => item.chapter_id === chapterId))) {
       onNavigate(pathFor(chapters[0].chapter_id, pinnedSnapshot));
     }
   });
@@ -281,18 +282,18 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
         className={`reader-chapter-link ${item.chapter_id === chapterId ? 'is-current' : ''}`}
         aria-current={item.chapter_id === chapterId ? 'page' : undefined}
         onClick={() => { onNavigate(pathFor(item.chapter_id)); setTocExpanded(false); tocTrigger.current?.focus(); }}>
-        <span className="reader-chapter-number">{item.order_no}</span><span>{item.title}</span></button>)}
+        <span className="reader-chapter-number">Mục {item.order_no}</span><span>{item.title}</span></button>)}
     </nav>
   </aside>;
   const chapterNavigation = <nav className="reader-chapter-navigation" aria-label="Chuyển chương">
     <button type="button" className="reader-tool" disabled={position <= 0 || tocLoading}
-      onClick={() => onNavigate(pathFor(chapters[position - 1].chapter_id))}><ArrowLeft size={16} aria-hidden="true" /> Chương trước</button>
+      onClick={() => onNavigate(pathFor(chapters[position - 1].chapter_id))}><ArrowLeft size={16} aria-hidden="true" /> Mục trước</button>
     <p className="reader-page-label" aria-live="polite">
-      {`Chương ${position >= 0 ? position + 1 : '—'}/${chapters.length || '—'}`}
+      {`Mục ${position >= 0 ? position + 1 : '—'}/${chapters.length || '—'}`}
       {pagination.desktop && visibleChapter && ` · Trang ${firstPage}${firstPage < pagination.pages ? `–${firstPage + 1}` : ''}/${pagination.pages}`}
     </p>
     <button type="button" className="reader-tool" disabled={position < 0 || position === chapters.length - 1 || tocLoading}
-      onClick={() => onNavigate(pathFor(chapters[position + 1].chapter_id))}>Chương sau <ArrowRight size={16} aria-hidden="true" /></button>
+      onClick={() => onNavigate(pathFor(chapters[position + 1].chapter_id))}>Mục sau <ArrowRight size={16} aria-hidden="true" /></button>
   </nav>;
 
   return (
@@ -365,10 +366,19 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
                     data-chapter-id={visibleChapter.chapter_id}
                     style={{ visibility: restoringPosition ? 'hidden' : undefined,
                       transform: pagination.desktop ? `translateX(-${pagination.spread * pagination.step}px)` : undefined }}>
-                    <p className="reader-chapter-eyebrow">Chương {position + 1}</p>
+                    <p className="reader-chapter-eyebrow">Mục {position + 1}/{chapters.length}</p>
                     <h1 id="reader-heading">{selected?.title || 'Đọc sách'}</h1>
                     {visibleChapter.paragraphs.map(paragraph => <AnnotatedParagraph key={paragraph.paragraph_id}
                       paragraph={paragraph} annotations={journal.annotations}
+                      footnoteSourceUrl={bookId === 'B_ece10aa1-7984-446c-90c8-b2f1d81704e3' && selected?.title
+                        ? (() => {
+                            const revisions: Record<string, number> = { 'Lời tựa': 13335, 'Chương I': 13340,
+                              'Chương II': 13350, 'Chương III': 13356, 'Chương IV': 13357 };
+                            const revision = revisions[selected.title];
+                            const page = `Thầy_Chung_trúng_số/${selected.title.replace(/ /g, '_')}`;
+                            return revision ? `https://vi.wikisource.org/w/index.php?title=${encodeURIComponent(page)}&oldid=${revision}` : undefined;
+                          })()
+                        : undefined}
                       citation={citation && paragraph.order_no >= citation.paragraph_start && paragraph.order_no <= citation.paragraph_end
                         ? citation : undefined} />)}
                   </article>}
@@ -394,7 +404,7 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
             <motion.aside ref={assistantPanel} id="reader-assistant" className="reader-assistant" aria-labelledby="reader-assistant-title"
               initial={{ x: reducedMotion ? 0 : 32, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
               exit={{ x: reducedMotion ? 0 : 16, opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}>
-              <ReaderAssistantPanel qa={qa} turns={conversation} bookTitle={title} chapterTitle={selected?.title ?? ''} chapterNumber={selected?.order_no} chapters={chapters}
+              <ReaderAssistantPanel qa={qa} turns={conversation} bookTitle={title} chapterTitle={selected?.title ?? ''} chapters={chapters}
                 availability={fixture ? 'fixture' : qaAvailability}
                 onRefresh={() => setQACheck(value => value + 1)} onCitation={openCitation} onClose={closeAssistant} />
             </motion.aside>

@@ -22,3 +22,6 @@ data/archive/input/catalog/search-r8/** -text
 data/raw/catalog.jsonl -text
 data/manifest.json -text
 data/taxonomy.json text eol=lf
+
+# PR44 - Preserve exact Reader v4 snapshot bytes
+/data/snapshots/local-reader-scope10-v4/** -text

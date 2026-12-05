@@ -7,7 +7,6 @@
 }
 .explore-header { --explore-surface: #FFFDF9; --explore-border: #E6E0D6; --explore-muted: #6B655E; }
 .explore-header .header-inner { max-width: 1344px; padding-inline: 48px; }
-.explore-header .brand-title { font-weight: 600; }
 .explore-header .brand-title, .explore-header .bookshelf-main-nav { flex-shrink: 0; }
 .explore-header-search { min-width: 220px; width: 440px; margin-left: auto; margin-right: 16px; }
 .explore-search-controls { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; }
