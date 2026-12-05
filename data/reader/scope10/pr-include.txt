@@ -56,3 +56,5 @@ web/src/pages/BookshelfPage.tsx
 web/src/pages/ReaderPage.tsx
 web/src/styles/reader.css
 web/vite.config.ts
+data/reader/scope10/reader-v4-checksums.json
+pipeline/scripts/rebuild_scope10_from_handoff.py

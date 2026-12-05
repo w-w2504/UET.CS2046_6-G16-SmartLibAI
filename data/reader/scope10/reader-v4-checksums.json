@@ -1,0 +1,27 @@
+{
+    "snapshot_id":  "local-reader-scope10-v4",
+    "purpose":  "Checksum-only index for authorized Reader v4 handoff; no corpus bytes included",
+    "files":  [
+                  {
+                      "path":  "manifest.json",
+                      "size_bytes":  2364,
+                      "sha256":  "973b600fd33086dcc6a4f629a7aacafdac0370462c3ef4da26a1cf0528d79332"
+                  },
+                  {
+                      "path":  "books.faiss",
+                      "size_bytes":  470061,
+                      "sha256":  "4b81b880b957ed8216c00356d002ed9fd484685733820def5af8d740d6ae0870"
+                  },
+                  {
+                      "path":  "catalog.sqlite",
+                      "size_bytes":  16830464,
+                      "sha256":  "dac87434eb88bb34dedbd9466e3e47c7ca50bf5649b3b66a553a01d7c22f8ab5"
+                  },
+                  {
+                      "path":  "mapping.jsonl",
+                      "size_bytes":  66630,
+                      "sha256":  "fd06219ac11f98d9f04dd69a40b79b6a8bbf846748f6423e765f3393105343f3"
+                  }
+              ],
+    "total_bytes":  17369519
+}

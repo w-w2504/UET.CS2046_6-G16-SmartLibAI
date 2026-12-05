@@ -398,3 +398,11 @@ pytorch_model*.bin
 # V4 batch assets limited to local BTL preview.
 /web/public/covers/B_cdd4a3dc-ce1b-4840-b9ee-3344862da924.webp
 /data/reader/covers/scope10/v4/batch-integration-checkpoint.local.json
+
+# PR44 - Reader v4 reproducible build inputs
+!/data/snapshots/local-reader-scope10-v4/
+/data/snapshots/local-reader-scope10-v4/*
+!/data/snapshots/local-reader-scope10-v4/manifest.json
+!/data/snapshots/local-reader-scope10-v4/catalog.sqlite
+!/data/snapshots/local-reader-scope10-v4/books.faiss
+!/data/snapshots/local-reader-scope10-v4/mapping.jsonl

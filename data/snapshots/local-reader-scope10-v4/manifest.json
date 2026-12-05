@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "local-reader-scope10-v4",
+  "data_kind": "local_core_demo",
+  "access_scope": "localhost_vietnam",
+  "created_at": "2026-12-03T18:37:02Z",
+  "files": [
+    {
+      "path": "catalog.sqlite",
+      "sha256": "dac87434eb88bb34dedbd9466e3e47c7ca50bf5649b3b66a553a01d7c22f8ab5",
+      "size_bytes": 16830464
+    },
+    {
+      "path": "books.faiss",
+      "sha256": "4b81b880b957ed8216c00356d002ed9fd484685733820def5af8d740d6ae0870",
+      "size_bytes": 470061
+    },
+    {
+      "path": "mapping.jsonl",
+      "sha256": "fd06219ac11f98d9f04dd69a40b79b6a8bbf846748f6423e765f3393105343f3",
+      "size_bytes": 66630
+    }
+  ],
+  "dataset_hash": "d438c8af2279e2415a5373498a6e56dbbc285824b8d4cee1adbf45fb5342c9ea",
+  "embedding": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "revision": "fd1525a9fd15316a2d503bf26ab031a61d056e98",
+    "tokenizer": "intfloat/multilingual-e5-small",
+    "dimension": 384,
+    "prefixes": {
+      "query": "query: ",
+      "passage": "passage: "
+    },
+    "pooling": "mean_attention_mask",
+    "normalization": "L2"
+  },
+  "counts": {
+    "book_count": 306,
+    "work_count": 306,
+    "fulltext_work_count": 10,
+    "vector_count": {
+      "books": 306
+    }
+  },
+  "thresholds": {
+    "search": 0.75,
+    "rag": null
+  },
+  "collation": {
+    "locale": "vi_VN",
+    "strength": "SECONDARY",
+    "icu_version": "79.1",
+    "cldr_version": "49.0"
+  },
+  "chunking": {
+    "version": "not-built-reader-only",
+    "limits": {}
+  },
+  "qa_config": {
+    "provider": "gemini_developer",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_hash": "72dea3808ca7de2b28b8bfacd319dd17fc7768d21015f5dedf993fd5237ace13",
+    "context_budget": 8192,
+    "output_reserve": 2048,
+    "thinking_level": "minimal"
+  },
+  "lock_hashes": {},
+  "code_commit": "b4f443dd32e3adda5841bd7fb61bfbc377bf49ed",
+  "capabilities": {
+    "catalog": true,
+    "reader": true,
+    "search": true,
+    "recommend": true,
+    "rag": false
+  },
+  "source_manifests": {
+    "catalog_sha256": "61c24790cfb29de53bdcc48715051a3d89b07d48bd63e36d9538c8a4dab0f08b",
+    "reader_sha256": "e39cdd46d4caf4bbcac4c4e4742bd100f863334d87b654beebe7c075e12b37a9",
+    "search_sha256": "1abb673bb0dcec99e23e124f973f0909cc9e00cd6e97dfaef01cafd200d7bf6c"
+  }
+}

@@ -8,9 +8,32 @@ Sống chết mặc bay; Cha con nghĩa nặng; Con nhà nghèo; Nửa chừng x
 
 The local RC is `data/snapshots/local-rag-scope10-rc1` (Git ignored). It has 306 catalog books, 306 book vectors, 10 distinct fulltext work IDs, 94 reading sections, 1,385 chunk vectors and 10 book-scoped chunk indexes. Its `books.faiss` SHA-256 is `4b81b880b957ed8216c00356d002ed9fd484685733820def5af8d740d6ae0870`. The RC manifest SHA-256 is `d65796c2aa5cf2d6c00ce2789621797127cd8039884ccfe8f69878a8d32e8e48`. See `rc1-validation.json` for the local validation and API results. The separate release copy is `data/release/scope10/local-rag-scope10-rc1`, with manifest SHA-256 `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba` and `thresholds.rag=-1.0`, identical to the evaluated stack manifest. Its catalog and index files retain the RC1 checksums. Keep this release copy in a separate snapshot root: catalog rows are bound to the immutable snapshot ID `local-rag-scope10-rc1`.
 
-## Rebuild without changing accepted text
+## Portable rebuild from a verified Reader v4 handoff
 
-Run from the repository root, with `PYTHONPATH=api;pipeline;pipeline/scripts` on Windows and the requirements in `api/requirements.txt` and `pipeline/requirements-embedding.txt`. Use new output IDs; no script overwrites an existing snapshot. The source Reader v4 snapshot, pinned Wikisource cache and older local core must first be obtained from an authorized source and validated against this dossier. Do not commit a runtime snapshot or raw fulltext without a separate distribution decision.
+A clean PR #44 checkout can use an authorized, out-of-band Reader v4 directory without any machine-specific P3 path. The required directory contains `manifest.json` (2,364 bytes, SHA-256 `973b600fd33086dcc6a4f629a7aacafdac0370462c3ef4da26a1cf0528d79332`), `catalog.sqlite` (16,830,464 bytes), `books.faiss` (470,061 bytes), and `mapping.jsonl` (66,630 bytes). The rebuild script verifies the pinned manifest and every file through the project snapshot validator before writing output. Obtain this directory only through an authorized transfer; this documentation does not grant redistribution rights.
+
+PR #38 already tracks `data/demo/reader/reader-demo-v1/catalog.sqlite`, but only four of its 20 works intersect this accepted ten-work corpus. Their chapter IDs and text hashes match Reader v4. The other six accepted works are absent there, so PR #38 data alone cannot recreate Reader v4. Its `chapters.jsonl` is not tracked. Do not substitute that 20-work SQLite for Reader v4.
+
+From a fresh checkout, with Python dependencies in `api/requirements.txt` and `pipeline/requirements-embedding.txt` and the pinned `intfloat/multilingual-e5-small` revision `fd1525a9fd15316a2d503bf26ab031a61d056e98` in the Hugging Face cache:
+
+```powershell
+$env:PYTHONPATH = 'api;pipeline;pipeline/scripts'
+$readerV4 = '<authorized handoff directory>/local-reader-scope10-v4'
+$cache = Join-Path $env:USERPROFILE '.cache/huggingface/hub'
+& .\.venv\Scripts\python.exe pipeline/scripts/rebuild_scope10_from_handoff.py `
+  --reader-v4 $readerV4 `
+  --output-root data/snapshots `
+  --work-root data/reports/rag/scope10-rebuild `
+  --tokenizer-cache $cache
+```
+
+The script builds accepted core and all ten RAG indexes with local E5, sets the evaluated `rag=-1.0` threshold, validates the finished snapshot, and compares all 14 payload file hashes with `release-checksums.json`. It never overwrites an existing output. The manifest SHA differs because the build timestamp, code commit and accepted-core manifest hash are new; matching payload hashes, counts, configuration and integrity establish content equivalence. The separately handed-off evaluated release retains its exact manifest SHA.
+
+For local serving, set `SMARTLIBAI_LOCAL_CORE=true` and a localhost `PUBLIC_ORIGIN`. Start the API before `ai_library.cli activate`; activation waits for its acknowledgement.
+
+## Historical rebuild lineage
+
+Run from the repository root, with `PYTHONPATH=api;pipeline;pipeline/scripts` on Windows and the requirements in `api/requirements.txt` and `pipeline/requirements-embedding.txt`. Use new output IDs; no script overwrites an existing snapshot. The historical commands below reconstruct the original lineage. For a portable rebuild from the verified Reader v4 handoff, use the command above; older core and source cache are not needed for that route. Do not commit a runtime snapshot or raw fulltext without a separate distribution decision.
 
 ```powershell
 $env:PYTHONPATH = 'api;pipeline;pipeline/scripts'
@@ -35,7 +58,7 @@ The RC was built and validated locally. Its chunk index files, book index, catal
 
 ## Distribution and evaluation closure
 
-- A clean checkout does **not** contain the original Reader v4 snapshot, pinned source cache, or the accepted core/chunk bundle. They are intentionally Git ignored. The six pinned source revisions and hashes are recorded here, but the full old Reader lineage also depends on historical snapshots and locally preserved source material. Reproduction from clean checkout was checked statically and **not executed**. A rights-reviewed source acquisition or artifact handoff with hash verification is required before claiming independent reproducibility.
+- A clean checkout does **not** contain the original Reader v4 snapshot, pinned source cache, or the accepted core/chunk bundle. They are intentionally Git ignored. The six pinned source revisions and hashes are recorded here, but the full old Reader lineage also depends on historical snapshots and locally preserved source material. A clean checkout plus the authorized Reader v4 handoff and pinned E5 cache was rebuilt on 2026-12-05: all 14 payload hashes matched the evaluated release, and local Search, Recommendation, Reader and RAG readiness passed. Git-only rebuild still lacks the Reader v4 handoff. A rights-reviewed source acquisition or artifact handoff with hash verification is required before claiming independent reproducibility.
 - Source rights notes in `provenance.json` describe local Reader staging. User acceptance of reading quality does not approve broader fulltext distribution. Review distribution scope before placing any raw source text or snapshot in a PR/release.
 - The frozen 30-question RAG evaluation is closed. On 18 test questions, citation structure is 3/3, user-confirmed AI-assisted claim support 6/6, and correct insufficient-evidence refusal 6/6. False refusal is 3/6; retrieval/context limitations and the small sample are documented in `data/evaluation/rag/report_rag_eval.md`. This does not imply perfect accuracy across the library.
 - SPEC now requires at least 200 catalog books without a maximum of 300, and at least 10 distinct `work_id` for Reader/RAG. The existing 306 books remain intact.
