@@ -26,7 +26,7 @@ def sha(path: Path) -> str:
 def verify_reader(source: Path) -> None:
     provenance = json.loads((DOSSIER / "provenance.json").read_text(encoding="utf-8"))
     expected = provenance["artifact_hashes"]["reader_v4_manifest"]["sha256"]
-    handoff = json.loads((DOSSIER / "reader-v4-checksums.json").read_text(encoding="utf-8"))
+    handoff = json.loads((DOSSIER / "checksums.json").read_text(encoding="utf-8"))["reader_v4"]
     for entry in handoff["files"]:
         path = source / entry["path"]
         if not path.is_file() or path.stat().st_size != entry["size_bytes"] or sha(path) != entry["sha256"]:
@@ -58,7 +58,7 @@ def verify_release(output: Path) -> dict:
         raise ValueError(f"Unexpected RAG indexes/vectors: {chunk_counts}")
     if manifest["thresholds"]["rag"] != -1.0:
         raise ValueError("RAG threshold differs from evaluated release")
-    expected = json.loads((DOSSIER / "release-checksums.json").read_text(encoding="utf-8"))
+    expected = json.loads((DOSSIER / "checksums.json").read_text(encoding="utf-8"))["release"]
     mismatches = [entry["path"] for entry in expected["files"]
                   if not (output / entry["path"]).is_file()
                   or (output / entry["path"]).stat().st_size != entry["size_bytes"]

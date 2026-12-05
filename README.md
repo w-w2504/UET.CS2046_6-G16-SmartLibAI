@@ -38,7 +38,7 @@ npm --prefix web ci
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Đặt cache model E5 đúng revision tại `models/hub/`. Danh mục phát hành có tối thiểu 200 sách, không giới hạn tối đa 300; Reader/RAG cần ít nhất 10 `work_id` khác nhau. Bản hiện tại giữ 306 sách và 10 tác phẩm toàn văn. Để thử corpus scope10, nhận snapshot release `local-rag-scope10-rc1` với manifest `thresholds.rag=-1.0` theo [hướng dẫn bàn giao và giới hạn phân phối](data/reader/scope10/README.md), rồi đặt tại `data/snapshots/`. Cache và snapshot phục vụ được chuẩn bị riêng khi máy mới clone repo. [Chuẩn bị snapshot và E5](documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5)
+Đặt cache model E5 đúng revision tại `models/hub/`. Danh mục phát hành có tối thiểu 200 sách, không giới hạn tối đa 300; Reader/RAG cần ít nhất 10 `work_id` khác nhau. Bản hiện tại giữ 306 sách và 10 tác phẩm toàn văn. Clean checkout của PR #44 đã tự build được snapshot scope10 từ bốn file Reader v4 trong Git; xem [quy trình build, kích hoạt và giới hạn phân phối](data/reader/scope10/README.md). Snapshot được build có cùng 14/14 payload với release đã evaluation, nhưng manifest khác ở metadata build. [Chuẩn bị snapshot và E5](documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5)
 
 Chỉnh các dòng sau trong `.env` ở thư mục gốc. Điền khóa Gemini của bạn vào `GEMINI_API_KEY` ở máy chạy backend.
 
@@ -77,8 +77,8 @@ $env:PYTHONPATH = "api;pipeline"
 $env:SNAPSHOT_ROOT = "$PWD\data\snapshots"
 $env:CONTROL_ROOT = "$PWD\data\control\native-local"
 
-.\.venv\Scripts\python.exe -m ai_library.cli validate --snapshot local-rag-qa-v1
-.\.venv\Scripts\python.exe -m ai_library.cli activate --snapshot local-rag-qa-v1
+.\.venv\Scripts\python.exe -m ai_library.cli validate --snapshot local-rag-scope10-rc1
+.\.venv\Scripts\python.exe -m ai_library.cli activate --snapshot local-rag-scope10-rc1
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/health |
   Select-Object snapshot_id, rag_ready
 ```

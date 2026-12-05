@@ -2,7 +2,7 @@
 
 This notice identifies sources and changes; it does not grant redistribution rights. The source-specific review and restrictions remain in `provenance.json`. The release snapshot is approved for local Reader staging, while group transfer and public distribution require their own rights clearance.
 
-Wikisource text contributions are generally under CC BY-SA (see [Wikisource copyright policy](https://vi.wikisource.org/wiki/Wikisource:Vi_ph%E1%BA%A1m_b%E1%BA%A3n_quy%E1%BB%81n)); the underlying works and third-party EPUBs have separate status. Credit the authors, Wikisource contributors and T? s?ch V?n H?c Vi?t Nam where applicable. No cover images or modern editorial notes are included in the scope10 claim.
+Wikisource text contributions are generally under CC BY-SA (see [Wikisource copyright policy](https://vi.wikisource.org/wiki/Wikisource:Vi_ph%E1%BA%A1m_b%E1%BA%A3n_quy%E1%BB%81n)); the underlying works and third-party EPUBs have separate status. Credit the authors, Wikisource contributors and Tủ sách Văn Học Việt Nam where applicable. No cover images or modern editorial notes are included in the scope10 claim.
 
 | Work | Author(s) | Pinned source |
 | --- | --- | --- |

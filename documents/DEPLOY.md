@@ -1,12 +1,12 @@
 # Triển khai SmartLibAI
 
-Với corpus Reader/RAG scope10 đã được người dùng nghiệm thu, xem [hồ sơ bàn giao](../data/reader/scope10/HANDOFF.md) trước khi phân phối hoặc kích hoạt snapshot ngoài localhost. Bản release dùng catalog 306 sách, 10 `work_id` toàn văn và `rag_threshold=-1.0` đúng cấu hình evaluation. Các ví dụ snapshot cũ bên dưới vẫn mô tả quy trình triển khai chung.
+Với corpus Reader/RAG scope10 đã được người dùng nghiệm thu, xem [hồ sơ bàn giao](../data/reader/scope10/README.md) trước khi phân phối hoặc kích hoạt snapshot ngoài localhost. Bản release dùng catalog 306 sách, 10 `work_id` toàn văn và `rag_threshold=-1.0` đúng cấu hình evaluation. Các ví dụ snapshot cũ bên dưới vẫn mô tả quy trình triển khai chung.
 
 Caddy phục vụ React qua HTTPS và chuyển `/api/v1` tới FastAPI. Backend đọc SQLite và FAISS từ snapshot đã kiểm định. Chuẩn bị mã nguồn, snapshot và cache E5 trên máy chạy. Chọn một ID snapshot mới khi thay dữ liệu.
 
 ## Chuẩn bị snapshot và E5
 
-- Chọn snapshot theo phạm vi sử dụng đã duyệt. Bản `local-core-v2` dành cho Catalog, Search, Gợi ý và Reader trên localhost. Bản `local-rag-qa-v1` bổ sung hỏi đáp theo chương trên localhost. Bản công khai dùng snapshot phát hành đã duyệt, ví dụ `public-v1`. [Build snapshot gộp](../data/README.md#build-snapshot-demo-gộp)
+- Với PR #44, clean checkout có thể tự build `local-rag-scope10-rc1` từ bốn file Reader v4 trong Git và E5 đúng revision theo [hướng dẫn scope10](../data/reader/scope10/README.md#clean-checkout-route-windows-powershell). Chọn snapshot theo phạm vi sử dụng đã duyệt; việc build thành công không tự cấp quyền phân phối Reader v4 hoặc snapshot. `local-core-v2` và `local-rag-qa-v1` là các ví dụ demo cũ, không phải bản dùng chung cho P1/P2.
 - Chép nguyên thư mục snapshot, gồm `catalog.sqlite`, `manifest.json` và tất cả tệp được kê trong manifest. Nếu nhận gói nén, so SHA-256 với giá trị từ bên bàn giao trước khi giải nén.
 - Với release scope10, chép thư mục `local-rag-scope10-rc1` từ root bàn giao vào `data/snapshots/` trên máy đích, sau khi kiểm manifest SHA-256 `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba` và `books.faiss` SHA-256 `4b81b880b957ed8216c00356d002ed9fd484685733820def5af8d740d6ae0870`. Không ghép các file của RC1 cũ có `rag=null` vào bản release. Chỉ bàn giao snapshot theo quyền sử dụng được duyệt.
 - Đặt `MODEL_ROOT` trỏ tới thư mục chứa `hub/`. Cache chứa trọng số và tokenizer, được Git bỏ qua. Backend cần E5 để mã hóa truy vấn dù vector sách đã có trong snapshot. [Cấu hình encoder](../pipeline/ai_library/e5_encoder.py)
