@@ -39,15 +39,9 @@ pipeline/scripts/fulltext_discovery/__init__.py
 pipeline/scripts/fulltext_discovery/cli.py
 pipeline/scripts/fulltext_discovery/deep_preflight.py
 pipeline/scripts/fulltext_discovery/prepare_song_mon.py
-pipeline/scripts/reader_completion_snapshot.py
 pipeline/scripts/reader_final_v4.py
 pipeline/scripts/reader_hyphen_audit.py
-pipeline/scripts/reader_hyphen_normalize.py
-pipeline/scripts/reader_scope_snapshot.py
-pipeline/scripts/reader_soi_toc_snapshot.py
-pipeline/scripts/verify_reader_completion.py
 pipeline/scripts/verify_scope10_rag.py
-pipeline/scripts/verify_scope10_release.py
 pipeline/tests/test_rag_snapshot_capability.py
 web/src/components/ExploreBookCard.tsx
 web/src/components/ReaderAnnotations.tsx

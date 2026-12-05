@@ -82,8 +82,12 @@ class CatalogLite:
         self.conn.close()
 
 
+def private_path(args, name: str) -> Path:
+    return (getattr(args, "private_dir", None) or args.eval_dir) / name
+
+
 def cases_and_source(args):
-    cases_path = args.eval_dir / "rag_eval_cases.jsonl"
+    cases_path = private_path(args, "rag_eval_cases.jsonl")
     digest = sha(cases_path)
     recorded = (args.eval_dir / "rag_eval_cases.sha256").read_text(encoding="ascii").split()[0]
     if digest != recorded:
@@ -150,7 +154,7 @@ def retrieval(args, cases, source, digest):
     from ai_library.e5_encoder import E5Encoder
     from src.services.rag_retrieval import rank_chunks, select_chunks
     manifest_hash = sha(args.snapshot / "manifest.json")
-    cache_path = args.eval_dir / "cache" / "retrieval.jsonl"
+    cache_path = private_path(args, "cache/retrieval.jsonl")
     cache = {r["key"]: r for r in read_jsonl(cache_path)}
     selected = [c for c in cases if c["split"] == args.split]
     missing = [c for c in selected if _retrieval_key(c, digest, manifest_hash) not in cache]
@@ -264,7 +268,7 @@ def live(args, cases, source, digest):
         raise ValueError("Pass --allow-other-local-port for another isolated localhost stack")
     if not re.fullmatch(r"http://(?:127\.0\.0\.1|localhost):\d+", args.base_url):
         raise ValueError("Only localhost HTTP API is accepted")
-    out = args.eval_dir / f"rag_eval_{args.split}_live.jsonl"
+    out = private_path(args, f"rag_eval_{args.split}_live.jsonl")
     existing = {r["question_id"]:r for r in read_jsonl(out) if r.get("http_status") == 200 and r.get("dataset_sha256") == digest and r.get("threshold") == lock["selected_threshold"] and r.get("stack_manifest_sha256") == stack_digest}
     selected = [c for c in cases if c["split"] == args.split]
     for c in selected:
@@ -312,7 +316,7 @@ def live(args, cases, source, digest):
 
 def review_and_report(args, cases, digest):
     lock = threshold_lock(args, digest)
-    live_rows = read_jsonl(args.eval_dir / "rag_eval_test_live.jsonl")
+    live_rows = read_jsonl(private_path(args, "rag_eval_test_live.jsonl"))
     live = {r["question_id"]:r for r in live_rows if r.get("dataset_sha256") == digest and r.get("threshold") == lock["selected_threshold"]}
     test = [c for c in cases if c["split"] == "test"]
     if set(live) != {c["question_id"] for c in test}:
@@ -321,7 +325,7 @@ def review_and_report(args, cases, digest):
     retrieved = {r["question_id"]:r for r in retrieval_rows}
     if set(retrieved) != {c["question_id"] for c in test}:
         raise ValueError("Test retrieval results incomplete")
-    review_path = args.eval_dir / "rag_eval_review.csv"
+    review_path = private_path(args, "rag_eval_review.csv")
     previous = {}
     if review_path.exists():
         with review_path.open(encoding="utf-8-sig", newline="") as stream:
@@ -422,6 +426,7 @@ def main():
     parser.add_argument("command", choices=("validate", "retrieval", "sweep", "live", "report"))
     parser.add_argument("--snapshot", type=Path, default=ROOT / "data/snapshots/local-rag-scope10-rc1")
     parser.add_argument("--eval-dir", type=Path, default=ROOT / "data/evaluation/rag")
+    parser.add_argument("--private-dir", type=Path, help="Directory holding restricted cases, live responses, review and cache; defaults to --eval-dir")
     parser.add_argument("--split", choices=("dev", "test"), default="dev")
     parser.add_argument("--model-root", type=Path, default=(Path.home() / ".cache/huggingface" if (Path.home() / ".cache/huggingface/hub").exists() else ROOT / "models"))
     parser.add_argument("--base-url", default="http://127.0.0.1:8013")
