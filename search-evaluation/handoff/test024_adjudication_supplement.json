@@ -1,0 +1,34 @@
+{
+  "kind": "supplemental_human_confirmation",
+  "query_id": "S10-TEST-024",
+  "confirmed_by": "Hoàng Kim Ngân",
+  "role": "P3 — SmartLibAI; người chịu trách nhiệm chốt nhãn",
+  "confirmation_received_at": "2026-12-07T12:04:14+07:00",
+  "original_adjudication_at": null,
+  "source": "Xác nhận trực tiếp của người dùng trong cuộc hội thoại hiện tại",
+  "reason": "Truy vấn ‘Cơ sở văn hóa Việt Nam’ hướng đến một đầu sách cụ thể. Cuốn sách đúng nhan đề đã có trong candidate pool và mang nhãn 2.",
+  "decisions": [
+    {
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "title": "Hỏi đáp về một số di tích lịch sử và văn hóa nổi tiếng ở Việt Nam",
+      "primary_label": 0,
+      "crosscheck_label": 1,
+      "final_label": 0
+    },
+    {
+      "book_id": "B_c88b4f06-6bc5-4a65-ae9b-d5c30f945c4b",
+      "title": "Tháp cổ Việt Nam",
+      "primary_label": 0,
+      "crosscheck_label": 1,
+      "final_label": 0
+    },
+    {
+      "book_id": "B_e8c21323-6b46-45d0-9b5b-90226e61f8bb",
+      "title": "Hà Nội 36 phố phường",
+      "primary_label": 0,
+      "crosscheck_label": 1,
+      "final_label": 0
+    }
+  ],
+  "note": "Đây là xác nhận bổ sung, không phải bằng chứng thời điểm adjudication ban đầu. Không thay đổi nhãn cuối."
+}

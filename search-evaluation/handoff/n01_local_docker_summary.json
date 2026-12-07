@@ -1,0 +1,54 @@
+{
+  "status": "LOCAL_DOCKER_BENCHMARK_NOT_FORMAL_N01",
+  "snapshot": "local-rag-scope10-rc1",
+  "snapshot_manifest_sha256": "28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba",
+  "dataset_books": 306,
+  "environment": "Docker Desktop Linux/WSL2 on Windows, host 8 logical CPUs, Docker VM ~3.70 GiB RAM; no container CPU/RAM limit",
+  "api_route": "HTTPS Caddy -> FastAPI; end-to-end client latency",
+  "result_cache": "no result cache configured",
+  "query_workload": "30 frozen TEST queries repeated for Search; 10 eligible seed books rotated for Recommendation",
+  "metrics": {
+    "search": {
+      "warmup_requests": 10,
+      "warmup_status_counts": {
+        "200": 10
+      },
+      "measured_requests": 100,
+      "concurrency": 5,
+      "successes": 100,
+      "errors": 0,
+      "status_counts": {
+        "200": 100
+      },
+      "elapsed_seconds": 12.149,
+      "throughput_requests_per_second": 8.231,
+      "p50_ms": 502.316,
+      "p95_ms": 939.579,
+      "p99_ms": 2411.865,
+      "min_ms": 145.933,
+      "max_ms": 2462.142,
+      "local_threshold_pass": true
+    },
+    "recommend": {
+      "warmup_requests": 10,
+      "warmup_status_counts": {
+        "200": 10
+      },
+      "measured_requests": 100,
+      "concurrency": 5,
+      "successes": 100,
+      "errors": 0,
+      "status_counts": {
+        "200": 100
+      },
+      "elapsed_seconds": 23.027,
+      "throughput_requests_per_second": 4.343,
+      "p50_ms": 844.026,
+      "p95_ms": 3293.448,
+      "p99_ms": 4382.922,
+      "min_ms": 644.064,
+      "max_ms": 4406.52,
+      "local_threshold_pass": false
+    }
+  }
+}
