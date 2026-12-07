@@ -32,8 +32,8 @@ services:
   # --- Build Service for React Frontend (Runs once to build static assets) ---
   web:
     build:
-      context: ./web
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: web/Dockerfile
     container_name: smartlib-web-build
     volumes:
       - web-dist:/app/dist
@@ -41,12 +41,13 @@ services:
   # --- FastAPI Backend Service (1 Worker, Internal Network) ---
   api:
     build:
-      context: ./api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: api/Dockerfile
     container_name: smartlib-api
     restart: unless-stopped
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       - SNAPSHOT_ROOT=/data/snapshots
       - CONTROL_ROOT=/data/control
@@ -71,12 +72,15 @@ services:
       dockerfile: pipeline/Dockerfile
     container_name: smartlib-pipeline
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
+      - TAXONOMY_PATH=/data/taxonomy.json
       - SNAPSHOT_ROOT=/data/snapshots
       - CONTROL_ROOT=/data/control
       - MODEL_ROOT=/models
     volumes:
+      - ./data/taxonomy.json:/data/taxonomy.json:ro
       - ./data/raw:/data/raw:rw
       - ./data/snapshots:/data/snapshots:rw
       - ./data/control:/data/control:rw

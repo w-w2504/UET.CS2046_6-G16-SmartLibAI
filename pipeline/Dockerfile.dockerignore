@@ -1,0 +1,15 @@
+**
+!pipeline/
+!pipeline/requirements.txt
+!pipeline/requirements-embedding.txt
+!pipeline/README.md
+!pipeline/pyproject.toml
+!pipeline/ai_library/
+!pipeline/ai_library/**
+!pipeline/scripts/
+!pipeline/scripts/stage_demo_snapshot.py
+!api/
+!api/src/
+!api/src/**
+**/__pycache__/
+**/*.pyc

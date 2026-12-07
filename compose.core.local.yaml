@@ -1,0 +1,36 @@
+services:
+  api:
+    container_name: smartlib-core-local-api
+    environment:
+      PUBLIC_ORIGIN: https://localhost:54466
+      SMARTLIBAI_LOCAL_CORE: "true"
+      GEMINI_API_KEY: ""
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - core-snapshot:/data/snapshots:ro
+      - core-control:/data/control:rw
+      - ${SMARTLIBAI_CORE_MODELS:-./models}:/models:ro
+    healthcheck:
+      start_period: 75s
+  pipeline:
+    volumes:
+      - core-snapshot:/data/snapshots:rw
+      - core-control:/data/control:rw
+      - ${SMARTLIBAI_CORE_MODELS:-./models}:/models:ro
+  web:
+    container_name: smartlib-core-local-web
+  caddy:
+    container_name: smartlib-core-local-caddy
+    environment:
+      PUBLIC_HOSTNAME: localhost
+    ports: !override
+      - "127.0.0.1:54466:443"
+    volumes:
+      - ./data/logs/core-local-caddy:/var/log/caddy
+
+volumes:
+  core-snapshot:
+    external: true
+    name: ${SMARTLIBAI_CORE_SNAPSHOT_VOLUME:-smartlib-core-local-snapshot}
+  core-control:

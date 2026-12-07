@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlsplit
 
 try:
     from pydantic_settings import BaseSettings, SettingsConfigDict  # type: ignore
@@ -30,12 +31,16 @@ class Settings(BaseSettings):
     SNAPSHOT_ROOT: str = "./data/snapshots"
     CONTROL_ROOT: str = "./data/control"
     MODEL_ROOT: str = "./models"
+    SMARTLIBAI_DEMO_SNAPSHOT: Optional[str] = None
+    CLASSROOM_DEMO_SNAPSHOT: Optional[str] = None
+    SMARTLIBAI_LOCAL_CORE: bool = False
     
     # Domain & CORS
     PUBLIC_ORIGIN: str = "http://localhost:3000"
     
     # Gemini LLM Config
     GEMINI_API_KEY: Optional[str] = None
+    LLM_BASE_URL: Optional[str] = None
     LLM_MODEL: str = "gemini-3.5-flash-lite"
     LLM_PROVIDER: str = "gemini_developer"
     LLM_BILLING_MODE: str = "free_only"
@@ -51,18 +56,31 @@ class Settings(BaseSettings):
     APP_CONTEXT_BUDGET: int = 8192
     OUTPUT_RESERVE: int = 2048
 
-    # Tìm file .env ở cả thư mục hiện tại lẫn thư mục cha (khi chạy từ api/)
+    # Chạy local từ thư mục gốc. Compose truyền biến môi trường vào container.
     if SettingsConfigDict is not None:
         model_config = SettingsConfigDict(
-            env_file=(".env", "../.env"),
+            env_file=".env",
             env_file_encoding="utf-8",
             extra="ignore"
         )
     else:
         class Config:
-            env_file = (".env", "../.env")
+            env_file = ".env"
             env_file_encoding = "utf-8"
             extra = "ignore"
+
+    @property
+    def demo_snapshot(self) -> Optional[str]:
+        if self.SMARTLIBAI_DEMO_SNAPSHOT is not None:
+            return self.SMARTLIBAI_DEMO_SNAPSHOT
+        return self.CLASSROOM_DEMO_SNAPSHOT
+
+    @property
+    def local_core_enabled(self) -> bool:
+        if not self.SMARTLIBAI_LOCAL_CORE:
+            return False
+        origin = urlsplit(self.PUBLIC_ORIGIN)
+        return origin.scheme in {"http", "https"} and origin.hostname in {"localhost", "127.0.0.1", "::1"}
 
     @property
     def snapshot_path(self) -> Path:

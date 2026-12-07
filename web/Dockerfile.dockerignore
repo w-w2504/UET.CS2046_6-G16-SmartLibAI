@@ -1,0 +1,17 @@
+**
+!web/
+!web/index.html
+!web/package.json
+!web/package-lock.json
+!web/tsconfig.json
+!web/tsconfig.node.json
+!web/vite.config.ts
+!web/src/
+!web/src/**
+!web/public/
+!web/public/**
+!data/
+!data/taxonomy.json
+!data/raw/
+!data/raw/sample_batch/
+!data/raw/sample_batch/catalog.jsonl
