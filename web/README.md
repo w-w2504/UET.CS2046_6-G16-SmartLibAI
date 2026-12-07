@@ -1,55 +1,26 @@
-# Frontend SmartLib AI — C04, Reader C18 và Gợi ý C27
+# Frontend SmartLibAI
 
 React 18 + TypeScript + Vite 5, CSS và Lucide. Dùng Node.js 22 như Dockerfile.
 
-## Chạy tại máy
+## Chạy frontend
 
-Từ thư mục `web`, chạy `npm ci` để cài đúng lockfile.
+Xem [hướng dẫn chạy local ở README chính](../README.md#chạy-local-trên-windows) để chuẩn bị snapshot, API và frontend. Vite chuyển yêu cầu `/api/v1` tới FastAPI ở cổng 8000.
 
-- `npm run dev:demo`: danh mục/chi tiết/tìm kiếm/gợi ý dùng dữ liệu C02 để thử UI. Reader dùng API riêng hoặc chương mẫu bật chủ động như bên dưới. Mở URL Vite in ra (mặc định http://localhost:3000).
-- `npm run dev`: API thật, proxy `/api/v1` tới `http://localhost:8000`.
-- `npm run build`: kiểm tra TypeScript và tạo `dist/`.
-- `npm run preview`: xem bản production đã build; không có mock và cần cấu hình phục vụ API để tích hợp.
-- `node scripts/check-demo.mjs`: kiểm tra fixture và các trạng thái demo.
-
-Dừng server cũ bằng Ctrl+C trước khi đổi lệnh. Vite có thể chọn cổng khác khi 3000 đang bận.
-
-Nếu từng chạy API thật bằng `$env:VITE_DEMO_MODE="false"`, biến đó trong terminal sẽ ghi đè `.env.demo`. Muốn chuyển chắc chắn sang mock, dừng Vite cũ rồi chạy:
+Từ gốc repo, chạy các lệnh frontend tương ứng với chế độ cần dùng.
 
 ```powershell
-cd web # Chỉ chạy dòng này khi đang ở thư mục gốc repo
+npm --prefix web ci
+npm --prefix web run dev
+```
+
+Frontend demo dùng 20 bản ghi mẫu và chạy ở cổng riêng.
+
+```powershell
 $env:VITE_DEMO_MODE = "true"
-npm run dev:demo -- --host localhost --port 3001 --strictPort
+npm --prefix web run dev:demo -- --port 3001 --strictPort
 ```
 
-Mở `http://localhost:3001/`. Danh mục/Search demo không gửi request tới backend, nên không cần Uvicorn. Health trả 200 ở API thật chỉ cho biết API nhận được request; phải xem các cờ readiness, không suy ra Books/Search đã có dữ liệu. Demo C02 có 20 sách metadata-only nên bộ lọc toàn văn trên `/search` sẽ trả rỗng.
-
-### Frontend nối API bình thường, không dùng mock
-
-Mở hai terminal PowerShell tại thư mục gốc repo. Terminal API:
-
-```powershell
-$projectRoot = (Get-Location).Path
-$env:PYTHONPATH = "$projectRoot\pipeline"
-$env:SNAPSHOT_ROOT = "$projectRoot\data\snapshots"
-$env:CONTROL_ROOT = "$projectRoot\data\control"
-$env:MODEL_ROOT = "$projectRoot\models"
-& "$projectRoot\.venv\Scripts\python.exe" -m uvicorn src.main:app --app-dir "$projectRoot\api" --host localhost --port 8000
-```
-
-Terminal frontend:
-
-```powershell
-cd web
-$env:VITE_DEMO_MODE = "false"
-npm run dev -- --host localhost --port 3000 --strictPort
-```
-
-Mở `http://localhost:3000/` trong tab mới. API docs ở `http://localhost:8000/docs`. `npm ci` cài phụ thuộc theo lockfile. Các lệnh backend dùng môi trường Python trong `.venv`.
-
-Để Search chạy E5 thật, cần snapshot được kiểm nhận gồm `catalog.sqlite`, `books.faiss`, `mapping.jsonl`, `manifest.json` dưới `data/snapshots/<snapshot_id>/`, con trỏ `data/control/active.json` và model/tokenizer đúng revision trong cache `models/hub` của C08. Dependency encoder theo `pipeline/requirements-embedding.txt`. Thiếu kho hoặc model thì API trả 503; frontend khởi động được không đồng nghĩa Search/E5 đã sẵn sàng. Không đổi tên bundle C11/C14 nội bộ thành snapshot phục vụ.
-
-`check_search_filters.py` kiểm bộ lọc toàn văn trên đường dẫn `/search`. Kiểm thử trang chủ bằng `python -B web/tests/check_catalog_browser.py` từ gốc repo với Playwright và Edge. Chạy frontend HTTP trên cổng 3000 và demo trên cổng 3001. Bộ kiểm thử dùng HTTP mock cho danh mục, gợi ý và tìm kiếm.
+Dùng `npm --prefix web run build` để kiểm TypeScript và tạo `web/dist/`. Dùng `node web/scripts/check-demo.mjs` để kiểm fixture và route demo.
 
 ## Phần dùng chung
 
@@ -69,7 +40,7 @@ Mở `http://localhost:3000/` trong tab mới. API docs ở `http://localhost:80
 
 Điểm tích hợp: `src/pages/SearchPage.tsx` xử lý trang tìm kiếm ngữ nghĩa. `src/pages/ExplorePage.tsx` xử lý danh mục C15, phân trang và tìm kiếm nhanh. Bộ lọc trên trang tìm kiếm ngữ nghĩa được lưu riêng để người đọc quay lại đúng bộ lọc và trang danh mục đang xem.
 
-## Route và bàn giao
+## Các trang và đường dẫn
 
 - `/`: Trang chủ với ô tìm kiếm gọn và lưới ảnh bìa. Khi chưa tìm kiếm, sách được gợi ý xếp đầu danh mục nếu có; khi tìm, danh sách theo thứ tự kết quả Search.
 - `/search`: Tìm sách theo nhu cầu với bộ lọc tác giả, thể loại và toàn văn.
@@ -88,7 +59,7 @@ Chỉ khi Vite DEV và có `reader_fixture=1`, Reader mới nạp chương mẫu
 
 Sách C02 có `fulltext_approved=false` vẫn hiển thị **Chỉ có thông tin sách**, cùng nút **Đọc sách/Đọc** bị disabled ở thẻ sách, chi tiết và kết quả gợi ý. Link kiểm thử Reader không mở khóa toàn văn cho sách C02. API đọc thật và tích hợp toàn văn thuộc C25/C29, chưa được chứng minh bằng fixture này.
 
-### Bàn giao P4
+### Kiểm thử tích hợp Reader
 
 - File chính: `web/src/pages/ReaderPage.tsx`, nhận `bookId`, `chapterId?`, `snapshotId?`, `fixture?`, `onNavigate` từ App.
 - Header, main, footer do App cung cấp; CSS Reader dùng `.reader-grid`, `.reader-content.card` và các lớp Reader riêng.
@@ -133,7 +104,7 @@ Kiểm tra tự động `node scripts/check-demo.mjs` gồm render route/layout 
 
 C04 cung cấp nền tảng và dữ liệu C02 để làm song song, có phân trang danh mục. Thuật toán Search/Recommendation, bộ lọc đầy đủ, xử lý snapshot và nghiệp vụ QA thuộc các đầu việc tích hợp tiếp theo. Kiểm tra trực quan bằng trình duyệt vẫn cần thực hiện trước khi đánh dấu nghiệm thu UI.
 
-## Kiểm thử Catalog C15
+## Kiểm thử danh mục
 
 Chạy `npm run dev:demo` trong web để duyệt ảnh bìa và tên của 20 sách metadata. Bấm một thẻ để mở trang chi tiết. Mở `/search` để thử tìm kiếm theo tác giả, thể loại hoặc toàn văn.
 

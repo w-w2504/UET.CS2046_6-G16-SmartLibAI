@@ -266,7 +266,7 @@ Mục tiêu: tìm sách theo nhu cầu diễn đạt bằng tiếng Việt. Ti�
 
 3. Hệ thống xác định các sách đã duyệt, có biểu diễn nội dung và thỏa tất cả bộ lọc đã chọn.
 
-4. Hệ thống tính mức phù hợp ngữ nghĩa giữa nhu cầu và các sách trong tập ứng viên.
+4. Hệ thống xếp hạng tập ứng viên theo E5 + FAISS và BM25, rồi gộp thứ hạng để kết hợp ý nghĩa và từ khóa.
 
 5. Hệ thống xếp hạng, lấy tối đa số lượng yêu cầu và gắn thông tin sách từ cùng bộ dữ liệu.
 
@@ -483,11 +483,11 @@ Một encoder hỗ trợ tiếng Việt được cấu hình và cố định mo
 
 3. Mã hóa q theo đúng tokenizer / query prefix của snapshot, chuẩn hóa L2.
 
-4. Tìm toàn bộ N vector sách bằng IndexFlatIP (N là số sách hợp lệ của snapshot), rồi giữ các ID thuộc tập hợp lệ. Cách này bảo đảm không mất top-k sau lọc.
+4. Xếp hạng tập ứng viên bằng FAISS IndexFlatIP trên vector đã chuẩn hóa L2. Nhánh BM25 xếp hạng cùng tập ứng viên, dùng cùng văn bản biểu diễn ở mục 10.4. Thống kê BM25 được tạo khi nạp snapshot. Hai nhánh xử lý bộ lọc trước khi lấy tối đa 20 kết quả mỗi nhánh.
 
-5. Sắp score giảm dần; hòa điểm theo book_id; lấy min(k, số ứng viên). Ghép metadata và trả rank liên tiếp từ 1.
+5. Gộp hai danh sách theo Weighted RRF. Mỗi nhánh đóng góp `0.5 / (60 + rank)` cho một `book_id` có mặt, với rank bắt đầu từ 1. Sắp tổng điểm giảm dần, hòa điểm theo `book_id` tăng dần, lấy tối đa k kết quả và trả rank liên tiếp từ 1.
 
-Không có ứng viên → no_candidates. Có ứng viên và score cao nhất dưới search_threshold → weak_match; vẫn trả kết quả. Ngưỡng trong [-1,1], được chọn trên tập dev, lưu trong manifest; không chỉnh bằng tập test. Cosine không được trình bày như xác suất đúng.
+Tập ứng viên rỗng trả `no_candidates`. Khi điểm cosine cao nhất ở nhánh E5 dưới `search_threshold`, API trả `weak_match` cùng kết quả đã gộp. Ngưỡng cosine trong [-1,1] được chọn trên DEV và lưu trong manifest. Điểm RRF dùng để xếp hạng, còn điểm cosine dùng để đặt trạng thái cảnh báo.
 
 ### 10.3 Luồng xử lý gợi ý
 
@@ -505,7 +505,7 @@ Không có ứng viên → no_candidates. Có ứng viên và score cao nhất d
 | Không có chủ đề chung, có thể loại chung | shared_genre: “Cùng thể loại …”; dẫn nhãn thực có trong metadata. |
 | Không có nhãn chung | content_similarity: “Nội dung mô tả gần với sách đã chọn”; evidence_fields trỏ summary, không bịa chủ đề. |
 
-BM25 là baseline tìm kiếm; luật cùng thể loại và TF–IDF là baseline gợi ý khi đánh giá. Hybrid / reranker không bắt buộc cho bản nghiệm thu; thay thuật toán không đổi luồng người dùng và schema phản hồi.
+BM25 thuần và E5 + FAISS thuần là các phương pháp đối chiếu cho Search hybrid. Luật cùng thể loại và TF–IDF là baseline khi đánh giá gợi ý. Search dùng chung endpoint và schema phản hồi cho các bộ xếp hạng.
 
 ### 10.4 Cấu hình encoder và thứ tự ổn định
 

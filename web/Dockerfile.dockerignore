@@ -8,6 +8,8 @@
 !web/vite.config.ts
 !web/src/
 !web/src/**
+!web/public/
+!web/public/**
 !data/
 !data/taxonomy.json
 !data/raw/

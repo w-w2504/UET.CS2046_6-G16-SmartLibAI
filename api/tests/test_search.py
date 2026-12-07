@@ -31,13 +31,19 @@ class FakeEncoder:
 
 
 @pytest.fixture
-def fixture(tmp_path, monkeypatch):
+def configured_search(tmp_path, monkeypatch):
     directory = create_snapshot(tmp_path)
     monkeypatch.setattr(settings, "SNAPSHOT_ROOT", str(tmp_path / "snapshots"))
     monkeypatch.setattr(settings, "CONTROL_ROOT", str(tmp_path / "control"))
     encoder = FakeEncoder()
     monkeypatch.setattr(search_service, "get_encoder", lambda config: encoder)
     return tmp_path, directory, encoder
+
+
+@pytest.fixture
+def fixture(configured_search, monkeypatch):
+    monkeypatch.setattr(search_service, "_ranker", search_module.rank_e5)
+    return configured_search
 
 
 def post(**body):
@@ -59,6 +65,49 @@ def test_ranking_keeps_editions_and_contract(fixture):
 
 def test_tie_at_k_boundary(fixture):
     assert post(k=1).json()["items"][0]["book_id"] == "B_a"
+
+
+def test_default_search_uses_hybrid(configured_search):
+    response = post(q="X", k=2)
+    assert response.status_code == 200
+    assert [book["book_id"] for book in response.json()["items"]] == ["B_a", "B_x"]
+
+
+@pytest.mark.parametrize(("ranker", "expected", "encoded"), [
+    (search_module.rank_e5, ["B_a", "B_z"], [["X"]]),
+    (search_module.rank_bm25, ["B_x", "B_a"], []),
+    (search_module.rank_hybrid, ["B_a", "B_x"], [["X"]]),
+])
+def test_ranker_selection_through_search_endpoint(fixture, monkeypatch, ranker, expected, encoded):
+    monkeypatch.setattr(search_service, "_ranker", ranker)
+    response = post(q="X", k=2)
+    assert response.status_code == 200
+    result = response.json()
+    assert [book["book_id"] for book in result["items"]] == expected
+    assert [book["rank"] for book in result["items"]] == [1, 2]
+    assert fixture[2].calls == encoded
+
+
+def test_bm25_reports_no_matching_terms_as_weak(fixture, monkeypatch):
+    monkeypatch.setattr(search_service, "_ranker", search_module.rank_bm25)
+    response = post(q="zzyyqq", k=1)
+    assert response.status_code == 200
+    assert response.json()["status"] == "weak_match"
+    assert response.json()["items"][0]["book_id"] == "B_a"
+    assert fixture[2].calls == []
+
+
+def test_hybrid_uses_snapshot_cosine_threshold_after_filtering(fixture, monkeypatch):
+    directory = fixture[1]
+    path = directory / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["thresholds"]["search"] = 0.81
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setattr(search_service, "_ranker", search_module.rank_hybrid)
+    response = post(q="X", k=2, filters={"has_fulltext": True})
+    assert response.status_code == 200
+    assert response.json()["status"] == "weak_match"
+    assert [book["book_id"] for book in response.json()["items"]] == ["B_x"]
 
 
 @pytest.mark.parametrize(("filters", "expected"), [

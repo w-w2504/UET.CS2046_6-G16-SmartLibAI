@@ -1,6 +1,7 @@
-"""C12: search one immutable snapshot using the shared C08 encoder."""
+"""Search eligible editions in one validated snapshot."""
 
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass
 import hashlib
 import json
@@ -27,7 +28,8 @@ from src.schemas.common import BookSummary, Filters
 from src.schemas.search import SearchItem, SearchRequest, SearchResponse
 from src.services.catalog import CatalogError, validate_local_core_sources
 from src.services.eligibility import eligible_book_ids
-from src.services.query_encoder import QueryEncoderProvider, encode_query
+from src.services.query_encoder import QueryEncoder, QueryEncoderProvider, encode_query
+from src.services.search_ranking import BM25Index, HYBRID_DEPTH, rrf_order
 from src.services.snapshot import snapshot_service
 
 ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
@@ -152,6 +154,62 @@ class SearchSnapshot:
     embedding: dict
     threshold: float
     additional_artifacts: tuple[str, ...]
+    bm25: BM25Index
+
+
+@dataclass(frozen=True)
+class SearchRanking:
+    book_ids: list[str]
+    weak_match: bool
+
+
+EncoderProvider = Callable[[dict], QueryEncoder]
+SearchRanker = Callable[[SearchSnapshot, set[str], str, int, float, EncoderProvider], SearchRanking]
+
+
+def candidate_book_ids(snapshot: SearchSnapshot, filters: Filters) -> set[str]:
+    for position, genre in enumerate(filters.genres):
+        if genre not in snapshot.genres:
+            raise SearchError(422, "invalid_input", "Mã thể loại không tồn tại", f"filters.genres.{position}")
+    authors, genres = set(filters.authors), set(filters.genres)
+    return {bid for bid, book in snapshot.books.items()
+            if (not authors or authors.intersection(book.authors))
+            and (not genres or genres.intersection(book.genres))
+            and (filters.has_fulltext is None or book.has_fulltext == filters.has_fulltext)}
+
+
+def rank_e5(snapshot: SearchSnapshot, candidates: set[str], query: str, k: int,
+            deadline: float, get_encoder: EncoderProvider) -> SearchRanking:
+    try:
+        check_deadline(deadline)
+        encoder = get_encoder(snapshot.embedding)
+        check_deadline(deadline)
+        vector = encode_query(encoder, query)
+        check_deadline(deadline)
+    except TokenLimitError as exc:
+        raise SearchError(422, "invalid_input", "Câu tìm kiếm vượt quá 480 token", "q") from exc
+    except (ModelUnavailableError, ValueError) as exc:
+        raise SearchError(503, message="Không thể nạp encoder phù hợp với phiên bản dữ liệu") from exc
+    hits = _rank_candidates(snapshot.index, candidates, vector, k, deadline)
+    check_deadline(deadline)
+    return SearchRanking([hit.book_id for hit in hits], bool(hits) and hits[0].score < snapshot.threshold)
+
+
+def rank_bm25(snapshot: SearchSnapshot, candidates: set[str], query: str, k: int,
+              deadline: float, _get_encoder: EncoderProvider) -> SearchRanking:
+    check_deadline(deadline)
+    hits = snapshot.bm25.rank(query, candidates, k)
+    check_deadline(deadline)
+    return SearchRanking([book_id for book_id, _ in hits], bool(hits) and hits[0][1] == 0)
+
+
+def rank_hybrid(snapshot: SearchSnapshot, candidates: set[str], query: str, k: int,
+                deadline: float, get_encoder: EncoderProvider) -> SearchRanking:
+    e5 = rank_e5(snapshot, candidates, query, HYBRID_DEPTH, deadline, get_encoder)
+    bm25 = rank_bm25(snapshot, candidates, query, HYBRID_DEPTH, deadline, get_encoder)
+    book_ids = rrf_order(e5.book_ids, bm25.book_ids)[:k]
+    check_deadline(deadline)
+    return SearchRanking(book_ids, e5.weak_match)
 
 
 def _snapshot_fingerprint(directory):
@@ -338,6 +396,7 @@ def _validate_snapshot(directory, sid, classroom_demo, deadline):
                     raise ValueError("Taxonomy sai snapshot")
                 labels[row["kind"]][row["code"]] = row["label"]
             books = {}
+            book_texts = {}
             mapped_ids = set()
             hashes = {row["object_id"]: row["content_hash"] for row in book_rows}
             for row in raw_books:
@@ -361,6 +420,7 @@ def _validate_snapshot(directory, sid, classroom_demo, deadline):
                 if bid not in eligible_ids:
                     continue
                 _sources_are_approved(conn, sid, row, classroom_demo=classroom_demo, local_core=local_core)
+                book_texts[bid] = representation
                 books[bid] = BookSummary(book_id=bid, work_id=row["work_id"], title=row["title"],
                     authors=authors, genres=kinds["genre"], summary=row["summary"],
                     has_fulltext=bool(row["has_fulltext"]), cover_url=row["cover_url"])
@@ -369,10 +429,11 @@ def _validate_snapshot(directory, sid, classroom_demo, deadline):
                 raise ValueError("Mapping trỏ tới sách không tồn tại")
         finally:
             conn.close()
+        bm25 = BM25Index(book_texts)
         check_deadline(deadline)
         return SearchSnapshot(sid, BookIndex(index, book_rows, manifest), books,
                               set(labels["genre"]), manifest["embedding"], float(threshold),
-                              tuple(name for name in files if name not in BOOK_ARTIFACTS))
+                              tuple(name for name in files if name not in BOOK_ARTIFACTS), bm25)
     except SearchError:
         raise
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, sqlite3.Error, RuntimeError) as exc:
@@ -381,7 +442,8 @@ def _validate_snapshot(directory, sid, classroom_demo, deadline):
 
 
 class SearchService:
-    def __init__(self):
+    def __init__(self, ranker: SearchRanker = rank_e5):
+        self._ranker = ranker
         self._providers = {}
         self._lock = Lock()
 
@@ -403,35 +465,16 @@ class SearchService:
 
     def search(self, payload: SearchRequest, request_id: str, deadline: float):
         snapshot = load_snapshot(payload.snapshot_id, deadline)
-        filters = payload.filters or Filters()
-        for position, genre in enumerate(filters.genres):
-            if genre not in snapshot.genres:
-                raise SearchError(422, "invalid_input", "Mã thể loại không tồn tại", f"filters.genres.{position}")
-        candidates = {bid for bid, book in snapshot.books.items()
-                      if (not filters.authors or set(filters.authors).intersection(book.authors))
-                      and (not filters.genres or set(filters.genres).intersection(book.genres))
-                      and (filters.has_fulltext is None or book.has_fulltext == filters.has_fulltext)}
+        candidates = candidate_book_ids(snapshot, payload.filters or Filters())
         if not candidates:
             return SearchResponse(status="no_candidates", message="Không có sách thỏa bộ lọc",
                                   items=[], snapshot_id=snapshot.snapshot_id, request_id=request_id)
-        try:
-            check_deadline(deadline)
-            encoder = self.get_encoder(snapshot.embedding)
-            check_deadline(deadline)
-            query = encode_query(encoder, payload.q)
-            check_deadline(deadline)
-        except TokenLimitError as exc:
-            raise SearchError(422, "invalid_input", "Câu tìm kiếm vượt quá 480 token", "q") from exc
-        except (ModelUnavailableError, ValueError) as exc:
-            raise SearchError(503, message="Không thể nạp encoder phù hợp với phiên bản dữ liệu") from exc
-        hits = _rank_candidates(snapshot.index, candidates, query, payload.k, deadline)
-        check_deadline(deadline)
-        weak = hits[0].score < snapshot.threshold
-        return SearchResponse(status="weak_match" if weak else "ok",
-            message="Kết quả có thể chưa sát nhu cầu" if weak else None,
-            items=[SearchItem(**snapshot.books[hit.book_id].model_dump(), rank=rank)
-                   for rank, hit in enumerate(hits, 1)],
+        ranking = self._ranker(snapshot, candidates, payload.q, payload.k, deadline, self.get_encoder)
+        return SearchResponse(status="weak_match" if ranking.weak_match else "ok",
+            message="Kết quả có thể chưa sát nhu cầu" if ranking.weak_match else None,
+            items=[SearchItem(**snapshot.books[book_id].model_dump(), rank=rank)
+                   for rank, book_id in enumerate(ranking.book_ids, 1)],
             snapshot_id=snapshot.snapshot_id, request_id=request_id)
 
 
-search_service = SearchService()
+search_service = SearchService(rank_hybrid)

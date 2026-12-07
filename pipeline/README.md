@@ -39,4 +39,24 @@ Lệnh `hf download` chỉ chuẩn bị file tokenizer ở máy có mạng; bư�
 
 ## Snapshot Scope10
 
-Quy trình dựng và xác minh bản bàn giao từ Reader v4 nằm trong [hướng dẫn dữ liệu](../data/reader/scope10/README.md). Các script `rebuild_scope10_from_handoff.py` và `verify_scope10_rag.py` là entrypoint cho bản hiện hành.
+Quy trình dựng và xác minh bản bàn giao từ Reader v4 nằm trong [hướng dẫn dữ liệu](../data/reader/scope10/README.md). Dùng `rebuild_scope10_from_handoff.py` và `verify_scope10_rag.py` cho bản hiện hành.
+
+## Xuất bundle RAG để kiểm thử local
+
+Chuẩn bị cache E5. Ví dụ dưới đây dùng biến `$readerV4` từ hướng dẫn khôi phục Reader v4. Từ gốc repo, chọn hai đường dẫn đầu ra mới cho mỗi lần dựng. [Khôi phục Reader v4](../data/reader/scope10/README.md#nguồn-reader-v4-để-dựng-lại)
+
+```powershell
+$env:PYTHONPATH = "api;pipeline"
+$source = $readerV4
+$bundle = 'data/reports/rag/scope10-local-bundle'
+$snapshot = 'data/snapshots/local-rag-scope10-test'
+
+.\.venv\Scripts\python.exe -B pipeline/scripts/verify_chunking.py --snapshot $source `
+  --cache-dir models/hub --bundle-dir $bundle
+
+.\.venv\Scripts\python.exe -m ai_library.rag_snapshot --source $source `
+  --chunks "$bundle/chunks.jsonl" --bundle $bundle --output-dir $snapshot `
+  --tokenizer-cache models/hub
+```
+
+Lệnh đầu xuất `chunks.jsonl`, `mapping.jsonl`, `build-report.json` và chỉ mục FAISS theo ấn bản. Lệnh sau đối chiếu các chunk với SQLite nguồn và tạo snapshot thử nghiệm bằng cache E5 trên máy.

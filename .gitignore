@@ -47,6 +47,10 @@ venv/
 ENV/
 env/
 .pytest_cache/
+pytest-cache-files-*/
+/pytest-of-*/
+/torchinductor_*/
+/tmp/
 .coverage
 htmlcov/
 
