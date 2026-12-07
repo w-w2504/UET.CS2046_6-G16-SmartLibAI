@@ -21,6 +21,7 @@ Các snapshot `local-*` dùng trong phạm vi localhost. [Đặc tả hệ thố
 | [`pipeline/`](pipeline/README.md) | Kiểm dữ liệu đầu vào, sinh vector E5, đóng gói SQLite và FAISS |
 | [`contracts/`](contracts/README.md) | Hợp đồng API và dữ liệu kiểm thử |
 | [`data/`](data/README.md) | Các bộ dữ liệu, chỉ mục và hồ sơ đánh giá |
+| [`search-evaluation/`](search-evaluation/protocol_final.md) | Protocol và [báo cáo đánh giá Semantic Search Scope10](search-evaluation/handoff/semantic_search_evaluation_report.md) |
 | `documents/` | Đặc tả hệ thống và hướng dẫn triển khai |
 
 Caddy phục vụ web qua HTTPS và chuyển `/api/v1` đến FastAPI trong mạng Compose. E5 tạo vector trên CPU, FAISS tìm các vector gần nhất và SQLite cung cấp nội dung sách. Backend gọi Gemini để viết câu trả lời từ các đoạn đủ căn cứ. Câu hỏi về tác giả và mô tả tra trực tiếp SQLite.

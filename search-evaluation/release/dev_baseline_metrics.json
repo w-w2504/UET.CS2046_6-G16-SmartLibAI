@@ -1,0 +1,2099 @@
+{
+  "status": "PROVISIONAL",
+  "evidence": {
+    "status": "PROVISIONAL",
+    "issues": [
+      "Không tìm thấy workbook chấm chính có SHA-256 khớp source_sha256 của dev_primary_imported.json; chỉ kiểm chứng được artifact import, danh tính và thời điểm trong artifact đó."
+    ],
+    "final_sha256": "c250fe4e8f90ab15b80982d1c99b0fd5eb87aab2824458eb4e0101d40bd05e94",
+    "pool_sha256": "895e572b8c48821affd745d9e946dc8691578d642d61fbf5c02a4cb066a6ef25",
+    "labels": {
+      "0": 504,
+      "1": 61,
+      "2": 44
+    },
+    "pairs": 609,
+    "queries": 20,
+    "crosscheck_pairs": 128,
+    "crosscheck_per_query": {
+      "S10-DEV-001": 7,
+      "S10-DEV-002": 7,
+      "S10-DEV-003": 6,
+      "S10-DEV-004": 7,
+      "S10-DEV-005": 6,
+      "S10-DEV-006": 7,
+      "S10-DEV-007": 7,
+      "S10-DEV-008": 7,
+      "S10-DEV-009": 7,
+      "S10-DEV-010": 6,
+      "S10-DEV-011": 8,
+      "S10-DEV-012": 7,
+      "S10-DEV-013": 6,
+      "S10-DEV-014": 7,
+      "S10-DEV-015": 8,
+      "S10-DEV-016": 7,
+      "S10-DEV-017": 6,
+      "S10-DEV-018": 6,
+      "S10-DEV-019": 1,
+      "S10-DEV-020": 5
+    },
+    "crosscheck_minimum_passed": true,
+    "disagreements": 8,
+    "resolved_disagreements": 8,
+    "source_sha256": {
+      "primary": "c0bbacb7f1fd794c755a1be45d5382981d3d551159b5acc7b8d7f6c2ea1188a9",
+      "crosscheck": "065474d3b5607d13dcff34eca50276be68b6863f8e4bc6b71a71f3b209a81111"
+    },
+    "confirmed_adjudication_workbook_sha256": "efd37fcd63271ad9aacc2a665797f6ba8bf83f7156d9d602498708800ee7b8de",
+    "public_redaction": "Reviewer names/IDs and local source paths omitted; aggregate counts and source hashes retained."
+  },
+  "rrf_config": {
+    "e5_weight": 0.4,
+    "bm25_weight": 0.6,
+    "constant": 60,
+    "candidate_depth": 20
+  },
+  "metrics": {
+    "kind": "dev_pooled_metrics",
+    "pool_sha256": "895e572b8c48821affd745d9e946dc8691578d642d61fbf5c02a4cb066a6ef25",
+    "final_labels_sha256": "c250fe4e8f90ab15b80982d1c99b0fd5eb87aab2824458eb4e0101d40bd05e94",
+    "rankings_sha256": "a3edd7f0eaf35b57f391f7fe8dee296cedb4b89cb7e6d6b7f411caf89d180af8",
+    "query_count": 20,
+    "zero_relevant_queries": 0,
+    "per_query": [
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-001",
+        "ndcg_at_10": 0.878961873034099,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-002",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 1,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-003",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-004",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 1,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-005",
+        "ndcg_at_10": 0.9832184408687481,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-006",
+        "ndcg_at_10": 0.43479148433596204,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 7,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-007",
+        "ndcg_at_10": 0.7262287617954056,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-008",
+        "ndcg_at_10": 0.7445950372646144,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 6,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-009",
+        "ndcg_at_10": 0.6662682875411883,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 9,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-010",
+        "ndcg_at_10": 0.8861325946263346,
+        "precision_at_5": 0.8,
+        "relevant_in_pool": 6,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-011",
+        "ndcg_at_10": 0.8262346571285599,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 2,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-012",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 6,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-013",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-014",
+        "ndcg_at_10": 0.4031488253002868,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 7,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-015",
+        "ndcg_at_10": 0.9639404333166532,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 2,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-016",
+        "ndcg_at_10": 0.0,
+        "precision_at_5": 0.0,
+        "relevant_in_pool": 1,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-017",
+        "ndcg_at_10": 0.5756276600751511,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 10,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-018",
+        "ndcg_at_10": 0.8274994335396115,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 23,
+        "ranked_count": 20
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-019",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 5,
+        "ranked_count": 5
+      },
+      {
+        "method": "bm25",
+        "query_id": "S10-DEV-020",
+        "ndcg_at_10": 0.9805704719000117,
+        "precision_at_5": 0.8,
+        "relevant_in_pool": 4,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-001",
+        "ndcg_at_10": 0.8472668887613066,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-002",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 1,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-003",
+        "ndcg_at_10": 0.9726097514324383,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-004",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 1,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-005",
+        "ndcg_at_10": 0.878961873034099,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-006",
+        "ndcg_at_10": 0.4766857926373192,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 7,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-007",
+        "ndcg_at_10": 0.8304853296300547,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-008",
+        "ndcg_at_10": 0.7954772536075321,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 6,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-009",
+        "ndcg_at_10": 0.532090883728542,
+        "precision_at_5": 0.8,
+        "relevant_in_pool": 9,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-010",
+        "ndcg_at_10": 0.8272197359483109,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 6,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-011",
+        "ndcg_at_10": 0.8262346571285599,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 2,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-012",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 6,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-013",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 3,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-014",
+        "ndcg_at_10": 0.9370386613343382,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 7,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-015",
+        "ndcg_at_10": 0.8262346571285599,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 2,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-016",
+        "ndcg_at_10": 0.6309297535714575,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 1,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-017",
+        "ndcg_at_10": 0.7330368323651852,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 10,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-018",
+        "ndcg_at_10": 0.6116797300036848,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 23,
+        "ranked_count": 20
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-019",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 5,
+        "ranked_count": 5
+      },
+      {
+        "method": "e5",
+        "query_id": "S10-DEV-020",
+        "ndcg_at_10": 0.7952188434988444,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 4,
+        "ranked_count": 20
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-001",
+        "ndcg_at_10": 0.878961873034099,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 3,
+        "ranked_count": 34
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-002",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 1,
+        "ranked_count": 33
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-003",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 3,
+        "ranked_count": 28
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-004",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 1,
+        "ranked_count": 35
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-005",
+        "ndcg_at_10": 0.9651911745127935,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 3,
+        "ranked_count": 30
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-006",
+        "ndcg_at_10": 0.43479148433596204,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 7,
+        "ranked_count": 34
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-007",
+        "ndcg_at_10": 0.7262287617954056,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 3,
+        "ranked_count": 35
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-008",
+        "ndcg_at_10": 0.8139115858116671,
+        "precision_at_5": 0.8,
+        "relevant_in_pool": 6,
+        "ranked_count": 33
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-009",
+        "ndcg_at_10": 0.6430308398766006,
+        "precision_at_5": 0.8,
+        "relevant_in_pool": 9,
+        "ranked_count": 31
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-010",
+        "ndcg_at_10": 0.9276848697681639,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 6,
+        "ranked_count": 28
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-011",
+        "ndcg_at_10": 0.8262346571285599,
+        "precision_at_5": 0.2,
+        "relevant_in_pool": 2,
+        "ranked_count": 36
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-012",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 6,
+        "ranked_count": 31
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-013",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 3,
+        "ranked_count": 30
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-014",
+        "ndcg_at_10": 0.6193514555135591,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 7,
+        "ranked_count": 34
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-015",
+        "ndcg_at_10": 0.9327783893101107,
+        "precision_at_5": 0.4,
+        "relevant_in_pool": 2,
+        "ranked_count": 37
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-016",
+        "ndcg_at_10": 0.0,
+        "precision_at_5": 0.0,
+        "relevant_in_pool": 1,
+        "ranked_count": 35
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-017",
+        "ndcg_at_10": 0.7167722087045316,
+        "precision_at_5": 0.8,
+        "relevant_in_pool": 10,
+        "ranked_count": 28
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-018",
+        "ndcg_at_10": 0.7822450419832239,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 23,
+        "ranked_count": 27
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-019",
+        "ndcg_at_10": 1.0,
+        "precision_at_5": 1.0,
+        "relevant_in_pool": 5,
+        "ranked_count": 5
+      },
+      {
+        "method": "rrf",
+        "query_id": "S10-DEV-020",
+        "ndcg_at_10": 0.9352496949129391,
+        "precision_at_5": 0.6,
+        "relevant_in_pool": 4,
+        "ranked_count": 25
+      }
+    ],
+    "macro": {
+      "e5": {
+        "ndcg_at_10": 0.8260585321905116,
+        "precision_at_5": 0.53
+      },
+      "bm25": {
+        "ndcg_at_10": 0.7948608980363313,
+        "precision_at_5": 0.49000000000000005
+      },
+      "rrf": {
+        "ndcg_at_10": 0.8101216018343808,
+        "precision_at_5": 0.52
+      }
+    }
+  },
+  "analysis": {
+    "per_query": [
+      {
+        "query_id": "S10-DEV-001",
+        "form": "descriptive",
+        "relevant_in_pool": 3,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-001",
+            "ndcg_at_10": 0.878961873034099,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-001",
+            "ndcg_at_10": 0.8472668887613066,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-001",
+            "ndcg_at_10": 0.878961873034099,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 3,
+            "ranked_count": 34
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_c8399366-defe-4aab-8915-2e91dfbfdeb4",
+              "title": "Nho giáo một triết lý chính trị",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "bm25": [
+            {
+              "book_id": "B_c8399366-defe-4aab-8915-2e91dfbfdeb4",
+              "title": "Nho giáo một triết lý chính trị",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_c8399366-defe-4aab-8915-2e91dfbfdeb4",
+              "title": "Nho giáo một triết lý chính trị",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-002",
+        "form": "descriptive",
+        "relevant_in_pool": 1,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-002",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 1,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-002",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 1,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-002",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 1,
+            "ranked_count": 33
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [],
+          "bm25": [],
+          "rrf": []
+        }
+      },
+      {
+        "query_id": "S10-DEV-003",
+        "form": "descriptive",
+        "relevant_in_pool": 3,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-003",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-003",
+            "ndcg_at_10": 0.9726097514324383,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-003",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 3,
+            "ranked_count": 28
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [],
+          "bm25": [],
+          "rrf": []
+        }
+      },
+      {
+        "query_id": "S10-DEV-004",
+        "form": "descriptive",
+        "relevant_in_pool": 1,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-004",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 1,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-004",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 1,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-004",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 1,
+            "ranked_count": 35
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [],
+          "bm25": [],
+          "rrf": []
+        }
+      },
+      {
+        "query_id": "S10-DEV-005",
+        "form": "descriptive",
+        "relevant_in_pool": 3,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-005",
+            "ndcg_at_10": 0.9832184408687481,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-005",
+            "ndcg_at_10": 0.878961873034099,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-005",
+            "ndcg_at_10": 0.9651911745127935,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 3,
+            "ranked_count": 30
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_e84c2c42-fb20-479a-83f6-19d2c841cc6f",
+              "title": "Đàn đá tiền sử Lộc Ninh",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "bm25": [],
+          "rrf": []
+        }
+      },
+      {
+        "query_id": "S10-DEV-006",
+        "form": "descriptive",
+        "relevant_in_pool": 7,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-006",
+            "ndcg_at_10": 0.43479148433596204,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 7,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-006",
+            "ndcg_at_10": 0.4766857926373192,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 7,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-006",
+            "ndcg_at_10": 0.43479148433596204,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 7,
+            "ranked_count": 34
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_1fb428bc-f051-4698-9450-1261a28bab8f",
+              "title": "Một lương tâm nổi loạn",
+              "label": 2,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_8c4af470-4b1b-4690-a652-6a3764ba6428",
+              "title": "Đoạn tuyệt",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+              "title": "Nửa chừng xuân",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_f8266356-2210-492f-82b0-6f17b2ac0292",
+              "title": "Tâm lý học xã hội",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "SLB_B0009",
+              "title": "Kiêu hãnh và định kiến",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "bm25": [
+            {
+              "book_id": "B_1fb428bc-f051-4698-9450-1261a28bab8f",
+              "title": "Một lương tâm nổi loạn",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_8c4af470-4b1b-4690-a652-6a3764ba6428",
+              "title": "Đoạn tuyệt",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+              "title": "Nửa chừng xuân",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_f0144600-1833-4a36-83b5-68b19a20099c",
+              "title": "Thoát ly",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_f8266356-2210-492f-82b0-6f17b2ac0292",
+              "title": "Tâm lý học xã hội",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "SLB_B0009",
+              "title": "Kiêu hãnh và định kiến",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_1fb428bc-f051-4698-9450-1261a28bab8f",
+              "title": "Một lương tâm nổi loạn",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_8c4af470-4b1b-4690-a652-6a3764ba6428",
+              "title": "Đoạn tuyệt",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+              "title": "Nửa chừng xuân",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_f0144600-1833-4a36-83b5-68b19a20099c",
+              "title": "Thoát ly",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_f8266356-2210-492f-82b0-6f17b2ac0292",
+              "title": "Tâm lý học xã hội",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "SLB_B0009",
+              "title": "Kiêu hãnh và định kiến",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-007",
+        "form": "descriptive",
+        "relevant_in_pool": 3,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-007",
+            "ndcg_at_10": 0.7262287617954056,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-007",
+            "ndcg_at_10": 0.8304853296300547,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-007",
+            "ndcg_at_10": 0.7262287617954056,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 3,
+            "ranked_count": 35
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_73bddc1b-5c0f-4035-a624-fc3fe558bd95",
+              "title": "Tâm lý học ứng dụng trong nghề nghiệp",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "bm25": [
+            {
+              "book_id": "B_57d7a73e-5415-43b0-9d14-ec3cdbddb243",
+              "title": "Lời khuyên thanh niên",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_73bddc1b-5c0f-4035-a624-fc3fe558bd95",
+              "title": "Tâm lý học ứng dụng trong nghề nghiệp",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_57d7a73e-5415-43b0-9d14-ec3cdbddb243",
+              "title": "Lời khuyên thanh niên",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_73bddc1b-5c0f-4035-a624-fc3fe558bd95",
+              "title": "Tâm lý học ứng dụng trong nghề nghiệp",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-008",
+        "form": "descriptive",
+        "relevant_in_pool": 6,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-008",
+            "ndcg_at_10": 0.7445950372646144,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 6,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-008",
+            "ndcg_at_10": 0.7954772536075321,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 6,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-008",
+            "ndcg_at_10": 0.8139115858116671,
+            "precision_at_5": 0.8,
+            "relevant_in_pool": 6,
+            "ranked_count": 33
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_ecaf98b7-9c95-4d5f-a461-19db5da75e73",
+              "title": "Vè Nam Bộ",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_f8eaad8a-724f-4583-9872-64adb410a757",
+              "title": "Tổng kết nghiên cứu địa bạ Nam Kỳ lục tỉnh",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "bm25": [
+            {
+              "book_id": "B_20c72d6f-fafe-4081-8bf8-f1ec7c58a38e",
+              "title": "Đất và người Nam Bộ",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_ecaf98b7-9c95-4d5f-a461-19db5da75e73",
+              "title": "Vè Nam Bộ",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_20c72d6f-fafe-4081-8bf8-f1ec7c58a38e",
+              "title": "Đất và người Nam Bộ",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_ecaf98b7-9c95-4d5f-a461-19db5da75e73",
+              "title": "Vè Nam Bộ",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-009",
+        "form": "descriptive",
+        "relevant_in_pool": 9,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-009",
+            "ndcg_at_10": 0.6662682875411883,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 9,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-009",
+            "ndcg_at_10": 0.532090883728542,
+            "precision_at_5": 0.8,
+            "relevant_in_pool": 9,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-009",
+            "ndcg_at_10": 0.6430308398766006,
+            "precision_at_5": 0.8,
+            "relevant_in_pool": 9,
+            "ranked_count": 31
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_57d7a73e-5415-43b0-9d14-ec3cdbddb243",
+              "title": "Lời khuyên thanh niên",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_9c358089-8835-480a-aff4-4993a60c47a6",
+              "title": "Tiến trình thành nhân",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_d2417acb-b655-4fcf-828a-d4eecce2f1e0",
+              "title": "Các học thuyết tâm lý nhân cách",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_d3f3ea12-be05-47b9-899f-2f9c1d83bbe7",
+              "title": "Nghiên cứu về sự phát triển con người",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "bm25": [
+            {
+              "book_id": "B_966e9022-6923-4f87-877b-36b8909b9693",
+              "title": "Tìm hiểu con chúng ta",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_9c358089-8835-480a-aff4-4993a60c47a6",
+              "title": "Tiến trình thành nhân",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_d3f3ea12-be05-47b9-899f-2f9c1d83bbe7",
+              "title": "Nghiên cứu về sự phát triển con người",
+              "label": 2,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_966e9022-6923-4f87-877b-36b8909b9693",
+              "title": "Tìm hiểu con chúng ta",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_9c358089-8835-480a-aff4-4993a60c47a6",
+              "title": "Tiến trình thành nhân",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_d2417acb-b655-4fcf-828a-d4eecce2f1e0",
+              "title": "Các học thuyết tâm lý nhân cách",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_d3f3ea12-be05-47b9-899f-2f9c1d83bbe7",
+              "title": "Nghiên cứu về sự phát triển con người",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-010",
+        "form": "descriptive",
+        "relevant_in_pool": 6,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-010",
+            "ndcg_at_10": 0.8861325946263346,
+            "precision_at_5": 0.8,
+            "relevant_in_pool": 6,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-010",
+            "ndcg_at_10": 0.8272197359483109,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 6,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-010",
+            "ndcg_at_10": 0.9276848697681639,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 6,
+            "ranked_count": 28
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_64033ef4-20fb-45e0-93db-67ac57fdfe0d",
+              "title": "Cư Kỉnh",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_67af733c-b8eb-462c-8e32-d22924b8f640",
+              "title": "Dây oan",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "bm25": [
+            {
+              "book_id": "B_64033ef4-20fb-45e0-93db-67ac57fdfe0d",
+              "title": "Cư Kỉnh",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "rrf": []
+        }
+      },
+      {
+        "query_id": "S10-DEV-011",
+        "form": "short",
+        "relevant_in_pool": 2,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-011",
+            "ndcg_at_10": 0.8262346571285599,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 2,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-011",
+            "ndcg_at_10": 0.8262346571285599,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 2,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-011",
+            "ndcg_at_10": 0.8262346571285599,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 2,
+            "ranked_count": 36
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_29702a48-38a9-4bcf-ae0d-5760cd0680f1",
+              "title": "Giáo trình kỹ năng nghề nghiệp: kỹ năng giao tiếp và làm việc nhóm cho sinh viên lĩnh vực công nghệ thông tin",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "bm25": [
+            {
+              "book_id": "B_29702a48-38a9-4bcf-ae0d-5760cd0680f1",
+              "title": "Giáo trình kỹ năng nghề nghiệp: kỹ năng giao tiếp và làm việc nhóm cho sinh viên lĩnh vực công nghệ thông tin",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_29702a48-38a9-4bcf-ae0d-5760cd0680f1",
+              "title": "Giáo trình kỹ năng nghề nghiệp: kỹ năng giao tiếp và làm việc nhóm cho sinh viên lĩnh vực công nghệ thông tin",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-012",
+        "form": "short",
+        "relevant_in_pool": 6,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-012",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 6,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-012",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 6,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-012",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 6,
+            "ranked_count": 31
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [],
+          "bm25": [],
+          "rrf": []
+        }
+      },
+      {
+        "query_id": "S10-DEV-013",
+        "form": "short",
+        "relevant_in_pool": 3,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-013",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-013",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 3,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-013",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 3,
+            "ranked_count": 30
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [],
+          "bm25": [],
+          "rrf": []
+        }
+      },
+      {
+        "query_id": "S10-DEV-014",
+        "form": "short",
+        "relevant_in_pool": 7,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-014",
+            "ndcg_at_10": 0.4031488253002868,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 7,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-014",
+            "ndcg_at_10": 0.9370386613343382,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 7,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-014",
+            "ndcg_at_10": 0.6193514555135591,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 7,
+            "ranked_count": 34
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [],
+          "bm25": [
+            {
+              "book_id": "B_4b120e08-b328-4712-970e-f611c0247772",
+              "title": "Tâm lý học lao động",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_73bddc1b-5c0f-4035-a624-fc3fe558bd95",
+              "title": "Tâm lý học ứng dụng trong nghề nghiệp",
+              "label": 2,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_aca0d387-cf7a-43cb-9025-ece0356b4a01",
+              "title": "Nhà lãnh đạo 360 độ",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_bf1e373d-e132-4380-9c8f-9a20ac64fa8a",
+              "title": "17 nguyên tắc vàng trong làm việc nhóm",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "SLB_B0017",
+              "title": "Đắc nhân tâm",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_4b120e08-b328-4712-970e-f611c0247772",
+              "title": "Tâm lý học lao động",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_73bddc1b-5c0f-4035-a624-fc3fe558bd95",
+              "title": "Tâm lý học ứng dụng trong nghề nghiệp",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_aca0d387-cf7a-43cb-9025-ece0356b4a01",
+              "title": "Nhà lãnh đạo 360 độ",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_bf1e373d-e132-4380-9c8f-9a20ac64fa8a",
+              "title": "17 nguyên tắc vàng trong làm việc nhóm",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "SLB_B0017",
+              "title": "Đắc nhân tâm",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-015",
+        "form": "short",
+        "relevant_in_pool": 2,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-015",
+            "ndcg_at_10": 0.9639404333166532,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 2,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-015",
+            "ndcg_at_10": 0.8262346571285599,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 2,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-015",
+            "ndcg_at_10": 0.9327783893101107,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 2,
+            "ranked_count": 37
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_9f259bba-3657-48b3-8e14-5e29818e7d24",
+              "title": "Trí tuệ Khổng Tử",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "bm25": [],
+          "rrf": []
+        }
+      },
+      {
+        "query_id": "S10-DEV-016",
+        "form": "short",
+        "relevant_in_pool": 1,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-016",
+            "ndcg_at_10": 0.0,
+            "precision_at_5": 0.0,
+            "relevant_in_pool": 1,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-016",
+            "ndcg_at_10": 0.6309297535714575,
+            "precision_at_5": 0.2,
+            "relevant_in_pool": 1,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-016",
+            "ndcg_at_10": 0.0,
+            "precision_at_5": 0.0,
+            "relevant_in_pool": 1,
+            "ranked_count": 35
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [],
+          "bm25": [
+            {
+              "book_id": "B_d17e5ca6-cdf9-4a75-b182-dcee4a547735",
+              "title": "Trí tuệ nhân tạo: Cách tiếp cận hiện đại",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_d17e5ca6-cdf9-4a75-b182-dcee4a547735",
+              "title": "Trí tuệ nhân tạo: Cách tiếp cận hiện đại",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-017",
+        "form": "filtered",
+        "relevant_in_pool": 10,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-017",
+            "ndcg_at_10": 0.5756276600751511,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 10,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-017",
+            "ndcg_at_10": 0.7330368323651852,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 10,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-017",
+            "ndcg_at_10": 0.7167722087045316,
+            "precision_at_5": 0.8,
+            "relevant_in_pool": 10,
+            "ranked_count": 28
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_8d5a1944-2811-4cf6-9afd-052069d6cfa1",
+              "title": "Giáo trình tâm lý học phát triển",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_9662dca8-d351-493c-ae61-d3ddbce63a04",
+              "title": "Giáo trình các lí thuyết phát triển tâm lí người",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_b0806210-6e41-4521-ae5c-dd9c5d8b3a4b",
+              "title": "Săn sóc sự học của con em",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "bm25": [
+            {
+              "book_id": "B_5a0b9aeb-8788-47ab-9045-509cd04bc44d",
+              "title": "Tâm lý gia đình",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_8d5a1944-2811-4cf6-9afd-052069d6cfa1",
+              "title": "Giáo trình tâm lý học phát triển",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_ac2ff3c2-f755-42a0-a25b-0374cab019f0",
+              "title": "Luyện tình cảm",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_b0806210-6e41-4521-ae5c-dd9c5d8b3a4b",
+              "title": "Săn sóc sự học của con em",
+              "label": 2,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_d3f3ea12-be05-47b9-899f-2f9c1d83bbe7",
+              "title": "Nghiên cứu về sự phát triển con người",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_fab8a078-9691-48b6-b005-49649998cd55",
+              "title": "33 câu chuyện với các bà mẹ",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_5a0b9aeb-8788-47ab-9045-509cd04bc44d",
+              "title": "Tâm lý gia đình",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_8d5a1944-2811-4cf6-9afd-052069d6cfa1",
+              "title": "Giáo trình tâm lý học phát triển",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_b0806210-6e41-4521-ae5c-dd9c5d8b3a4b",
+              "title": "Săn sóc sự học của con em",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_d3f3ea12-be05-47b9-899f-2f9c1d83bbe7",
+              "title": "Nghiên cứu về sự phát triển con người",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-018",
+        "form": "filtered",
+        "relevant_in_pool": 23,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-018",
+            "ndcg_at_10": 0.8274994335396115,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 23,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-018",
+            "ndcg_at_10": 0.6116797300036848,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 23,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-018",
+            "ndcg_at_10": 0.7822450419832239,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 23,
+            "ranked_count": 27
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_14555110-4174-4d73-a214-a027bad725b0",
+              "title": "Những ngày vui",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_39fafb79-f843-4956-9819-d1e09a6f0696",
+              "title": "Ngày mới",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_3e421c69-491b-4562-9b6a-e9e6cae64c54",
+              "title": "Cái ve",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_446b0259-9de5-403b-835d-7a479b3a0e71",
+              "title": "Con đường sáng",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_47dbba8f-5f8d-4333-b2a6-63b3be05c214",
+              "title": "Đội mũ lệch",
+              "label": 2,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_5e7bf35a-d1b9-42a4-88f9-c3d22e9594ca",
+              "title": "Gió trăng ngàn",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_64ac9b00-e35a-47a7-b296-197fbaa67f9d",
+              "title": "Thoa",
+              "label": 2,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_64f27e25-5162-4e1e-980b-3928bc47195c",
+              "title": "Hạnh",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+              "title": "Nửa chừng xuân",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_a05863b4-54fc-48a5-883f-826f06cb96e2",
+              "title": "Sợi tóc",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+              "title": "Sống chết mặc bay",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_bd6be029-dae8-47ab-b3bb-2dddb84a23de",
+              "title": "Gánh hàng hoa",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_c77ddf98-34c9-4919-b2ae-88913c294c72",
+              "title": "Tiếng suối reo",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "SLB_B0006",
+              "title": "Đôi lứa xứng đôi (tập truyện ngắn)",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            }
+          ],
+          "bm25": [
+            {
+              "book_id": "B_14555110-4174-4d73-a214-a027bad725b0",
+              "title": "Những ngày vui",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_3e421c69-491b-4562-9b6a-e9e6cae64c54",
+              "title": "Cái ve",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_41ae964b-ed42-4500-8b32-ee622d51d19d",
+              "title": "Đoạn tình",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_446b0259-9de5-403b-835d-7a479b3a0e71",
+              "title": "Con đường sáng",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_47dbba8f-5f8d-4333-b2a6-63b3be05c214",
+              "title": "Đội mũ lệch",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_5e7bf35a-d1b9-42a4-88f9-c3d22e9594ca",
+              "title": "Gió trăng ngàn",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_64f27e25-5162-4e1e-980b-3928bc47195c",
+              "title": "Hạnh",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_9b331911-f500-4ac1-b4a1-aa340e6b40ec",
+              "title": "Thanh Đức",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+              "title": "Nửa chừng xuân",
+              "label": 1,
+              "cause_within_pool": "retrieval"
+            },
+            {
+              "book_id": "B_a05863b4-54fc-48a5-883f-826f06cb96e2",
+              "title": "Sợi tóc",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+              "title": "Sống chết mặc bay",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_bd6be029-dae8-47ab-b3bb-2dddb84a23de",
+              "title": "Gánh hàng hoa",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "SLB_B0006",
+              "title": "Đôi lứa xứng đôi (tập truyện ngắn)",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "rrf": [
+            {
+              "book_id": "B_14555110-4174-4d73-a214-a027bad725b0",
+              "title": "Những ngày vui",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_39fafb79-f843-4956-9819-d1e09a6f0696",
+              "title": "Ngày mới",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_3e421c69-491b-4562-9b6a-e9e6cae64c54",
+              "title": "Cái ve",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_41ae964b-ed42-4500-8b32-ee622d51d19d",
+              "title": "Đoạn tình",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_446b0259-9de5-403b-835d-7a479b3a0e71",
+              "title": "Con đường sáng",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_47dbba8f-5f8d-4333-b2a6-63b3be05c214",
+              "title": "Đội mũ lệch",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_5e7bf35a-d1b9-42a4-88f9-c3d22e9594ca",
+              "title": "Gió trăng ngàn",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_64ac9b00-e35a-47a7-b296-197fbaa67f9d",
+              "title": "Thoa",
+              "label": 2,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+              "title": "Nửa chừng xuân",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_a05863b4-54fc-48a5-883f-826f06cb96e2",
+              "title": "Sợi tóc",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+              "title": "Sống chết mặc bay",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "B_bd6be029-dae8-47ab-b3bb-2dddb84a23de",
+              "title": "Gánh hàng hoa",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            },
+            {
+              "book_id": "SLB_B0006",
+              "title": "Đôi lứa xứng đôi (tập truyện ngắn)",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ]
+        }
+      },
+      {
+        "query_id": "S10-DEV-019",
+        "form": "filtered",
+        "relevant_in_pool": 5,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-019",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 5,
+            "ranked_count": 5
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-019",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 5,
+            "ranked_count": 5
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-019",
+            "ndcg_at_10": 1.0,
+            "precision_at_5": 1.0,
+            "relevant_in_pool": 5,
+            "ranked_count": 5
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [],
+          "bm25": [],
+          "rrf": []
+        }
+      },
+      {
+        "query_id": "S10-DEV-020",
+        "form": "filtered",
+        "relevant_in_pool": 4,
+        "metrics": {
+          "bm25": {
+            "method": "bm25",
+            "query_id": "S10-DEV-020",
+            "ndcg_at_10": 0.9805704719000117,
+            "precision_at_5": 0.8,
+            "relevant_in_pool": 4,
+            "ranked_count": 20
+          },
+          "e5": {
+            "method": "e5",
+            "query_id": "S10-DEV-020",
+            "ndcg_at_10": 0.7952188434988444,
+            "precision_at_5": 0.4,
+            "relevant_in_pool": 4,
+            "ranked_count": 20
+          },
+          "rrf": {
+            "method": "rrf",
+            "query_id": "S10-DEV-020",
+            "ndcg_at_10": 0.9352496949129391,
+            "precision_at_5": 0.6,
+            "relevant_in_pool": 4,
+            "ranked_count": 25
+          }
+        },
+        "relevant_outside_top10": {
+          "e5": [
+            {
+              "book_id": "B_e5fdd2af-666c-4cb8-bd9e-0e02ef3dfedf",
+              "title": "Giải pháp công nghệ IoTs sử dụng kỹ thuật xử lý dữ liệu lớn và trí tuệ nhân tạo cho đô thị thông minh",
+              "label": 1,
+              "cause_within_pool": "ranking"
+            }
+          ],
+          "bm25": [],
+          "rrf": []
+        }
+      }
+    ],
+    "win_tie_loss": {
+      "e5_vs_bm25_ndcg_at_10": {
+        "win": 6,
+        "tie": 6,
+        "loss": 8
+      },
+      "e5_vs_bm25_precision_at_5": {
+        "win": 6,
+        "tie": 10,
+        "loss": 4
+      },
+      "rrf_vs_bm25_ndcg_at_10": {
+        "win": 4,
+        "tie": 11,
+        "loss": 5
+      },
+      "rrf_vs_bm25_precision_at_5": {
+        "win": 3,
+        "tie": 14,
+        "loss": 3
+      },
+      "rrf_vs_e5_ndcg_at_10": {
+        "win": 9,
+        "tie": 6,
+        "loss": 5
+      },
+      "rrf_vs_e5_precision_at_5": {
+        "win": 4,
+        "tie": 13,
+        "loss": 3
+      }
+    },
+    "delta_vs_bm25": {
+      "e5": {
+        "ndcg_at_10": 0.03119763415418031,
+        "precision_at_5": 0.03999999999999998
+      },
+      "rrf": {
+        "ndcg_at_10": 0.015260703798049446,
+        "precision_at_5": 0.02999999999999997
+      }
+    },
+    "by_form": {
+      "descriptive": {
+        "e5": {
+          "ndcg_at_10": 0.8160797508779603,
+          "precision_at_5": 0.44000000000000006
+        },
+        "bm25": {
+          "ndcg_at_10": 0.8320196479466352,
+          "precision_at_5": 0.4
+        },
+        "rrf": {
+          "ndcg_at_10": 0.8389800589134693,
+          "precision_at_5": 0.44000000000000006
+        }
+      },
+      "short": {
+        "e5": {
+          "ndcg_at_10": 0.8700729548604859,
+          "precision_at_5": 0.5333333333333333
+        },
+        "bm25": {
+          "ndcg_at_10": 0.6988873192909167,
+          "precision_at_5": 0.43333333333333335
+        },
+        "rrf": {
+          "ndcg_at_10": 0.7297274169920382,
+          "precision_at_5": 0.43333333333333335
+        }
+      },
+      "filtered": {
+        "e5": {
+          "ndcg_at_10": 0.7849838514669286,
+          "precision_at_5": 0.75
+        },
+        "bm25": {
+          "ndcg_at_10": 0.8459243913786936,
+          "precision_at_5": 0.8
+        },
+        "rrf": {
+          "ndcg_at_10": 0.8585667364001737,
+          "precision_at_5": 0.85
+        }
+      }
+    }
+  }
+}

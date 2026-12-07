@@ -1,0 +1,18 @@
+{
+  "source_sha256": "a6f41e65bfc93bb77e07849284dfbf392b038870175a31c25cffbf2559840b7e",
+  "v2_sha256": "0af1990dbc7148477fe17e22eb6ba8a2510ab66fd9224298b5a709791592b5b8",
+  "diff_sha256": "3fe5fedffe0f13ecf656d1cdf68c477b5ecccd455a3d8ffe9663cd520659fcb0",
+  "utf8_strict": true,
+  "dev_unchanged": true,
+  "test_forms": {
+    "descriptive": 15,
+    "short": 9,
+    "filtered": 6
+  },
+  "changed_ids": [
+    "S10-TEST-007",
+    "S10-TEST-015",
+    "S10-TEST-017",
+    "S10-TEST-026"
+  ]
+}

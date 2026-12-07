@@ -1,0 +1,4495 @@
+{
+  "kind": "test_final_labels",
+  "status": "FINAL_LABELS_WITH_PARTIAL_ADJUDICATION_PROVENANCE",
+  "pool_sha256": "bfe09a66eb7c1d5517a61654f83f5d3662e1f9a4154722d81f2298a3b76ece53",
+  "source_workbook_sha256": "3ad950de91c32eb74b2c32050ad787848d37d42ae866f12e38bf7a52c1fb77a6",
+  "primary_workbook_sha256": "1b387c40ce0fa8d143b71ec2bcf38880ae58585613aec5ef38e59968f4fe4def",
+  "crosscheck_workbook_sha256": "ba8bcaa3c3d5cf2784d74ee841337e67c60c1683271f756088847a38459f8773",
+  "query_dataset_sha256": "0af1990dbc7148477fe17e22eb6ba8a2510ab66fd9224298b5a709791592b5b8",
+  "query_count": 30,
+  "candidate_pairs": 889,
+  "crosscheck_pairs": 187,
+  "disagreement_count": 3,
+  "labels": [
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_090e84c3-4e3a-4baa-b559-b172ba0952b2",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_1b403b41-40d8-40de-a6e9-a538c0a1c971",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_276c5876-6e56-441c-b092-bac558e94638",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_2e1b699e-189a-4087-8417-8f2ca461b59b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_359c9ec1-609a-43cd-be78-91daf4a022d7",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_446b0259-9de5-403b-835d-7a479b3a0e71",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_47d6f1de-5e1c-4acc-99c9-6b098dc719e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_568c55dc-431f-4d40-9946-4836b1fe894d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_6013ee85-3d7c-43d3-bd1d-a9a8d0b10eb9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_6c89d774-46c2-4c68-a98f-e08f50056f33",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_6fa7b11e-a056-4ea0-a20c-bc72c0689ca6",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_75c7f8e4-92c0-4dbb-950e-f0ec4db2441b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_8122a3fe-c94b-4435-90f4-2f03c336eb2b",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_92279d64-9d28-448f-9806-b3637a73150e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_9662dca8-d351-493c-ae61-d3ddbce63a04",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_966e9022-6923-4f87-877b-36b8909b9693",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_a2b939b9-3010-4522-a3a9-0b4ccb22f6a1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_a3d2c5c0-569f-4d79-9762-47714b79e964",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_a3f3d77d-a2da-4540-8189-9d436d0b98cb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_a4097d2b-f4ca-45a2-925e-49a8a8f4f091",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_bad93c10-a2e9-4498-b960-fe9c4707693a",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_c7f38206-06ec-4f9f-b268-a92bcc309710",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_c8399366-defe-4aab-8915-2e91dfbfdeb4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_c88b4f06-6bc5-4a65-ae9b-d5c30f945c4b",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_d068429d-12ca-44af-9390-5e0256956050",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_e456ff95-5309-4a92-8fb6-391cf718f71c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_e9d56e15-5396-4cb6-ada6-aa8680b28f5a",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_ec9d7595-0257-43d5-83cf-15d83d8640b9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_eee09745-32ce-42e0-b563-70f7cc0e97ff",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "B_f8c0b6f2-fb30-40c5-ba90-4bfac6083eaf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "SLB_B0005",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-001",
+      "book_id": "SLB_B0010",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_0254bb4d-a391-42ef-8d41-0045676928c0",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_090e84c3-4e3a-4baa-b559-b172ba0952b2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_094580a0-da33-40e8-a329-fea28e85ef5b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_17788bb6-b25c-4733-9a95-cc7927614e94",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_20c72d6f-fafe-4081-8bf8-f1ec7c58a38e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_276c5876-6e56-441c-b092-bac558e94638",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_2cec1b46-389f-407b-93e7-3c74fc5aff0b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_3a3e93a1-9261-4d76-a201-6a91ace10131",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_3aa3196f-96d6-4c54-be14-2cf50d6ca69d",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_3adaf906-6b43-4844-b8d3-f840ff5ae0cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_48948b37-fece-4cdc-8fff-f66517ebafbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_560b39ef-b2bb-4cfc-851d-e458e0f1bed2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_59ca9c49-368c-493c-8d3c-a33751306bfe",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_5d258049-1a0e-4e70-a3e4-1f6b3d30e2f4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_6c89d774-46c2-4c68-a98f-e08f50056f33",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_6fa7b11e-a056-4ea0-a20c-bc72c0689ca6",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_7bbad463-6b33-41e7-be08-55adea6ebda2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_8a7aa487-a13f-4b86-a693-cbc0dc364020",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_959b945a-3e1e-5ee5-b1b2-996a42939430",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_a3f3d77d-a2da-4540-8189-9d436d0b98cb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_a4097d2b-f4ca-45a2-925e-49a8a8f4f091",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_b226e9c3-30d3-4fcb-9949-a878693b9c73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_c1d6dafd-a2a5-4a1d-8675-25c0ff14ce4a",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_c29b8809-6839-40ee-b518-bb4d6e8f6db7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_c4928027-5988-47ce-8af7-e6dba3aca2aa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_c88b4f06-6bc5-4a65-ae9b-d5c30f945c4b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "B_ffbdf4b2-16b9-4e88-8dc8-6de8da212bcd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "SLB_B0012",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-002",
+      "book_id": "SLB_B0013",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_090e84c3-4e3a-4baa-b559-b172ba0952b2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_091f4ae5-f8c2-4e77-a1c5-454256503179",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_094580a0-da33-40e8-a329-fea28e85ef5b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_0b294557-ff2f-4ea4-b93a-f0771704a4d3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_17788bb6-b25c-4733-9a95-cc7927614e94",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_1fb428bc-f051-4698-9450-1261a28bab8f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_20c72d6f-fafe-4081-8bf8-f1ec7c58a38e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_27407313-6996-5bb9-8fd9-6c6863a26fc9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_3a3e93a1-9261-4d76-a201-6a91ace10131",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_3eb6e624-74f3-48eb-b2db-51dcb124944a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_41ae964b-ed42-4500-8b32-ee622d51d19d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_47d6f1de-5e1c-4acc-99c9-6b098dc719e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_568c55dc-431f-4d40-9946-4836b1fe894d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_64033ef4-20fb-45e0-93db-67ac57fdfe0d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_77397d8e-5f8c-5a1c-a6e3-6eab093fd613",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_7a945e2e-8a3d-493f-9b41-d8991dd15802",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_8972fc5a-48d6-4212-807a-0b980aa5b096",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_8b67998d-2325-4384-ace6-543986fa5159",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_966e9022-6923-4f87-877b-36b8909b9693",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_a05863b4-54fc-48a5-883f-826f06cb96e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_a4e1870a-147e-4ae2-9897-056f76e6fd66",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_b1e08017-4852-4c85-b64c-6fffc0455d70",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_b7db132d-5754-49e1-8ea3-fb5733fc1fb1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_b8b37d3c-d44d-4d5e-a627-7aa675a0daee",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_c29b8809-6839-40ee-b518-bb4d6e8f6db7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_ca966f77-62fc-4369-885f-c6922d41b360",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_cdd4a3dc-ce1b-4840-b9ee-3344862da924",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_e1624f25-bcba-43db-83bf-cd6fb9cd4e30",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_ee99a087-bcb8-48e4-9ac1-d6d411dec73b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-003",
+      "book_id": "B_f8eaad8a-724f-4583-9872-64adb410a757",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_04a3f5c9-92fd-51e3-8520-4b9d475d4298",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_0b39e27a-5c38-5f87-a0bb-291d678e1214",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_27407313-6996-5bb9-8fd9-6c6863a26fc9",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_29702a48-38a9-4bcf-ae0d-5760cd0680f1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_2e1b699e-189a-4087-8417-8f2ca461b59b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_33676d9f-48db-46a7-9814-ccf35fda8caa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_3adaf906-6b43-4844-b8d3-f840ff5ae0cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_41bdc2e1-ad03-4e27-9a43-f30a642bef31",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_4ea2e3d8-fc88-4278-97c4-59cd9969adbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_5a0b9aeb-8788-47ab-9045-509cd04bc44d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_6013ee85-3d7c-43d3-bd1d-a9a8d0b10eb9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_67c206ca-dad0-42ad-a9a9-aa625ab36d29",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_76d3a2a1-5e0a-507a-924f-ecb87b968429",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_77397d8e-5f8c-5a1c-a6e3-6eab093fd613",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_8f07c9f5-d120-41a9-8336-ed81d4c77528",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_959b945a-3e1e-5ee5-b1b2-996a42939430",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_97fca1c6-5a00-4ee3-bd23-3426084171e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_9bd96c05-d248-4295-8414-4d19bc8eea6b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_9c358089-8835-480a-aff4-4993a60c47a6",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_9f259bba-3657-48b3-8e14-5e29818e7d24",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_a1fcae75-0d85-4875-b080-8a6353ec8cbf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_a478d293-fd2f-4ee4-8c37-8e22a1cfb7e5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_b226e9c3-30d3-4fcb-9949-a878693b9c73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_b7ce0d07-d867-49f2-8ae1-46fac9d650cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_bdf43a62-b008-407d-b5ec-753abb2a5a6a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_c07b3024-4afb-5d72-9d70-a98c0a385954",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_c20df173-400a-48af-a440-00d54d589a17",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_d17e5ca6-cdf9-4a75-b182-dcee4a547735",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_e5fdd2af-666c-4cb8-bd9e-0e02ef3dfedf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-004",
+      "book_id": "B_ff23eed1-7326-43d7-9be8-69239d32adcb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_02cb9aa1-03fc-4ddf-bbd6-e6f4d50add2b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_04a3f5c9-92fd-51e3-8520-4b9d475d4298",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_0b39e27a-5c38-5f87-a0bb-291d678e1214",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_29702a48-38a9-4bcf-ae0d-5760cd0680f1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_31eb8d83-e50f-4e59-898d-f0477adc8047",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_36b89aca-1443-4a81-984a-7f616c224dc7",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_3adaf906-6b43-4844-b8d3-f840ff5ae0cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_41bdc2e1-ad03-4e27-9a43-f30a642bef31",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_47d6f1de-5e1c-4acc-99c9-6b098dc719e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_4ea2e3d8-fc88-4278-97c4-59cd9969adbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_5607b002-87ca-4d54-9ce2-fef192df47fa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_587aac00-e538-4905-a78b-b6d57617c085",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_6013ee85-3d7c-43d3-bd1d-a9a8d0b10eb9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_67c206ca-dad0-42ad-a9a9-aa625ab36d29",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_6a61003e-47dd-4f27-a27a-983716fdbedd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_77397d8e-5f8c-5a1c-a6e3-6eab093fd613",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_859f7abf-07e8-4e07-9480-5630bc9d923d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_8a7aa487-a13f-4b86-a693-cbc0dc364020",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_959b945a-3e1e-5ee5-b1b2-996a42939430",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_97fca1c6-5a00-4ee3-bd23-3426084171e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_a1fcae75-0d85-4875-b080-8a6353ec8cbf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_a478d293-fd2f-4ee4-8c37-8e22a1cfb7e5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_bdf43a62-b008-407d-b5ec-753abb2a5a6a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_bf1e373d-e132-4380-9c8f-9a20ac64fa8a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_c07b3024-4afb-5d72-9d70-a98c0a385954",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_d17e5ca6-cdf9-4a75-b182-dcee4a547735",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_e5fdd2af-666c-4cb8-bd9e-0e02ef3dfedf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "B_efae0ad7-e8af-4609-8990-f9a5edfd38ff",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "SLB_B0017",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-005",
+      "book_id": "SLB_B0020",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_04a3f5c9-92fd-51e3-8520-4b9d475d4298",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_0b39e27a-5c38-5f87-a0bb-291d678e1214",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_145f2ed9-f02b-4152-9e43-d5fd167d8748",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_27407313-6996-5bb9-8fd9-6c6863a26fc9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_31eb8d83-e50f-4e59-898d-f0477adc8047",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_3adaf906-6b43-4844-b8d3-f840ff5ae0cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_41bdc2e1-ad03-4e27-9a43-f30a642bef31",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_4ea2e3d8-fc88-4278-97c4-59cd9969adbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_4eea12fb-aa7e-4ff9-8a6f-1d906a36b0b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_560b39ef-b2bb-4cfc-851d-e458e0f1bed2",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_587aac00-e538-4905-a78b-b6d57617c085",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_6013ee85-3d7c-43d3-bd1d-a9a8d0b10eb9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_67c206ca-dad0-42ad-a9a9-aa625ab36d29",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_8f07c9f5-d120-41a9-8336-ed81d4c77528",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_97fca1c6-5a00-4ee3-bd23-3426084171e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_9afda809-af56-58b6-b4c1-bc5138e1b941",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_9bd96c05-d248-4295-8414-4d19bc8eea6b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_a478d293-fd2f-4ee4-8c37-8e22a1cfb7e5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_ac2ff3c2-f755-42a0-a25b-0374cab019f0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_b7ce0d07-d867-49f2-8ae1-46fac9d650cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_bdf43a62-b008-407d-b5ec-753abb2a5a6a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_c07b3024-4afb-5d72-9d70-a98c0a385954",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_c6974e69-49b2-493a-93ea-21058983417a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_d17e5ca6-cdf9-4a75-b182-dcee4a547735",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-006",
+      "book_id": "B_e5fdd2af-666c-4cb8-bd9e-0e02ef3dfedf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_0b39e27a-5c38-5f87-a0bb-291d678e1214",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_145f2ed9-f02b-4152-9e43-d5fd167d8748",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_27407313-6996-5bb9-8fd9-6c6863a26fc9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_2a5f1211-d281-4348-9e8a-0e5d7c45b79a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_33676d9f-48db-46a7-9814-ccf35fda8caa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_36b89aca-1443-4a81-984a-7f616c224dc7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_3adaf906-6b43-4844-b8d3-f840ff5ae0cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_41bdc2e1-ad03-4e27-9a43-f30a642bef31",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_4ea2e3d8-fc88-4278-97c4-59cd9969adbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_6013ee85-3d7c-43d3-bd1d-a9a8d0b10eb9",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_67c206ca-dad0-42ad-a9a9-aa625ab36d29",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_73bddc1b-5c0f-4035-a624-fc3fe558bd95",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_8122a3fe-c94b-4435-90f4-2f03c336eb2b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_8972fc5a-48d6-4212-807a-0b980aa5b096",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_8f07c9f5-d120-41a9-8336-ed81d4c77528",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_97fca1c6-5a00-4ee3-bd23-3426084171e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_9bd96c05-d248-4295-8414-4d19bc8eea6b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_a1fcae75-0d85-4875-b080-8a6353ec8cbf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_a478d293-fd2f-4ee4-8c37-8e22a1cfb7e5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_b7ce0d07-d867-49f2-8ae1-46fac9d650cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_bdf43a62-b008-407d-b5ec-753abb2a5a6a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_c07b3024-4afb-5d72-9d70-a98c0a385954",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_c6974e69-49b2-493a-93ea-21058983417a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_ca5c968c-a416-4af6-85a0-241adebbbcab",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_d17e5ca6-cdf9-4a75-b182-dcee4a547735",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_df9f7669-1b89-42fa-9c3e-4de426566166",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_e5fdd2af-666c-4cb8-bd9e-0e02ef3dfedf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "B_f8eaad8a-724f-4583-9872-64adb410a757",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "SLB_B0018",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-007",
+      "book_id": "SLB_B0019",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_040e8144-75a8-4464-9048-6033ad3ac1b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_094580a0-da33-40e8-a329-fea28e85ef5b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_09b842ab-d398-48ed-9bbd-10a519f8ffc3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_145f2ed9-f02b-4152-9e43-d5fd167d8748",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_1b403b41-40d8-40de-a6e9-a538c0a1c971",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_2316104b-dcbe-492c-a99e-79fdead63b63",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_359c9ec1-609a-43cd-be78-91daf4a022d7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_3a3e93a1-9261-4d76-a201-6a91ace10131",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_3adaf906-6b43-4844-b8d3-f840ff5ae0cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_3eb6e624-74f3-48eb-b2db-51dcb124944a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_406f09c7-d6cd-444c-9762-e5e5de66aabb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_41e6dd15-7561-47f9-9145-8552a6e13456",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_42155da7-3828-46bf-97c2-ef572eb233d0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_4631e319-5136-44bd-91de-b707e681730d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_48948b37-fece-4cdc-8fff-f66517ebafbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_587aac00-e538-4905-a78b-b6d57617c085",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_5d258049-1a0e-4e70-a3e4-1f6b3d30e2f4",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_644f912f-35ed-4a31-8718-cd3ce1311608",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_6fa7b11e-a056-4ea0-a20c-bc72c0689ca6",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_8c4af470-4b1b-4690-a652-6a3764ba6428",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_966e9022-6923-4f87-877b-36b8909b9693",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_a1fcae75-0d85-4875-b080-8a6353ec8cbf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_a3d2c5c0-569f-4d79-9762-47714b79e964",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_b1e08017-4852-4c85-b64c-6fffc0455d70",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_b226e9c3-30d3-4fcb-9949-a878693b9c73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_bec89c3c-b6c8-4c9c-8c72-7b82fb93c970",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_c1d6dafd-a2a5-4a1d-8675-25c0ff14ce4a",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_c29b8809-6839-40ee-b518-bb4d6e8f6db7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_c675ad22-711d-46f3-b6f5-56b0c6b0824a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_c8399366-defe-4aab-8915-2e91dfbfdeb4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_e456ff95-5309-4a92-8fb6-391cf718f71c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_e84c2c42-fb20-479a-83f6-19d2c841cc6f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_fbdbf3f2-0b27-4612-83ca-1e9acfd9bbf0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_fe82477e-ca89-4f71-a50a-0d51de7ae45e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-008",
+      "book_id": "B_ffbdf4b2-16b9-4e88-8dc8-6de8da212bcd",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_004b82b3-a444-44ed-8146-a46247021c5e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_0b294557-ff2f-4ea4-b93a-f0771704a4d3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_10b9db0f-3d23-48a8-8195-49ac4c7c2aba",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_27407313-6996-5bb9-8fd9-6c6863a26fc9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_360df0ab-cd01-4423-8dc3-a3d0658517bc",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_3aa3196f-96d6-4c54-be14-2cf50d6ca69d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_41e6dd15-7561-47f9-9145-8552a6e13456",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_4631e319-5136-44bd-91de-b707e681730d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_4efd32d4-c955-4d9f-a617-f7636c7f08bf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_5e7bf35a-d1b9-42a4-88f9-c3d22e9594ca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_63304964-eada-4cd8-abb7-46b5d9c7d20c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_71105ea4-fea8-4f5f-a7b8-48227bd0e7e3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_7244b590-c5a7-4ca7-8c41-629a4b63ffec",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_7344b6e0-ef30-4a98-8743-86aee17bac40",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_79d77e14-5a64-4830-ba31-ff058313c002",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_88f2988f-7cde-4954-844e-5d0664609651",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_ac7c393b-ea29-4026-bdae-afe148374d71",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_af235487-79e3-4095-be42-28556c6dc3b0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_c29b8809-6839-40ee-b518-bb4d6e8f6db7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_c43b1475-0093-4151-8738-60886042491f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_c4928027-5988-47ce-8af7-e6dba3aca2aa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_c4eb5f32-6546-4a51-b980-4a1e88dea0f6",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_e8c21323-6b46-45d0-9b5b-90226e61f8bb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_eee09745-32ce-42e0-b563-70f7cc0e97ff",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "B_fca90f42-09cf-4c20-a0f5-914858a6fda9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "SLB_B0002",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "SLB_B0003",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "SLB_B0004",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "SLB_B0008",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "SLB_B0009",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "SLB_B0014",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-009",
+      "book_id": "SLB_B0016",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_02cb9aa1-03fc-4ddf-bbd6-e6f4d50add2b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_040e8144-75a8-4464-9048-6033ad3ac1b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_071590ec-d155-4878-bffc-e0e24c905eca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_090e84c3-4e3a-4baa-b559-b172ba0952b2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_1b403b41-40d8-40de-a6e9-a538c0a1c971",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_276c5876-6e56-441c-b092-bac558e94638",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_368e8df4-3aee-4092-81ab-0c8d222447dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_3aa3196f-96d6-4c54-be14-2cf50d6ca69d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_3adaf906-6b43-4844-b8d3-f840ff5ae0cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_47d6f1de-5e1c-4acc-99c9-6b098dc719e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_4efd32d4-c955-4d9f-a617-f7636c7f08bf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_560b39ef-b2bb-4cfc-851d-e458e0f1bed2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_59ca9c49-368c-493c-8d3c-a33751306bfe",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_5fd5fbc5-2f06-4362-b6d0-eea38da88f98",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_6c89d774-46c2-4c68-a98f-e08f50056f33",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_8a7aa487-a13f-4b86-a693-cbc0dc364020",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_a3d2c5c0-569f-4d79-9762-47714b79e964",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_b81e5eb4-860c-4541-b636-34c7706717dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_bec89c3c-b6c8-4c9c-8c72-7b82fb93c970",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_c43b1475-0093-4151-8738-60886042491f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_c675ad22-711d-46f3-b6f5-56b0c6b0824a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_c88b4f06-6bc5-4a65-ae9b-d5c30f945c4b",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_ca966f77-62fc-4369-885f-c6922d41b360",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_d2417acb-b655-4fcf-828a-d4eecce2f1e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_e1624f25-bcba-43db-83bf-cd6fb9cd4e30",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_e8c21323-6b46-45d0-9b5b-90226e61f8bb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_ecaf98b7-9c95-4d5f-a461-19db5da75e73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_f1cf76e5-9368-440a-9a44-9b7d01151db7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_f31d2e7e-5b86-4dff-a213-8f1983eab026",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_f8266356-2210-492f-82b0-6f17b2ac0292",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "B_fbdbf3f2-0b27-4612-83ca-1e9acfd9bbf0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "SLB_B0007",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-010",
+      "book_id": "SLB_B0017",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_04a3f5c9-92fd-51e3-8520-4b9d475d4298",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_0a477c89-efad-4ccf-805a-6ff8c8f7a7b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_0caebad1-2fdc-4982-b7be-309c3339268c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_23e41d73-849b-4188-93e7-9eb84f018a94",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_27407313-6996-5bb9-8fd9-6c6863a26fc9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_282e8dd6-97aa-4024-9663-71d74edfed8c",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_33676d9f-48db-46a7-9814-ccf35fda8caa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_359c9ec1-609a-43cd-be78-91daf4a022d7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_368e8df4-3aee-4092-81ab-0c8d222447dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_37ba57a2-524f-47d9-9a4c-59de8a891b01",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_47d6f1de-5e1c-4acc-99c9-6b098dc719e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_4b120e08-b328-4712-970e-f611c0247772",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_4ea2e3d8-fc88-4278-97c4-59cd9969adbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_4eea12fb-aa7e-4ff9-8a6f-1d906a36b0b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_5607b002-87ca-4d54-9ce2-fef192df47fa",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_57d7a73e-5415-43b0-9d14-ec3cdbddb243",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_5a0b9aeb-8788-47ab-9045-509cd04bc44d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_6013ee85-3d7c-43d3-bd1d-a9a8d0b10eb9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_682b4da7-dcd4-4ab9-bb5b-8f93ba5f9ebd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_7344b6e0-ef30-4a98-8743-86aee17bac40",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_73bddc1b-5c0f-4035-a624-fc3fe558bd95",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_92279d64-9d28-448f-9806-b3637a73150e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_97fca1c6-5a00-4ee3-bd23-3426084171e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_a040879f-9590-4623-8bb7-a3fba7ab04d5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_a2c727cd-d08f-4510-835c-bc32354b6bae",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_a3f3d77d-a2da-4540-8189-9d436d0b98cb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_a478d293-fd2f-4ee4-8c37-8e22a1cfb7e5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_c4928027-5988-47ce-8af7-e6dba3aca2aa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_dac02bdd-7b6d-4a1b-b173-0f024a2328e7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_efae0ad7-e8af-4609-8990-f9a5edfd38ff",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "B_f8266356-2210-492f-82b0-6f17b2ac0292",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "SLB_B0008",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "SLB_B0009",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "SLB_B0011",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-011",
+      "book_id": "SLB_B0017",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_02cb9aa1-03fc-4ddf-bbd6-e6f4d50add2b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_071590ec-d155-4878-bffc-e0e24c905eca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_1695a458-ee3d-5f8d-9dee-cd6221ec4091",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_1b403b41-40d8-40de-a6e9-a538c0a1c971",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_2316104b-dcbe-492c-a99e-79fdead63b63",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_29702a48-38a9-4bcf-ae0d-5760cd0680f1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_2e1b699e-189a-4087-8417-8f2ca461b59b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_3191cdd4-5113-4c4a-bb52-ba1369e85cb5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_33676d9f-48db-46a7-9814-ccf35fda8caa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_359c9ec1-609a-43cd-be78-91daf4a022d7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_3eb6e624-74f3-48eb-b2db-51dcb124944a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_446b0259-9de5-403b-835d-7a479b3a0e71",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_4fadfede-84dd-4e7f-b0d5-10f1b8e37564",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_5607b002-87ca-4d54-9ce2-fef192df47fa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_568c55dc-431f-4d40-9946-4836b1fe894d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_577e49c7-fd61-502f-a0a9-50f30940316f",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_57d7a73e-5415-43b0-9d14-ec3cdbddb243",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_5cc8e6ec-ac3c-4172-ba2a-c318cdf8a905",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_5fd5fbc5-2f06-4362-b6d0-eea38da88f98",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_64f27e25-5162-4e1e-980b-3928bc47195c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_76d3a2a1-5e0a-507a-924f-ecb87b968429",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_8122a3fe-c94b-4435-90f4-2f03c336eb2b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_8b67998d-2325-4384-ace6-543986fa5159",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_8d5a1944-2811-4cf6-9afd-052069d6cfa1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_9c358089-8835-480a-aff4-4993a60c47a6",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_9c689ac7-f38f-4aaf-b3ff-bc4b12b4c5be",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_a040879f-9590-4623-8bb7-a3fba7ab04d5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_a5babaa1-3bd1-4832-8c1f-cfb6bbd7086a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_a7c885a8-647e-404b-818b-3a1d00a0dc3a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_d17e5ca6-cdf9-4a75-b182-dcee4a547735",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_f8c0b6f2-fb30-40c5-ba90-4bfac6083eaf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_fd69b40e-c689-434e-a3e0-18fb751b77f0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "B_fd813f3f-fd53-4ea7-9b83-4c3c1c6da8a4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-012",
+      "book_id": "SLB_B0019",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_064f82b2-38ca-4c0a-9344-2dad0f519888",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_1d3878a4-b385-419b-b2ff-0256340a610d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_1fb428bc-f051-4698-9450-1261a28bab8f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_2316104b-dcbe-492c-a99e-79fdead63b63",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_28850112-31ca-4d3a-9c18-1fbecfd64e3e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_2e1b699e-189a-4087-8417-8f2ca461b59b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_359c9ec1-609a-43cd-be78-91daf4a022d7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_3eb86ed2-f14d-4ed1-8318-2dc47333366c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_42155da7-3828-46bf-97c2-ef572eb233d0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_42a282f4-cb6c-40d7-936b-b558e37f833b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_4eea12fb-aa7e-4ff9-8a6f-1d906a36b0b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_51918731-48ae-4e88-b668-84b9f25d639a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_5cc8e6ec-ac3c-4172-ba2a-c318cdf8a905",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_71105ea4-fea8-4f5f-a7b8-48227bd0e7e3",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_7a945e2e-8a3d-493f-9b41-d8991dd15802",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_7cdacc51-d49d-49c1-a8d3-997e2350ea48",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_892bd46c-3864-4e62-9a80-a9ac955c2de8",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_8b67998d-2325-4384-ace6-543986fa5159",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_9b31bdee-6bd6-4ca2-b4dc-60b1ca5532d3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_a2b939b9-3010-4522-a3a9-0b4ccb22f6a1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_aeee1e7d-65c7-467c-bd25-f00204c43e8d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_b1e08017-4852-4c85-b64c-6fffc0455d70",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_b3795bc8-a1c8-4900-941e-eefdb758bb66",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_bcb8e4d6-1805-4975-bc5a-41c25d00d725",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_bd6be029-dae8-47ab-b3bb-2dddb84a23de",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_c29b8809-6839-40ee-b518-bb4d6e8f6db7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_c8399366-defe-4aab-8915-2e91dfbfdeb4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_d2417acb-b655-4fcf-828a-d4eecce2f1e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_e0555cbf-b347-4cb0-bcb3-4da25ee7fe2f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_efae0ad7-e8af-4609-8990-f9a5edfd38ff",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "B_f8266356-2210-492f-82b0-6f17b2ac0292",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "SLB_B0001",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-013",
+      "book_id": "SLB_B0005",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_004b82b3-a444-44ed-8146-a46247021c5e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_04a3f5c9-92fd-51e3-8520-4b9d475d4298",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_071590ec-d155-4878-bffc-e0e24c905eca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_091f4ae5-f8c2-4e77-a1c5-454256503179",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_0dd3e264-f3c1-47a1-baa9-8cafeba7f67b",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_0f27dbd0-771e-4729-8c4b-0b1c8204ae16",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_2044ec79-ac9a-423a-955d-95d903638f53",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_2e1b699e-189a-4087-8417-8f2ca461b59b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_31eb8d83-e50f-4e59-898d-f0477adc8047",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_360df0ab-cd01-4423-8dc3-a3d0658517bc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_3aa3196f-96d6-4c54-be14-2cf50d6ca69d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_41bdc2e1-ad03-4e27-9a43-f30a642bef31",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_47d6f1de-5e1c-4acc-99c9-6b098dc719e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_4b120e08-b328-4712-970e-f611c0247772",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_59ca9c49-368c-493c-8d3c-a33751306bfe",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_5d258049-1a0e-4e70-a3e4-1f6b3d30e2f4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_5fd5fbc5-2f06-4362-b6d0-eea38da88f98",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_7124c039-6217-4bb0-aa2f-25f9ecb578d4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_8b67998d-2325-4384-ace6-543986fa5159",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_97fca1c6-5a00-4ee3-bd23-3426084171e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_a040879f-9590-4623-8bb7-a3fba7ab04d5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_b81e5eb4-860c-4541-b636-34c7706717dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_bcb8e4d6-1805-4975-bc5a-41c25d00d725",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_bf1e373d-e132-4380-9c8f-9a20ac64fa8a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_c4928027-5988-47ce-8af7-e6dba3aca2aa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_c8399366-defe-4aab-8915-2e91dfbfdeb4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_ca5c968c-a416-4af6-85a0-241adebbbcab",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_d068429d-12ca-44af-9390-5e0256956050",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_d15d4d77-c7f2-43e0-bdb3-ffde17a1b940",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_ec9d7595-0257-43d5-83cf-15d83d8640b9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_f8c0b6f2-fb30-40c5-ba90-4bfac6083eaf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_fab8a078-9691-48b6-b005-49649998cd55",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_fd813f3f-fd53-4ea7-9b83-4c3c1c6da8a4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "B_ff23eed1-7326-43d7-9be8-69239d32adcb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-014",
+      "book_id": "SLB_B0013",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_04a3f5c9-92fd-51e3-8520-4b9d475d4298",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_0c8bff0b-df2b-48b2-bcdf-36a78a441e85",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_0dd3e264-f3c1-47a1-baa9-8cafeba7f67b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_0f6e01de-698a-4836-aea8-aa7b52d5ccec",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_10b9db0f-3d23-48a8-8195-49ac4c7c2aba",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_116345c1-faa2-4c62-aa42-1d512315ed0b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_1d3878a4-b385-419b-b2ff-0256340a610d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_2a5f1211-d281-4348-9e8a-0e5d7c45b79a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_41bdc2e1-ad03-4e27-9a43-f30a642bef31",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_4ea2e3d8-fc88-4278-97c4-59cd9969adbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_4eea12fb-aa7e-4ff9-8a6f-1d906a36b0b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_5a0b9aeb-8788-47ab-9045-509cd04bc44d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_5fd5fbc5-2f06-4362-b6d0-eea38da88f98",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_6013ee85-3d7c-43d3-bd1d-a9a8d0b10eb9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_6352c457-c7bd-4995-b6cc-b32504b9b16a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_67af733c-b8eb-462c-8e32-d22924b8f640",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_6a61003e-47dd-4f27-a27a-983716fdbedd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_859f7abf-07e8-4e07-9480-5630bc9d923d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_92279d64-9d28-448f-9806-b3637a73150e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_97fca1c6-5a00-4ee3-bd23-3426084171e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_9c358089-8835-480a-aff4-4993a60c47a6",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_a040879f-9590-4623-8bb7-a3fba7ab04d5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_a2c727cd-d08f-4510-835c-bc32354b6bae",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_a478d293-fd2f-4ee4-8c37-8e22a1cfb7e5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_a7a0b412-52d2-46e9-8b8b-5f93764f5a16",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_ac2ff3c2-f755-42a0-a25b-0374cab019f0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_b1e08017-4852-4c85-b64c-6fffc0455d70",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_b7ce0d07-d867-49f2-8ae1-46fac9d650cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_d3f3ea12-be05-47b9-899f-2f9c1d83bbe7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_d960e70f-7539-43fc-a10c-3f9ca1d315c2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_df9f7669-1b89-42fa-9c3e-4de426566166",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_efae0ad7-e8af-4609-8990-f9a5edfd38ff",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_f0144600-1833-4a36-83b5-68b19a20099c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_fab8a078-9691-48b6-b005-49649998cd55",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "B_fca90f42-09cf-4c20-a0f5-914858a6fda9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "SLB_B0017",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-015",
+      "book_id": "SLB_B0018",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_0254bb4d-a391-42ef-8d41-0045676928c0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_090e84c3-4e3a-4baa-b559-b172ba0952b2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_17788bb6-b25c-4733-9a95-cc7927614e94",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_20c72d6f-fafe-4081-8bf8-f1ec7c58a38e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_276c5876-6e56-441c-b092-bac558e94638",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_446b0259-9de5-403b-835d-7a479b3a0e71",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_568c55dc-431f-4d40-9946-4836b1fe894d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_58d5554a-227c-42e4-9a9f-f765f9236359",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_5e7bf35a-d1b9-42a4-88f9-c3d22e9594ca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_6c89d774-46c2-4c68-a98f-e08f50056f33",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_779312f6-f212-4010-9e22-11d6d8b1a80b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_7a945e2e-8a3d-493f-9b41-d8991dd15802",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_8972fc5a-48d6-4212-807a-0b980aa5b096",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_8a7aa487-a13f-4b86-a693-cbc0dc364020",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_9b31bdee-6bd6-4ca2-b4dc-60b1ca5532d3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_a4097d2b-f4ca-45a2-925e-49a8a8f4f091",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_ae7e3e57-3ab0-456d-a008-402fbf33359b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_b81e5eb4-860c-4541-b636-34c7706717dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_c29b8809-6839-40ee-b518-bb4d6e8f6db7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_c4928027-5988-47ce-8af7-e6dba3aca2aa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_c675ad22-711d-46f3-b6f5-56b0c6b0824a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_ca5c968c-a416-4af6-85a0-241adebbbcab",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_ca966f77-62fc-4369-885f-c6922d41b360",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_ecaf98b7-9c95-4d5f-a461-19db5da75e73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_f0f9faee-6b65-48d7-9428-19aea98544c3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_f31d2e7e-5b86-4dff-a213-8f1983eab026",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_f8eaad8a-724f-4583-9872-64adb410a757",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_fe82477e-ca89-4f71-a50a-0d51de7ae45e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "B_ff23eed1-7326-43d7-9be8-69239d32adcb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "SLB_B0005",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "SLB_B0014",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-016",
+      "book_id": "SLB_B0015",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_09b842ab-d398-48ed-9bbd-10a519f8ffc3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_09d51271-7c78-47b2-9df4-3eefab5a50af",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_0b294557-ff2f-4ea4-b93a-f0771704a4d3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_17788bb6-b25c-4733-9a95-cc7927614e94",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_235d5c08-2853-4251-b96a-6624f9cca0bb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_33676d9f-48db-46a7-9814-ccf35fda8caa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_360df0ab-cd01-4423-8dc3-a3d0658517bc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_368e8df4-3aee-4092-81ab-0c8d222447dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_560b39ef-b2bb-4cfc-851d-e458e0f1bed2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_5e7bf35a-d1b9-42a4-88f9-c3d22e9594ca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_639219b7-eb9c-49be-b21a-08259245516b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_64033ef4-20fb-45e0-93db-67ac57fdfe0d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_644f912f-35ed-4a31-8718-cd3ce1311608",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_64ac9b00-e35a-47a7-b296-197fbaa67f9d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_67c206ca-dad0-42ad-a9a9-aa625ab36d29",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_6fa7b11e-a056-4ea0-a20c-bc72c0689ca6",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_7124c039-6217-4bb0-aa2f-25f9ecb578d4",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_753970d9-0b2f-43b9-90aa-36f52e68d4c2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_88f2988f-7cde-4954-844e-5d0664609651",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_8dede192-59bd-439b-b07b-d3daad85d135",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_95fcebaf-5ecf-423e-9118-93c79920f7ed",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_9c689ac7-f38f-4aaf-b3ff-bc4b12b4c5be",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_9f259bba-3657-48b3-8e14-5e29818e7d24",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_a2b939b9-3010-4522-a3a9-0b4ccb22f6a1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_aeee1e7d-65c7-467c-bd25-f00204c43e8d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_c29b8809-6839-40ee-b518-bb4d6e8f6db7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_c6974e69-49b2-493a-93ea-21058983417a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_f0144600-1833-4a36-83b5-68b19a20099c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "B_ff23eed1-7326-43d7-9be8-69239d32adcb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "SLB_B0013",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-017",
+      "book_id": "SLB_B0014",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_004b82b3-a444-44ed-8146-a46247021c5e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_02cb9aa1-03fc-4ddf-bbd6-e6f4d50add2b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_094580a0-da33-40e8-a329-fea28e85ef5b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_0c8bff0b-df2b-48b2-bcdf-36a78a441e85",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_276c5876-6e56-441c-b092-bac558e94638",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_2cec1b46-389f-407b-93e7-3c74fc5aff0b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_359c9ec1-609a-43cd-be78-91daf4a022d7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_360df0ab-cd01-4423-8dc3-a3d0658517bc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_3a3e93a1-9261-4d76-a201-6a91ace10131",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_3eb6e624-74f3-48eb-b2db-51dcb124944a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_47d6f1de-5e1c-4acc-99c9-6b098dc719e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_51918731-48ae-4e88-b668-84b9f25d639a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_548c49c8-b479-49e9-9ad8-72f57a0e27ad",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_63304964-eada-4cd8-abb7-46b5d9c7d20c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_7dc0e908-e979-5a7f-a275-06ba11937df3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_7e6ca824-d224-54bb-a3be-bab2a061c78f",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_95c15eb3-07a4-4053-b8d5-96cf0e65d6c9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_a3d2c5c0-569f-4d79-9762-47714b79e964",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_a4097d2b-f4ca-45a2-925e-49a8a8f4f091",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_b099451b-901c-4879-8e39-bbf3c78b5c7e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_b81e5eb4-860c-4541-b636-34c7706717dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_b8cea61e-d73f-41cf-b708-eedfabdc6d31",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_c675ad22-711d-46f3-b6f5-56b0c6b0824a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_c77ddf98-34c9-4919-b2ae-88913c294c72",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_c88b4f06-6bc5-4a65-ae9b-d5c30f945c4b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_e456ff95-5309-4a92-8fb6-391cf718f71c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_e8c21323-6b46-45d0-9b5b-90226e61f8bb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_e9d56e15-5396-4cb6-ada6-aa8680b28f5a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_ecaf98b7-9c95-4d5f-a461-19db5da75e73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "B_ff23eed1-7326-43d7-9be8-69239d32adcb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "SLB_B0014",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-018",
+      "book_id": "SLB_B0015",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_004b82b3-a444-44ed-8146-a46247021c5e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_014c6234-d7d2-4e57-9877-e72f367b85b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_0254bb4d-a391-42ef-8d41-0045676928c0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_02cb9aa1-03fc-4ddf-bbd6-e6f4d50add2b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_0b294557-ff2f-4ea4-b93a-f0771704a4d3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_0b39e27a-5c38-5f87-a0bb-291d678e1214",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_1695a458-ee3d-5f8d-9dee-cd6221ec4091",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_1fb428bc-f051-4698-9450-1261a28bab8f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_200a6300-6732-530a-b9c3-5d0af8e60648",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_27407313-6996-5bb9-8fd9-6c6863a26fc9",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_36b89aca-1443-4a81-984a-7f616c224dc7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_3aa3196f-96d6-4c54-be14-2cf50d6ca69d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_41bdc2e1-ad03-4e27-9a43-f30a642bef31",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_4fadfede-84dd-4e7f-b0d5-10f1b8e37564",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_587aac00-e538-4905-a78b-b6d57617c085",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_67c206ca-dad0-42ad-a9a9-aa625ab36d29",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_6a61003e-47dd-4f27-a27a-983716fdbedd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_6f630b78-6448-5462-b2d2-d293bae72c8f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_73bddc1b-5c0f-4035-a624-fc3fe558bd95",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_76d3a2a1-5e0a-507a-924f-ecb87b968429",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_77397d8e-5f8c-5a1c-a6e3-6eab093fd613",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_959b945a-3e1e-5ee5-b1b2-996a42939430",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_a1fcae75-0d85-4875-b080-8a6353ec8cbf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_a2c727cd-d08f-4510-835c-bc32354b6bae",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_a3d2c5c0-569f-4d79-9762-47714b79e964",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_a4e1870a-147e-4ae2-9897-056f76e6fd66",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_b3795bc8-a1c8-4900-941e-eefdb758bb66",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_bdf43a62-b008-407d-b5ec-753abb2a5a6a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_c07b3024-4afb-5d72-9d70-a98c0a385954",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_d2417acb-b655-4fcf-828a-d4eecce2f1e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_e9d56e15-5396-4cb6-ada6-aa8680b28f5a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_eee09745-32ce-42e0-b563-70f7cc0e97ff",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-019",
+      "book_id": "B_f31d2e7e-5b86-4dff-a213-8f1983eab026",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_1b403b41-40d8-40de-a6e9-a538c0a1c971",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_1d3878a4-b385-419b-b2ff-0256340a610d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_282e8dd6-97aa-4024-9663-71d74edfed8c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_29702a48-38a9-4bcf-ae0d-5760cd0680f1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_2a5f1211-d281-4348-9e8a-0e5d7c45b79a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_33676d9f-48db-46a7-9814-ccf35fda8caa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_42155da7-3828-46bf-97c2-ef572eb233d0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_4b120e08-b328-4712-970e-f611c0247772",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_4eea12fb-aa7e-4ff9-8a6f-1d906a36b0b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_4fadfede-84dd-4e7f-b0d5-10f1b8e37564",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_57d7a73e-5415-43b0-9d14-ec3cdbddb243",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_6a61003e-47dd-4f27-a27a-983716fdbedd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_73bddc1b-5c0f-4035-a624-fc3fe558bd95",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_789a230f-1782-4a4c-9995-ca7b8c79db7d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_8d5a1944-2811-4cf6-9afd-052069d6cfa1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_961380f5-1ac2-476e-96e6-8c3c231317c8",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_9662dca8-d351-493c-ae61-d3ddbce63a04",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_9c358089-8835-480a-aff4-4993a60c47a6",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_a040879f-9590-4623-8bb7-a3fba7ab04d5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_a05863b4-54fc-48a5-883f-826f06cb96e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_a5babaa1-3bd1-4832-8c1f-cfb6bbd7086a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_a7a0b412-52d2-46e9-8b8b-5f93764f5a16",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_a7c885a8-647e-404b-818b-3a1d00a0dc3a",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_bd6be029-dae8-47ab-b3bb-2dddb84a23de",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_c864f774-8dba-4bfb-a5c7-a9e3d8dcd134",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_d2417acb-b655-4fcf-828a-d4eecce2f1e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_d2bef0f2-4037-47ee-a31f-11877654aa03",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_f8266356-2210-492f-82b0-6f17b2ac0292",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "B_fd69b40e-c689-434e-a3e0-18fb751b77f0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-020",
+      "book_id": "SLB_B0018",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_071590ec-d155-4878-bffc-e0e24c905eca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_094580a0-da33-40e8-a329-fea28e85ef5b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_09d51271-7c78-47b2-9df4-3eefab5a50af",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_0b294557-ff2f-4ea4-b93a-f0771704a4d3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_10b9db0f-3d23-48a8-8195-49ac4c7c2aba",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_1d3878a4-b385-419b-b2ff-0256340a610d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_27407313-6996-5bb9-8fd9-6c6863a26fc9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_2bca1a81-33be-43e1-a93a-9dafbf0abb48",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_368e8df4-3aee-4092-81ab-0c8d222447dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_37165d46-9270-4848-9ff2-0e683d418e0d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_3aa3196f-96d6-4c54-be14-2cf50d6ca69d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_3e132910-8b7e-4c3a-b9ea-0cc6ac88d20e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_3e421c69-491b-4562-9b6a-e9e6cae64c54",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_42155da7-3828-46bf-97c2-ef572eb233d0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_4efd32d4-c955-4d9f-a617-f7636c7f08bf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_5607b002-87ca-4d54-9ce2-fef192df47fa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_560b39ef-b2bb-4cfc-851d-e458e0f1bed2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_5cc8e6ec-ac3c-4172-ba2a-c318cdf8a905",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_64ac9b00-e35a-47a7-b296-197fbaa67f9d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_64f27e25-5162-4e1e-980b-3928bc47195c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_7344b6e0-ef30-4a98-8743-86aee17bac40",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_7e6ca824-d224-54bb-a3be-bab2a061c78f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_88ecc589-bf4f-4521-8fa6-f1157931c797",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_961380f5-1ac2-476e-96e6-8c3c231317c8",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_9c689ac7-f38f-4aaf-b3ff-bc4b12b4c5be",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_a2b939b9-3010-4522-a3a9-0b4ccb22f6a1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_aeee1e7d-65c7-467c-bd25-f00204c43e8d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_b7ce0d07-d867-49f2-8ae1-46fac9d650cc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_c07b3024-4afb-5d72-9d70-a98c0a385954",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_c88b4f06-6bc5-4a65-ae9b-d5c30f945c4b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_cf681c23-613e-45ba-8357-c23078c7e539",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_df9f7669-1b89-42fa-9c3e-4de426566166",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_e8c21323-6b46-45d0-9b5b-90226e61f8bb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_fa6c7fa1-02da-4c8c-ba44-5baa67f34d6c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_fd69b40e-c689-434e-a3e0-18fb751b77f0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-021",
+      "book_id": "B_ff23eed1-7326-43d7-9be8-69239d32adcb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_004b82b3-a444-44ed-8146-a46247021c5e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_014c6234-d7d2-4e57-9877-e72f367b85b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_0254bb4d-a391-42ef-8d41-0045676928c0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_02cb9aa1-03fc-4ddf-bbd6-e6f4d50add2b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_040e8144-75a8-4464-9048-6033ad3ac1b7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_04a3f5c9-92fd-51e3-8520-4b9d475d4298",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_064f82b2-38ca-4c0a-9344-2dad0f519888",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_071590ec-d155-4878-bffc-e0e24c905eca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_07ec13f8-396a-4f20-a33e-d1dfcd3cd7a8",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_09d51271-7c78-47b2-9df4-3eefab5a50af",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_0f27dbd0-771e-4729-8c4b-0b1c8204ae16",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_1ade6312-55c1-4525-b410-9e704863f3ac",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_2ac24c45-2c92-58c4-ba8a-dbf3ffd522e3",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_360df0ab-cd01-4423-8dc3-a3d0658517bc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_3eb86ed2-f14d-4ed1-8318-2dc47333366c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_41ae964b-ed42-4500-8b32-ee622d51d19d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_446b0259-9de5-403b-835d-7a479b3a0e71",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_51918731-48ae-4e88-b668-84b9f25d639a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_5e7bf35a-d1b9-42a4-88f9-c3d22e9594ca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_636f973d-abf9-4557-9030-b6cb0d9e7782",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_644f912f-35ed-4a31-8718-cd3ce1311608",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_6f630b78-6448-5462-b2d2-d293bae72c8f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_779312f6-f212-4010-9e22-11d6d8b1a80b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_a3971784-fcd5-4564-92ff-24d9bd92d244",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_ae7e3e57-3ab0-456d-a008-402fbf33359b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_b1e08017-4852-4c85-b64c-6fffc0455d70",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_bad93c10-a2e9-4498-b960-fe9c4707693a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_c43b1475-0093-4151-8738-60886042491f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_d2417acb-b655-4fcf-828a-d4eecce2f1e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_e5fdd2af-666c-4cb8-bd9e-0e02ef3dfedf",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_ecaf98b7-9c95-4d5f-a461-19db5da75e73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_f0144600-1833-4a36-83b5-68b19a20099c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-022",
+      "book_id": "B_ff23eed1-7326-43d7-9be8-69239d32adcb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_04a3f5c9-92fd-51e3-8520-4b9d475d4298",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_07ec13f8-396a-4f20-a33e-d1dfcd3cd7a8",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_0caebad1-2fdc-4982-b7be-309c3339268c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_200a6300-6732-530a-b9c3-5d0af8e60648",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_23e41d73-849b-4188-93e7-9eb84f018a94",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_27407313-6996-5bb9-8fd9-6c6863a26fc9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_2e384ecf-a5a7-4d5b-9914-e33f8c89818d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_368e8df4-3aee-4092-81ab-0c8d222447dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_36b89aca-1443-4a81-984a-7f616c224dc7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_41bdc2e1-ad03-4e27-9a43-f30a642bef31",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_4ea2e3d8-fc88-4278-97c4-59cd9969adbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_51918731-48ae-4e88-b668-84b9f25d639a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_587aac00-e538-4905-a78b-b6d57617c085",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_6352c457-c7bd-4995-b6cc-b32504b9b16a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_639219b7-eb9c-49be-b21a-08259245516b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_644f912f-35ed-4a31-8718-cd3ce1311608",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_64ac9b00-e35a-47a7-b296-197fbaa67f9d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_6a61003e-47dd-4f27-a27a-983716fdbedd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_753970d9-0b2f-43b9-90aa-36f52e68d4c2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_892bd46c-3864-4e62-9a80-a9ac955c2de8",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_8c4af470-4b1b-4690-a652-6a3764ba6428",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_b8553ec8-32fe-4b5e-9094-273545371e55",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_b8b37d3c-d44d-4d5e-a627-7aa675a0daee",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_bad93c10-a2e9-4498-b960-fe9c4707693a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_c43b1475-0093-4151-8738-60886042491f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_c6974e69-49b2-493a-93ea-21058983417a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_c77ddf98-34c9-4919-b2ae-88913c294c72",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_c864f774-8dba-4bfb-a5c7-a9e3d8dcd134",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_ecaf98b7-9c95-4d5f-a461-19db5da75e73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_eee09745-32ce-42e0-b563-70f7cc0e97ff",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_efae0ad7-e8af-4609-8990-f9a5edfd38ff",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_f0144600-1833-4a36-83b5-68b19a20099c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "B_ffbdf4b2-16b9-4e88-8dc8-6de8da212bcd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-023",
+      "book_id": "SLB_B0019",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_0254bb4d-a391-42ef-8d41-0045676928c0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_090e84c3-4e3a-4baa-b559-b172ba0952b2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_094580a0-da33-40e8-a329-fea28e85ef5b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_20c72d6f-fafe-4081-8bf8-f1ec7c58a38e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_276c5876-6e56-441c-b092-bac558e94638",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_359c9ec1-609a-43cd-be78-91daf4a022d7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_4631e319-5136-44bd-91de-b707e681730d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_4ea2e3d8-fc88-4278-97c4-59cd9969adbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_5607b002-87ca-4d54-9ce2-fef192df47fa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_63304964-eada-4cd8-abb7-46b5d9c7d20c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_6c89d774-46c2-4c68-a98f-e08f50056f33",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_7e6ca824-d224-54bb-a3be-bab2a061c78f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_892bd46c-3864-4e62-9a80-a9ac955c2de8",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_97fca1c6-5a00-4ee3-bd23-3426084171e0",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_a05863b4-54fc-48a5-883f-826f06cb96e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_a3d2c5c0-569f-4d79-9762-47714b79e964",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_a3f3d77d-a2da-4540-8189-9d436d0b98cb",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_a4097d2b-f4ca-45a2-925e-49a8a8f4f091",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_b226e9c3-30d3-4fcb-9949-a878693b9c73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_bdf43a62-b008-407d-b5ec-753abb2a5a6a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_c1d6dafd-a2a5-4a1d-8675-25c0ff14ce4a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_c29b8809-6839-40ee-b518-bb4d6e8f6db7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_c4928027-5988-47ce-8af7-e6dba3aca2aa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_c675ad22-711d-46f3-b6f5-56b0c6b0824a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_c77ddf98-34c9-4919-b2ae-88913c294c72",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_c88b4f06-6bc5-4a65-ae9b-d5c30f945c4b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_e8c21323-6b46-45d0-9b5b-90226e61f8bb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_e9d56e15-5396-4cb6-ada6-aa8680b28f5a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_ecaf98b7-9c95-4d5f-a461-19db5da75e73",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_fe82477e-ca89-4f71-a50a-0d51de7ae45e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "SLB_B0006",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_0e447b13-278f-47bc-9e51-0a6ca62c2293",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_20c72d6f-fafe-4081-8bf8-f1ec7c58a38e",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_276c5876-6e56-441c-b092-bac558e94638",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_2cec1b46-389f-407b-93e7-3c74fc5aff0b",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_3a3e93a1-9261-4d76-a201-6a91ace10131",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_3aa3196f-96d6-4c54-be14-2cf50d6ca69d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_3eb6e624-74f3-48eb-b2db-51dcb124944a",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_568c55dc-431f-4d40-9946-4836b1fe894d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_59ca9c49-368c-493c-8d3c-a33751306bfe",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_5caca43d-14e9-4f95-89d8-02aee12a289f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_5d258049-1a0e-4e70-a3e4-1f6b3d30e2f4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_682b4da7-dcd4-4ab9-bb5b-8f93ba5f9ebd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_7e6ca824-d224-54bb-a3be-bab2a061c78f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_8a7aa487-a13f-4b86-a693-cbc0dc364020",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_a3f3d77d-a2da-4540-8189-9d436d0b98cb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_b226e9c3-30d3-4fcb-9949-a878693b9c73",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_c4928027-5988-47ce-8af7-e6dba3aca2aa",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_c675ad22-711d-46f3-b6f5-56b0c6b0824a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_c88b4f06-6bc5-4a65-ae9b-d5c30f945c4b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_e456ff95-5309-4a92-8fb6-391cf718f71c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_ec9d7595-0257-43d5-83cf-15d83d8640b9",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "B_ffbdf4b2-16b9-4e88-8dc8-6de8da212bcd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "SLB_B0014",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "SLB_B0015",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-025",
+      "book_id": "SLB_B0016",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "B_07ec13f8-396a-4f20-a33e-d1dfcd3cd7a8",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "B_67af733c-b8eb-462c-8e32-d22924b8f640",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "B_88ecc589-bf4f-4521-8fa6-f1157931c797",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "B_a05863b4-54fc-48a5-883f-826f06cb96e2",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "B_cdd4a3dc-ce1b-4840-b9ee-3344862da924",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "B_ece10aa1-7984-446c-90c8-b2f1d81704e3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "SLB_B0001",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-026",
+      "book_id": "SLB_B0005",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_09b842ab-d398-48ed-9bbd-10a519f8ffc3",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_0e447b13-278f-47bc-9e51-0a6ca62c2293",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_18c14530-cde0-4b13-ab4b-d790c0f522bc",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_1b403b41-40d8-40de-a6e9-a538c0a1c971",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_2316104b-dcbe-492c-a99e-79fdead63b63",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_406f09c7-d6cd-444c-9762-e5e5de66aabb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_42155da7-3828-46bf-97c2-ef572eb233d0",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_48948b37-fece-4cdc-8fff-f66517ebafbc",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_7b0dae33-dc87-42e6-8a16-1b5db223ee76",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_7cdacc51-d49d-49c1-a8d3-997e2350ea48",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_95fcebaf-5ecf-423e-9118-93c79920f7ed",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_966e9022-6923-4f87-877b-36b8909b9693",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_9c689ac7-f38f-4aaf-b3ff-bc4b12b4c5be",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_ae7e3e57-3ab0-456d-a008-402fbf33359b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_b0806210-6e41-4521-ae5c-dd9c5d8b3a4b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_b8553ec8-32fe-4b5e-9094-273545371e55",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_c20df173-400a-48af-a440-00d54d589a17",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_c4eb5f32-6546-4a51-b980-4a1e88dea0f6",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_c8399366-defe-4aab-8915-2e91dfbfdeb4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_df9f7669-1b89-42fa-9c3e-4de426566166",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_e84e5ba3-35dc-4d4b-a295-6a91ae390496",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_f3b72399-f600-43c8-9805-19c7632abe83",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_fd69b40e-c689-434e-a3e0-18fb751b77f0",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-027",
+      "book_id": "B_fd813f3f-fd53-4ea7-9b83-4c3c1c6da8a4",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_0f6e01de-698a-4836-aea8-aa7b52d5ccec",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_1ade6312-55c1-4525-b410-9e704863f3ac",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_368e8df4-3aee-4092-81ab-0c8d222447dd",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_39fafb79-f843-4956-9819-d1e09a6f0696",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_3eb86ed2-f14d-4ed1-8318-2dc47333366c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_41ae964b-ed42-4500-8b32-ee622d51d19d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_4631e319-5136-44bd-91de-b707e681730d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_753970d9-0b2f-43b9-90aa-36f52e68d4c2",
+      "relevance_label": 1
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_75c7f8e4-92c0-4dbb-950e-f0ec4db2441b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_8b200109-5ecd-4557-950d-5207a3554e48",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_8c4af470-4b1b-4690-a652-6a3764ba6428",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_a2b939b9-3010-4522-a3a9-0b4ccb22f6a1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_a6e04ad2-b00d-405c-abd0-e38086d10e4f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_af007d41-c8fb-4e03-9941-12af9ec3f90a",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_b7db132d-5754-49e1-8ea3-fb5733fc1fb1",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_b8b37d3c-d44d-4d5e-a627-7aa675a0daee",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_c43b1475-0093-4151-8738-60886042491f",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_dac02bdd-7b6d-4a1b-b173-0f024a2328e7",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_ee99a087-bcb8-48e4-9ac1-d6d411dec73b",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_f0144600-1833-4a36-83b5-68b19a20099c",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_f0f9faee-6b65-48d7-9428-19aea98544c3",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_f78b6c4c-ab28-406e-b6b3-04051c75521d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "B_ff23eed1-7326-43d7-9be8-69239d32adcb",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "SLB_B0001",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "SLB_B0007",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "SLB_B0008",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-028",
+      "book_id": "SLB_B0009",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-029",
+      "book_id": "B_004b82b3-a444-44ed-8146-a46247021c5e",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-029",
+      "book_id": "B_3de943a6-7b14-46de-9f00-2b6faafdfedf",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-029",
+      "book_id": "B_5e7bf35a-d1b9-42a4-88f9-c3d22e9594ca",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-029",
+      "book_id": "B_639219b7-eb9c-49be-b21a-08259245516b",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-029",
+      "book_id": "B_64ac9b00-e35a-47a7-b296-197fbaa67f9d",
+      "relevance_label": 0
+    },
+    {
+      "query_id": "S10-TEST-029",
+      "book_id": "B_779312f6-f212-4010-9e22-11d6d8b1a80b",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-029",
+      "book_id": "B_95c15eb3-07a4-4053-b8d5-96cf0e65d6c9",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-029",
+      "book_id": "B_b099451b-901c-4879-8e39-bbf3c78b5c7e",
+      "relevance_label": 2
+    },
+    {
+      "query_id": "S10-TEST-029",
+      "book_id": "B_b8cea61e-d73f-41cf-b708-eedfabdc6d31",
+      "relevance_label": 2
+    }
+  ],
+  "adjudication": [
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_0edf4cd3-cd26-40e4-95ff-c941616310a5",
+      "title": "Hỏi đáp về một số di tích lịch sử và văn hóa nổi tiếng ở Việt Nam",
+      "primary_label": 0,
+      "crosscheck_label": 1,
+      "final_label": 0,
+      "decision_note": "Chốt nhãn 0 sau đối chiếu chấm chéo: truy vấn tìm đúng sách “Cơ sở văn hóa Việt Nam”; sách này chỉ giới thiệu một số di tích, không phải đầu sách được tìm.",
+      "adjudicator_id": null,
+      "adjudicated_at": null
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_c88b4f06-6bc5-4a65-ae9b-d5c30f945c4b",
+      "title": "Tháp cổ Việt Nam",
+      "primary_label": 0,
+      "crosscheck_label": 1,
+      "final_label": 0,
+      "decision_note": "Chốt nhãn 0 sau đối chiếu chấm chéo: truy vấn tìm đúng sách “Cơ sở văn hóa Việt Nam”; sách này chỉ nghiên cứu tháp cổ, không phải đầu sách được tìm.",
+      "adjudicator_id": null,
+      "adjudicated_at": null
+    },
+    {
+      "query_id": "S10-TEST-024",
+      "book_id": "B_e8c21323-6b46-45d0-9b5b-90226e61f8bb",
+      "title": "Hà Nội 36 phố phường",
+      "primary_label": 0,
+      "crosscheck_label": 1,
+      "final_label": 0,
+      "decision_note": "Chốt nhãn 0 sau đối chiếu chấm chéo: truy vấn tìm đúng sách “Cơ sở văn hóa Việt Nam”; sách này viết về sinh hoạt Hà Nội, không phải đầu sách được tìm.",
+      "adjudicator_id": null,
+      "adjudicated_at": null
+    }
+  ]
+}
