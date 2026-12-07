@@ -1,7 +1,0 @@
-question_id,claim_index,citation_labels,preliminary_status,user_confirmation,confirmation_method
-RAG-TEST-03,1,C2,supported,supported,user agreed with AI-assisted evidence comparison on 2026-12-04; not independent review
-RAG-TEST-05,1,C2,supported,supported,user agreed with AI-assisted evidence comparison on 2026-12-04; not independent review
-RAG-TEST-06,1,C1,supported,supported,user agreed with AI-assisted evidence comparison on 2026-12-04; not independent review
-RAG-TEST-06,2,C1,supported,supported,user agreed with AI-assisted evidence comparison on 2026-12-04; not independent review
-RAG-TEST-06,3,C1,supported,supported,user agreed with AI-assisted evidence comparison on 2026-12-04; not independent review
-RAG-TEST-06,4,C1,supported,supported,user agreed with AI-assisted evidence comparison on 2026-12-04; not independent review

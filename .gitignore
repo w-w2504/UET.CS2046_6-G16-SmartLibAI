@@ -1,4 +1,12 @@
 # Operating System & IDE
+# Final handoff: local evidence and generated evaluation outputs stay outside Git.
+/.recommendation-replay-*/
+/recommendation-*-bundle-*.zip
+/*-evidence-*.zip
+/evaluation/generated/
+/search-evaluation/generated/
+*.benchmark.jsonl
+*.latency.csv
 .DS_Store
 Thumbs.db
 .idea/

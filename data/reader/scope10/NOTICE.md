@@ -17,4 +17,4 @@ Wikisource text contributions are generally under CC BY-SA (see [Wikisource copy
 | Sợi tóc | Thạch Lam | [Source](https://vi.wikisource.org/wiki/Sợi_tóc_(truyện_ngắn)?oldid=204927) |
 | Thầy Chung trúng số | Hồ Biểu Chánh | [Source](https://vi.wikisource.org/wiki/Thầy_Chung_trúng_số?oldid=106559) |
 
-Transformations from pinned source text are logged locally: source format to Reader sections/paragraphs, NFC and selected hyphen normalization, plus source chapter titles. Public summary and SHA-256 fingerprints of the unchanged detailed logs are in `public-evidence.json`. Retain source URLs, license notices and change attribution when an authorized distribution is prepared.
+Transformations from pinned source text are logged locally: source format to Reader sections/paragraphs, NFC and selected hyphen normalization, plus source chapter titles. The summary and SHA-256 fingerprints of the unchanged detailed logs are preserved as `data/reader/scope10/public-evidence.json` in the internal archive described by README.md. Retain source URLs, license notices and change attribution when an authorized distribution is prepared.

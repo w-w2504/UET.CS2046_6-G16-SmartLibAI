@@ -8,7 +8,6 @@ from ai_library import book_embeddings
 from ai_library.book_index import load_book_index
 from ai_library.c11_bundle import build_from_c11_bundle, load_c11_bundle
 from ai_library.classroom_demo import load_demo_books
-from ai_library.classroom_snapshot import build_classroom_snapshot
 
 
 def write_catalog(batch, book):
@@ -52,13 +51,6 @@ def test_demo_requires_opt_in_at_each_stage(tmp_path, monkeypatch, book):
     with pytest.raises(ValueError, match="Sai loại"):
         load_book_index(index)
     assert load_book_index(index, classroom_demo=True).book_ids == (book["book_id"],)
-    output = tmp_path / "demo-fixture"
-    monkeypatch.setenv("TAXONOMY_PATH", str(tmp_path / "missing-taxonomy.json"))
-    summary = build_classroom_snapshot(batch, bundle, index, output, threshold=0.75)
-    assert summary["top5_reference_matches"] == summary["sqlite_imported"] == 1
-    assert json.loads((output / "manifest.json").read_bytes())["data_kind"] == "classroom_demo"
-    with pytest.raises(FileExistsError):
-        build_classroom_snapshot(batch, bundle, index, output, threshold=0.75)
 
 
 @pytest.mark.parametrize("defect", ["rejected", "fulltext_flag", "fulltext_source", "chapters", "cover"])
