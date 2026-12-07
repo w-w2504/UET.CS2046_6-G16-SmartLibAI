@@ -80,8 +80,9 @@ export const App: React.FC = () => {
     const timer = window.setTimeout(() => controller.abort(), 12_000);
     try {
       const health = await checkHealth(controller.signal);
-      if (!health.snapshot_id || !health.catalog_ready) throw new Error('Bộ dữ liệu mới chưa sẵn sàng.');
+      if (!health.snapshot_id) throw new Error('Bộ dữ liệu mới chưa sẵn sàng.');
       setActiveSnapshot(health.snapshot_id);
+      // Migration already verifies the target catalog. A health probe can time out independently.
       await migratePreferences(health.snapshot_id, controller.signal);
       const target = new URL(window.location.href);
       target.searchParams.set('snapshot_id', health.snapshot_id);

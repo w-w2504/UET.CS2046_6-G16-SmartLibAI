@@ -12,7 +12,7 @@ from src.services.catalog import CatalogError, CatalogValidationCache, ID_PATTER
 
 class SnapshotService:
     def __init__(self):
-        self._local_catalog_validation = CatalogValidationCache()
+        self._catalog_validation = CatalogValidationCache()
 
     def demo_snapshot_dir(self, snapshot_id: str | None) -> Path:
         configured = settings.demo_snapshot
@@ -74,7 +74,7 @@ class SnapshotService:
             raise CatalogError(503, "service_unavailable", "Danh mục chưa sẵn sàng")
         if settings.local_core_enabled:
             options["allow_local_core"] = True
-            options.setdefault("validation_cache", self._local_catalog_validation)
+        options.setdefault("validation_cache", self._catalog_validation)
         try:
             with snapshot_lease(settings.control_path, sid):
                 directory = self.get_snapshot_dir(sid)

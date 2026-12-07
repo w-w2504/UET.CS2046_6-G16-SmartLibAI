@@ -287,6 +287,26 @@ def test_catalog_hash_failure(catalog):
     assert client.get("/api/v1/books").status_code == 503
 
 
+def test_public_catalog_reuses_validation_without_accepting_modified_bytes(catalog, monkeypatch):
+    client, fixture = catalog
+    monkeypatch.setattr(settings, "SMARTLIBAI_LOCAL_CORE", False)
+    checked = []
+    validate = service.CatalogHandle.validate
+
+    def record_validation(handle, **kwargs):
+        checked.append(handle.snapshot_id)
+        return validate(handle, **kwargs)
+
+    monkeypatch.setattr(service.CatalogHandle, "validate", record_validation)
+    assert client.get("/api/v1/books").status_code == 200
+    assert client.get(f"/api/v1/books/{BOOK_ID}/chapters").status_code == 200
+    assert checked == [fixture["snapshot_id"]]
+
+    with (fixture["snapshot_dir"] / "catalog.sqlite").open("ab") as output:
+        output.write(b"changed-without-manifest")
+    assert client.get("/api/v1/books").status_code == 503
+
+
 def test_slow_catalog_readiness_does_not_block_health(monkeypatch):
     import asyncio
     import time

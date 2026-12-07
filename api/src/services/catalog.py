@@ -333,7 +333,7 @@ class CatalogValidationCache:
 
     open_catalog computes tokens only after fresh manifest and full catalog
     SHA verification. Unchanged bytes imply unchanged SQL validation. Callers
-    must opt in explicitly. The local snapshot service shares proof tokens
+    must opt in explicitly. The snapshot service shares proof tokens
     across concurrent catalog and Reader requests.
     """
 
