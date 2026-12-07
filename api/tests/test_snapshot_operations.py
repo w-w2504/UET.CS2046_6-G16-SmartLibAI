@@ -24,7 +24,7 @@ from ai_library.snapshot_operations import remove_snapshot, request_activation, 
 from ai_library.snapshot_validation import validate_snapshot_directory
 from src.config import settings
 from src.main import app
-from src.services.catalog import CatalogError, dataset_hash, open_catalog
+from src.services.catalog import CatalogError, CatalogHandle, dataset_hash, open_catalog
 from src.services.snapshot import snapshot_service
 from src.services import snapshot_activation
 
@@ -100,17 +100,30 @@ def test_switch_refuses_missing_unvalidated_or_unsafe_targets(store, command, si
     assert not (control / "activation_request.json").exists()
 
 
-def test_api_acknowledges_activation_and_rollback_while_old_reader_finishes(store):
+def test_api_acknowledges_activation_and_rollback_while_old_reader_finishes(store, monkeypatch):
     root, control, _, _ = store
     validate_snapshot(root, control, "v1")
     validate_snapshot(root, control, "v2")
-    with TestClient(app), snapshot_service.open_catalog("v1") as old:
+    validations = []
+    validate = CatalogHandle.validate
+
+    def record_validation(handle, **kwargs):
+        validations.append(handle.snapshot_id)
+        return validate(handle, **kwargs)
+
+    monkeypatch.setattr(CatalogHandle, "validate", record_validation)
+    with TestClient(app) as client, snapshot_service.open_catalog("v1") as old:
         result, payload = invoke("activate", "--snapshot", "v2", "--timeout", "5")
         assert result.exit_code == 0, result.output
         pointer = read_json(control / "active.json")
         assert pointer["active_snapshot_id"] == "v2" and pointer["activated_at"].endswith("Z")
         assert pointer["operation_id"] == payload["data"]["operation_id"]
         assert old.snapshot_id == "v1" and old.rows("SELECT snapshot_id FROM books")[0][0] == "v1"
+        # The CLI and API preflight independently. Serving reuses the API proof.
+        assert validations.count("v2") == 2
+        assert client.get("/api/v1/health").json()["catalog_ready"] is True
+        assert client.get("/api/v1/books").json()["snapshot_id"] == "v2"
+        assert validations.count("v2") == 2
         result, _ = invoke("rollback", "--snapshot", "v1", "--timeout", "5")
         assert result.exit_code == 0, result.output
     records = read_json(control / "snapshots_registry.json")["snapshots"]

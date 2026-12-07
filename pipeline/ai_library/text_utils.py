@@ -93,13 +93,13 @@ class TextTokenizerHelper:
     @classmethod
     def from_pretrained(cls, *, cache_dir=None):
         """Load only the frozen tokenizer from local cache, without model weights."""
+        from huggingface_hub import snapshot_download
         from transformers import AutoTokenizer
         from ai_library.e5_encoder import MODEL_ID, REVISION
 
-        return cls(AutoTokenizer.from_pretrained(
-            MODEL_ID, revision=REVISION, cache_dir=cache_dir,
-            use_fast=True, local_files_only=True,
-        ))
+        snapshot_dir = snapshot_download(MODEL_ID, revision=REVISION, cache_dir=cache_dir, local_files_only=True)
+        # A Hub model ID can still trigger metadata lookup in Transformers 4.57.6.
+        return cls(AutoTokenizer.from_pretrained(snapshot_dir, use_fast=True, local_files_only=True))
 
     def count_tokens(self, text: str, prefix: str = "passage: ") -> int:
         return len(self._tokenizer.encode(prefix + text, add_special_tokens=True, truncation=False))
@@ -291,6 +291,7 @@ def validate_chapter_chunks(
                         and tokenizer_helper.count_tokens(sentence) <= max_total_tokens):
                     whole_units.append((start + a, start + b))
     covered = 0
+    previous_start = 0
     seen = set()
     for chunk in chunks:
         start, end = chunk["char_start"], chunk["char_end"]
@@ -315,11 +316,14 @@ def validate_chapter_chunks(
                 or tokenizer_helper.count_content_tokens(overlap) > max_overlap_tokens):
             raise ValueError("Chunk vượt giới hạn token hoặc token_count không đúng")
         if overlap:
+            if start < previous_start:
+                raise ValueError("Overlap phải là hậu tố của chunk liền trước")
             suffix = [(a, b) for a, b in whole_units if start <= a < b <= covered]
             if (not suffix or suffix[0][0] != start or suffix[-1][1] != covered
                     or any(chapter_text[b:a].strip() for (_, b), (a, _) in zip(suffix, suffix[1:]))):
                 raise ValueError("Overlap phải gồm câu/đoạn hoàn chỉnh, không dùng mảnh câu quá dài")
         seen.add(chunk["chunk_id"])
+        previous_start = start
         covered = end
     if chapter_text[covered:].strip():
         raise ValueError("Chunk chưa phủ hết nội dung chương")

@@ -17,7 +17,7 @@ from ai_library.e5_encoder import ModelUnavailableError, TokenLimitError
 from ai_library.text_utils import split_sentences_vietnamese
 from src.config import settings
 from src.schemas.qa import BookMetadataCitation, Citation, QARequest, QAResponse
-from src.services.catalog import CatalogError, CatalogValidationCache
+from src.services.catalog import CatalogError
 from src.services.gemini_adapter import GeminiAdapter, GeminiError, GeminiOutput, GeminiPrompt
 from src.services.query_encoder import encode_query
 from src.services.rag_prompt import PROMPT_FILE
@@ -256,7 +256,6 @@ class Evidence:
 
 class QAService:
     def __init__(self):
-        self._catalog_cache = CatalogValidationCache()
         self._lock = Lock()
         self._requests = {}
         self._busy = False
@@ -302,7 +301,7 @@ class QAService:
                 self._busy = False
 
     def _prepare(self, payload: QARequest, request_id: str, ip: str, deadline: float) -> Evidence | QAResponse:
-        options = {"allow_demo": False, "validation_cache": self._catalog_cache, "deadline": deadline}
+        options = {"allow_demo": False, "deadline": deadline}
         overview_size = 0
         chunks = None
         with snapshot_service.open_catalog(payload.snapshot_id, **options) as catalog:
@@ -416,7 +415,7 @@ class QAService:
                 return False
         try:
             GeminiAdapter(settings)
-            with snapshot_service.open_catalog(allow_demo=False, validation_cache=self._catalog_cache) as catalog:
+            with snapshot_service.open_catalog(allow_demo=False) as catalog:
                 directory = _directory(catalog)
                 _snapshot_prompt(catalog, directory)
                 embedding = catalog.manifest["embedding"]

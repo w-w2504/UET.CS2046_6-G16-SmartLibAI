@@ -9,10 +9,10 @@ import sqlite3
 import time
 import unicodedata
 from collections import OrderedDict
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timedelta
 from pathlib import Path, PurePosixPath
-from threading import Lock
+from threading import Condition
 from urllib.parse import urlsplit
 
 from ai_library.classroom_demo import DEMO_KIND, LOCAL_CORE_KIND
@@ -329,34 +329,43 @@ class CatalogHandle:
 
 
 class CatalogValidationCache:
-    """Bounded proof tokens, not metadata/connections/responses.
-
-    open_catalog computes tokens only after fresh manifest and full catalog
-    SHA verification. Unchanged bytes imply unchanged SQL validation. Callers
-    must opt in explicitly. The local snapshot service shares proof tokens
-    across concurrent catalog and Reader requests.
-    """
+    """Share successful SQL validation for immutable, hash-verified catalogs."""
 
     def __init__(self, capacity=4):
-        if type(capacity) is not int or not 1 <= capacity <= 64:
+        if capacity is not None and (type(capacity) is not int or not 1 <= capacity <= 64):
             raise ValueError("Validation proof capacity must be 1..64")
         self.capacity = capacity
         self._tokens = OrderedDict()
-        self._lock = Lock()
+        self._validating = set()
+        self._condition = Condition()
 
-    def contains(self, token):
-        with self._lock:
-            if token not in self._tokens:
-                return False
-            self._tokens.move_to_end(token)
-            return True
-
-    def remember(self, token):
-        with self._lock:
-            self._tokens[token] = None
-            self._tokens.move_to_end(token)
-            while len(self._tokens) > self.capacity:
-                self._tokens.popitem(last=False)
+    @contextmanager
+    def validate_once(self, token, deadline, *, strict_token=None):
+        with self._condition:
+            while token in self._validating or strict_token in self._validating:
+                remaining = deadline - time.monotonic()
+                _deadline(deadline)
+                self._condition.wait(max(0, remaining))
+            _deadline(deadline)
+            # An unfiltered catalog proof also satisfies filtered AI reads.
+            cached = strict_token if strict_token in self._tokens else token
+            needs_validation = cached not in self._tokens
+            if needs_validation:
+                self._validating.add(token)
+            else:
+                self._tokens.move_to_end(cached)
+        try:
+            yield needs_validation
+            if needs_validation:
+                with self._condition:
+                    self._tokens[token] = None
+                    if self.capacity is not None and len(self._tokens) > self.capacity:
+                        self._tokens.popitem(last=False)
+        finally:
+            if needs_validation:
+                with self._condition:
+                    self._validating.remove(token)
+                    self._condition.notify_all()
 
 
 @contextmanager
@@ -373,30 +382,49 @@ def open_catalog(directory: Path, sid: str, *, classroom_demo: bool = False, all
             manifest = validate_manifest(directory, sid, deadline, allow_local_core=True)
         else:
             manifest = validate_manifest(directory, sid, deadline)
-        token = None
+        validation = nullcontext(True)
         if validation_cache is not None:
             raw_manifest = (directory / "manifest.json").read_bytes()
             _require(json.loads(raw_manifest) == manifest)
             catalog = next(row for row in manifest["files"] if row["path"] == "catalog.sqlite")
-            token = (str(directory.resolve()), sid, classroom_demo, filter_ai_sources,
-                     hashlib.sha256(raw_manifest).hexdigest(), catalog["sha256"])
+            identity = (str(directory.resolve()), sid, classroom_demo, allow_local_core,
+                        hashlib.sha256(raw_manifest).hexdigest(), catalog["sha256"])
+            validation = validation_cache.validate_once(
+                (*identity, filter_ai_sources), deadline,
+                strict_token=(*identity, False) if filter_ai_sources else None,
+            )
         conn = sqlite3.connect((directory / "catalog.sqlite").resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys=ON")
         conn.execute("PRAGMA query_only=ON")
         conn.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
         handle = CatalogHandle(sid, conn, manifest, deadline, classroom_demo=classroom_demo)
-        if validation_cache is None or not validation_cache.contains(token):
-            handle.validate(filter_ai_sources=filter_ai_sources)
-        yield handle
-        _deadline(deadline)
-        if validation_cache is not None:
-            # Commit proof only after the whole caller's source load/preflight
-            # succeeds. Still verify bytes at exit, including on cache hits.
-            _require((directory / "manifest.json").read_bytes() == raw_manifest)
-            _require(hashlib.sha256((directory / "catalog.sqlite").read_bytes()).hexdigest() == catalog["sha256"])
+
+        def verify_current_catalog():
             _deadline(deadline)
-            validation_cache.remember(token)
+            if validation_cache is not None:
+                _require((directory / "manifest.json").read_bytes() == raw_manifest)
+                with (directory / "catalog.sqlite").open("rb") as stream:
+                    _require(hashlib.file_digest(stream, "sha256").hexdigest() == catalog["sha256"])
+                _deadline(deadline)
+
+        if filter_ai_sources:
+            # Filtered proofs still depend on a successful AI preflight.
+            with validation as needs_validation:
+                if needs_validation:
+                    handle.validate(filter_ai_sources=True)
+                yield handle
+                verify_current_catalog()
+            return
+
+        with validation as needs_validation:
+            if needs_validation:
+                handle.validate(filter_ai_sources=False)
+                verify_current_catalog()
+        # Readers can hold their handles while another request loads the same
+        # snapshot, including rollback to a version that is still being read.
+        yield handle
+        verify_current_catalog()
     except CatalogError:
         raise
     except sqlite3.OperationalError as exc:
