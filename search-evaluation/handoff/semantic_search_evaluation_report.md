@@ -1,6 +1,6 @@
 # Đánh giá Semantic Search SmartLibAI
 
-**Trạng thái:** đánh giá định lượng DEV và TEST hoàn thành; nhãn TEST hợp lệ 889/889 và có chấm chéo 187 cặp. Nguồn gốc người quyết định adjudication chưa có danh tính/thời điểm riêng, vì vậy mức xác minh là **FINAL METRICS — PARTIAL ADJUDICATION PROVENANCE**. Không tuyên bố nghiệm thu N01.
+**Trạng thái:** đánh giá định lượng DEV và TEST hoàn thành; nhãn TEST hợp lệ 889/889 và có chấm chéo 187 cặp. Workbook chấm chính DEV đã khớp SHA-256 và tái import; người chịu trách nhiệm đã xác nhận bổ sung TEST-024 với thời điểm tiếp nhận thực tế. Mức xác minh là **FINAL METRICS — SUPPLEMENTAL ADJUDICATION CONFIRMED**; thời điểm adjudication ban đầu không có bằng chứng riêng. Không tuyên bố nghiệm thu N01.
 
 ## 1. Bài toán Semantic Search
 
@@ -36,7 +36,7 @@ DEV có 20 câu, 609 cặp; TEST v2 có 30 câu gồm 15 descriptive, 9 short, 6
 
 ## 9. Relevance annotation và chấm chéo
 
-Rubric: 0 không đáp ứng, 1 liên quan một phần thực sự, 2 đáp ứng trực tiếp. AI đề xuất nhãn từ metadata mù; người chấm chính rà soát và ghi nhãn cuối. TEST có 807 nhãn 0, 42 nhãn 1, 40 nhãn 2. Workbook nguồn ghi người chấm chính và người chấm chéo độc lập trên đúng 187 cặp, đạt ≥20% từng query có ứng viên. Ba bất đồng ở TEST-024 (*Hỏi đáp về một số di tích...*, *Tháp cổ Việt Nam*, *Hà Nội 36 phố phường*) có nhãn chính 0, nhãn chéo 1 và nhãn cuối 0 với lý do rằng truy vấn tìm đúng đầu sách *Cơ sở văn hóa Việt Nam*. Workbook/script không ghi riêng adjudicator ID hoặc thời điểm adjudication; không suy diễn từ tên người chấm chính. Nguồn workbook chấm chính gốc DEV đúng hash vẫn chưa được xác minh.
+Rubric: 0 không đáp ứng, 1 liên quan một phần thực sự, 2 đáp ứng trực tiếp. AI đề xuất nhãn từ metadata mù; người chấm chính rà soát và ghi nhãn cuối. TEST có 807 nhãn 0, 42 nhãn 1, 40 nhãn 2. Workbook nguồn ghi người chấm chính và người chấm chéo độc lập trên đúng 187 cặp, đạt ≥20% từng query có ứng viên. Ba bất đồng ở TEST-024 (*Hỏi đáp về một số di tích...*, *Tháp cổ Việt Nam*, *Hà Nội 36 phố phường*) có nhãn chính 0, nhãn chéo 1 và nhãn cuối 0 với lý do rằng truy vấn tìm đúng đầu sách *Cơ sở văn hóa Việt Nam*. Người chịu trách nhiệm chốt nhãn Hoàng Kim Ngân xác nhận bổ sung trực tiếp lúc `2026-12-07T12:04:14+07:00` rằng cả ba cặp giữ nhãn cuối 0 (chính 0, chéo 1): truy vấn tìm đúng đầu sách *Cơ sở văn hóa Việt Nam*, vốn có trong pool với nhãn 2. Bản ghi `test024_adjudication_supplement.json` lưu nguồn xác nhận; thời điểm adjudication ban đầu vẫn không được suy diễn. Workbook chấm chính DEV gốc có SHA-256 `c0bbacb7f1fd794c755a1be45d5382981d3d551159b5acc7b8d7f6c2ea1188a9`; tái import 609 cặp khớp chính xác artifact lịch sử. Workbook chấm chéo DEV hiện có khớp nội dung 128 nhãn nhưng khác checksum nguồn lịch sử.
 
 ## 10. Metric
 
@@ -51,7 +51,7 @@ Rubric: 0 không đáp ứng, 1 liên quan một phần thực sự, 2 đáp ứ
 | RRF P1 0,4/0,6 | 0.8101 | 0.5200 |
 | RRF DEV 0,5/0,5 | 0.8438 | 0.5000 |
 
-Đây là kết quả trên cùng 20 câu DEV. RRF grid đạt nDCG cao nhất nhưng P@5 thấp hơn E5. Kết quả DEV có giới hạn nguồn workbook chấm chính đúng checksum.
+Đây là kết quả trên cùng 20 câu DEV. RRF grid đạt nDCG cao nhất nhưng P@5 thấp hơn E5. Workbook chấm chính DEV đã tái import đúng 609/609 cặp. Từ artifact chấm chính, chấm chéo và 8 quyết định adjudication, bộ nhãn cuối được tái lập byte-identical (SHA-256 `c250fe4e8f90ab15b80982d1c99b0fd5eb87aab2824458eb4e0101d40bd05e94`).
 
 ## 12. Tối ưu tham số
 
@@ -81,8 +81,17 @@ E5 mạnh nhất ở descriptive (nDCG 0.9041) và short (0.7625). Ở filtered,
 
 ## 15. Hiệu năng
 
-Chưa đo P50/P95 Search API sau warm-up trên VM tham chiếu theo N01 (300 sách, 5 phiên đồng thời, 100 request sau 10 lượt warm-up). Không tuyên bố đạt N01.
+SPEC N01 yêu cầu P95 Search ≤2 giây và Recommendation ≤1 giây trên VM CPU 4 lõi/RAM 8 GB, 300 sách, 5 phiên, 10 warm-up và 100 request đo cả API, tắt cache kết quả. PR #32 từng đo Search trên Ubuntu WSL2 với snapshot r8 289 sách: P95 295,9/307,5/347,6 ms, mỗi lượt 0/100 lỗi. Số liệu lịch sử này không thay thế phép đo Scope10.
+
+Đã đo lại qua HTTPS Caddy → FastAPI trên Docker Desktop Linux/WSL2, snapshot `local-rag-scope10-rc1` (306 sách; manifest SHA-256 `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba`). Host có 8 logical CPU; Docker VM có khoảng 3,70 GiB RAM; container không đặt giới hạn CPU/RAM riêng. Mỗi endpoint có 10 warm-up thành công, sau đó 100 request qua 5 phiên HTTP giữ kết nối. Search dùng 30 query TEST đã khóa lặp theo thứ tự; Recommendation xoay vòng 10 seed book hợp lệ. Không có result cache được cấu hình. Raw latency và mọi HTTP status ở `n01_local_docker_latency.csv`.
+
+| Endpoint | P50 | P95 | P99 | Lỗi | Throughput | So ngưỡng local |
+|---|---:|---:|---:|---:|---:|---|
+| Search | 502,3 ms | 939,6 ms | 2411,9 ms | 0/100 | 8,23 req/s | Dưới 2 s |
+| Recommendation | 844,0 ms | 3293,4 ms | 4382,9 ms | 0/100 | 4,34 req/s | Vượt 1 s |
+
+Đây là benchmark **local**, khác VM tham chiếu và 300 sách của SPEC. Search đạt ngưỡng local; Recommendation không đạt ngưỡng local. **N01 chính thức chưa được nghiệm thu.** Lượt thử Windows in-process trước đó thất bại nên không dùng làm kết quả hiệu năng.
 
 ## 16. Kết luận, giới hạn và hướng phát triển
 
-Theo SPEC, nDCG@10 TEST của E5 (0.8110) không thấp hơn baseline BM25 (0.7542); quality gate **đạt về số liệu**. Mức nghiệm thu chứng cứ vẫn có giới hạn vì chưa xác minh riêng danh tính/thời điểm adjudicator của ba bất đồng và nguồn workbook gốc DEV. Giữ E5 hiện tại, không tích hợp RRF. Bước còn lại là bổ sung chứng cứ adjudication nếu nhóm có, đo N01 trên VM tham chiếu.
+Theo SPEC, nDCG@10 TEST của E5 (0.8110) không thấp hơn baseline BM25 (0.7542); quality gate **đạt về số liệu**. Adjudication TEST-024 đã có xác nhận bổ sung của người chịu trách nhiệm; thời điểm adjudication ban đầu vẫn không có chứng cứ riêng. Workbook chấm chính DEV đúng checksum đã được xác minh; bản chấm chéo DEV khớp nội dung nhưng khác checksum nguồn lịch sử. Giữ E5 hiện tại, không tích hợp RRF. Benchmark local cho thấy Search dưới ngưỡng và Recommendation vượt ngưỡng; cần đo N01 trên VM tham chiếu trước nghiệm thu chính thức.

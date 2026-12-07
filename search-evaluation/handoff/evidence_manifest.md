@@ -2,6 +2,9 @@
 
 | Artifact | SHA-256 | Vai trò |
 |---|---|---|
+| `handoff/test024_adjudication_supplement.json` | `98db04512079938eef5748391e37716b012d455a1464b35896915c584457f6dc` | xác nhận bổ sung trực tiếp; thời điểm tiếp nhận thực tế |
+| `handoff/n01_local_docker_latency.csv` | `0e2ca7cc9b2d8ca4526290c35b589797db5a12b33c2afee240143ade262541a8` | raw latency/status local |
+| `handoff/n01_local_docker_summary.json` | `17d473c49e38961e87e94a529bfbfc5368e28ac6e6ca15ea6e720fbc50f5a099` | tóm tắt benchmark local |
 | `queries_test_v2.tsv` | `0af1990dbc7148477fe17e22eb6ba8a2510ab66fd9224298b5a709791592b5b8` | kiểm tra cục bộ |
 | `local-output/dev-001/dev_final_labels.json` | `c250fe4e8f90ab15b80982d1c99b0fd5eb87aab2824458eb4e0101d40bd05e94` | kiểm tra cục bộ |
 | `local-output/dev-001/dev_rrf_grid.json` | `1f2d6308d1f5ed4a2fd27beb9cd59f0c263c0d7b0ddd9acfd7570f2dd1959137` | kiểm tra cục bộ |
@@ -35,9 +38,9 @@
 | `release/test_rankings_scoreless.tsv` | `4d36c60b7047674e7d1bc81a8bc6c549bc74c571860aa5e1e9df596431b52341` | kiểm tra cục bộ |
 
 - TEST 889/889 nhãn 0/1/2, không trùng/thiếu/ngoài pool; metadata khớp workbook mù. 187 cặp chấm chéo khớp sample gốc và đạt ≥20% từng query có ứng viên.
-- Ba bất đồng TEST-024: primary 0, crosscheck 1, final 0, có decision note. Workbook và script adjudication không cung cấp adjudicator ID/thời điểm riêng; không suy diễn người quyết định.
-- DEV 609 nhãn đã chốt, nhưng workbook nguồn chấm chính đúng source SHA-256 còn thiếu. Giữ giới hạn này khi trình bày.
+- Ba bất đồng TEST-024: primary 0, crosscheck 1, final 0. Hoàng Kim Ngân, người chịu trách nhiệm chốt nhãn, xác nhận bổ sung trực tiếp lúc `2026-12-07T12:04:14+07:00` trong cuộc hội thoại hiện tại. Lý do: truy vấn tìm đúng sách *Cơ sở văn hóa Việt Nam*, sách đó có trong pool với nhãn 2. Bản ghi bổ sung không suy diễn thời điểm adjudication ban đầu.
+- DEV: workbook chấm chính gốc tại Downloads có SHA-256 `c0bbacb7f1fd794c755a1be45d5382981d3d551159b5acc7b8d7f6c2ea1188a9`, khớp `source_sha256` lịch sử. Tái import 609/609 cặp khớp artifact; tái adjudicate 8 bất đồng cho JSON cuối byte-identical SHA-256 `c250fe4e8f90ab15b80982d1c99b0fd5eb87aab2824458eb4e0101d40bd05e94`. Workbook chấm chéo DEV hiện còn SHA-256 `d040d36f62b2df76888331ec6031e668b33746dd8d63a717175200cb43cd061c`, khớp 128/128 nhãn nhưng khác checksum lịch sử `065474d3b5607d13dcff34eca50276be68b6863f8e4bc6b71a71f3b209a81111`; chưa xác minh nguyên nhân khác byte.
 - Metric TEST cuối từ nhãn JSON đã khóa; metric AI sơ bộ lưu riêng, không được gọi là nhãn người.
 - Tái lập: `python search-evaluation/import_test_final.py` (chỉ khi chưa có output), `python search-evaluation/evaluate_test_final.py` (chỉ khi chưa có output). Các script từ chối ghi đè metric/label cuối. Ranking không được chạy lại.
-- N01 yêu cầu đo Search API sau warm-up trên VM tham chiếu; chưa có số liệu P50/P95.
+- N01: benchmark Docker/WSL2 local với Scope10 306 sách, 5 phiên HTTP, 10 warm-up thành công và 100 request đo mỗi endpoint. Search P50/P95/P99 502,3/939,6/2411,9 ms; Recommendation 844,0/3293,4/4382,9 ms; cả hai 0/100 lỗi. Host 8 logical CPU, Docker VM khoảng 3,70 GiB RAM, không có giới hạn container riêng. Search dưới ngưỡng local 2 s; Recommendation vượt ngưỡng local 1 s. Khác VM 4 CPU/8 GB và 300 sách của SPEC nên N01 chính thức chưa nghiệm thu.
 - Public PR copy: reviewer identities, per-person timestamps and local user paths have been redacted. Private source workbooks and original hashes are retained outside Git.
