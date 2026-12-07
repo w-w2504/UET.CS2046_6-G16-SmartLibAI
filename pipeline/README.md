@@ -32,22 +32,11 @@ hf download intfloat/multilingual-e5-small \
   --include config.json tokenizer.json tokenizer_config.json special_tokens_map.json \
   --cache-dir models/hub
 PYTHONPATH=api:pipeline python pipeline/scripts/verify_chunking.py \
-  --snapshot data/demo/reader/reader-demo-v1 --cache-dir models/hub
+  --snapshot data/snapshots/local-rag-scope10-rc1 --cache-dir models/hub
 ```
 
 Lệnh `hf download` chỉ chuẩn bị file tokenizer ở máy có mạng; bước kiểm chạy từ cache. Kiểm thử trong `tests/test_chunking.py` dùng tokenizer tự viết, không tải model qua mạng. Lệnh kiểm trên kiểm riêng với tokenizer E5 thật và dữ liệu snapshot. Bước này chỉ chia và kiểm chunk; embedding, FAISS, xuất bản snapshot RAG và UI hỏi đáp được triển khai riêng.
 
-## Ghép snapshot thử nghiệm cho C54
+## Snapshot Scope10
 
-Từ thư mục gốc, dùng bản xuất `chunks.jsonl` cùng thư mục embedding gồm `build-report.json`, `mapping.jsonl` và `chunks/<book_id>.faiss`.
-
-```sh
-PYTHONPATH=api:pipeline python -m ai_library.rag_snapshot \
-  --source data/snapshots/local-core-v2 \
-  --chunks data/reports/rag/local-core-v2/chunks.jsonl \
-  --bundle data/reports/rag/local-core-v2/indexes \
-  --output-dir data/reports/rag/local-core-v2/verified-local-rag-v1 \
-  --tokenizer-cache models/hub
-```
-
-Lệnh dùng lại chỉ mục sách, kiểm token và đối chiếu từng chunk với văn bản gốc trong SQLite. Bộ thử nghiệm có ID mới và được lưu trong `data/reports/` để kiểm truy xuất theo ấn bản. Ngưỡng `rag` để trống cho tới khi hiệu chỉnh trên tập dev theo SPEC.
+Quy trình dựng và xác minh bản bàn giao từ Reader v4 nằm trong [hướng dẫn dữ liệu](../data/reader/scope10/README.md). Các script `rebuild_scope10_from_handoff.py` và `verify_scope10_rag.py` là entrypoint cho bản hiện hành.

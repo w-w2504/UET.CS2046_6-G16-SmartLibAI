@@ -122,7 +122,7 @@ export function BookCover({
   className = '',
 }: BookCoverProps) {
   const candidateSource = (COVER_OVERRIDES[bookId ?? '']?.url ?? coverUrl ?? url)?.trim();
-  // Explicit local overrides may use SVG during the generated-cover pilot.
+  // Use local WebP covers; optional SVGs may be supplied by a deployment.
   // Remote catalog pointers stay fallback.
   const source = candidateSource && /^\/covers\/[A-Za-z0-9_-]+\.(?:webp|svg)$/.test(candidateSource)
     ? candidateSource : null;

@@ -1,5 +1,0 @@
-query_id	form	filters_json	old_query	new_query
-S10-TEST-007	descriptive	{}	Tôi cần sách dạy thao tác với dữ liệu trong hệ quản trị cơ sở dữ liệu qua bài thực hành.	Tôi muốn học cách mô phỏng quá trình điều chế tín hiệu bằng MATLAB và Simulink để hiểu nguyên lý truyền dữ liệu.
-S10-TEST-015	descriptive	{}	Tôi muốn học cách nhận diện điểm mạnh và mắt xích yếu trong một nhóm làm việc.	Có sách nào hướng dẫn nhận ra sai lầm khi phán đoán vội và kiểm tra suy luận bằng quan sát thực tế?
-S10-TEST-017	short	{}	Sách của Vương Hồng Sển	Chúa tàu Kim Quy
-S10-TEST-026	filtered	"{""has_fulltext"":true}"	Muốn đọc toàn văn một tác phẩm nói về quyền tự do của cá nhân.	Tôi muốn đọc toàn văn một tiểu thuyết kể về người cha phải xa con rồi tìm cách nối lại tình thân.

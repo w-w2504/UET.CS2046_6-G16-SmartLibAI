@@ -7,7 +7,7 @@ included in this v2 collection. The output contains rendered text, not font file
 
 Runtime mapping: `web/src/data/coverOverrides.generated.ts`.
 Web output: 800 × 1200 WebP, 306 mapped book IDs in the current catalog.
-The old SVG collection is retained unchanged.
+The old SVG pilot collection was removed from the final repository; it remains recoverable from Git history. All 306 runtime mappings use the WebP collection.
 
 Eight assets have the suffix `-generated-v2.webp` because their original filenames
 are reserved by existing `.gitignore` rules for older user-provided/local-only
