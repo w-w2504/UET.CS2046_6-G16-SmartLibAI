@@ -12,7 +12,7 @@ from ai_library.e5_encoder import E5Encoder
 from src.services.catalog import open_catalog
 from src.services.rag_retrieval import rank_chunks, select_chunks
 
-def verify(snapshot: Path, report: Path):
+def verify(snapshot: Path, report: Path, *, cache_dir: Path):
     SNAPSHOT, REPORT = Path(snapshot), Path(report)
     sid = SNAPSHOT.name
     with sqlite3.connect(SNAPSHOT/'catalog.sqlite') as db:
@@ -43,8 +43,7 @@ def verify(snapshot: Path, report: Path):
                     or paragraphs[-1]['order_no'] != chunk['paragraph_end']):
                 raise ValueError('Chunk paragraph citation mismatch')
             valid += 1
-    cache = Path.home()/'.cache/huggingface/hub'
-    encoder = E5Encoder(cache_dir=cache)
+    encoder = E5Encoder(cache_dir=cache_dir)
     questions = [row['text'][:110] for row in first]
     queries = encoder.encode_queries(questions)
     outcomes = []
@@ -73,8 +72,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--snapshot', required=True, type=Path)
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--tokenizer-cache', default=Path('models/hub'), type=Path,
+                        help='Local E5 model cache (default: models/hub)')
     args = parser.parse_args()
-    verify(args.snapshot, args.report)
+    verify(args.snapshot, args.report, cache_dir=args.tokenizer_cache)
 
 
 if __name__ == '__main__':

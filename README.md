@@ -1,15 +1,15 @@
 # SmartLibAI
 
-SmartLibAI là thư viện sách tiếng Việt cho bài tập lớn Trí tuệ nhân tạo tại UET. Hệ thống hỗ trợ tìm sách theo ngữ nghĩa, gợi ý sách liên quan, đọc toàn văn và hỏi đáp RAG có dẫn chứng. Bản bàn giao có catalog 306 sách và phạm vi đọc toàn văn 10 tác phẩm.
+SmartLibAI là thư viện sách tiếng Việt cho bài tập lớn Trí tuệ nhân tạo tại UET. Hệ thống hỗ trợ tìm sách theo từ khóa và ngữ nghĩa, gợi ý sách liên quan, đọc toàn văn và hỏi đáp RAG có dẫn chứng. Snapshot Scope10 dùng để chạy local có danh mục 306 ấn bản và toàn văn 10 tác phẩm.
 
 ## Chức năng và kiến trúc
 
 | Chức năng | Cách thực hiện |
 | --- | --- |
-| Search | E5 đa ngôn ngữ tạo vector 384 chiều; FAISS xếp hạng sách theo metadata. |
+| Search | Hybrid RRF gộp BM25 và E5 + FAISS với trọng số 50/50. Backend tạo BM25 từ metadata của snapshot và dùng FAISS 384 chiều. |
 | Recommendation | E5/FAISS xếp hạng sách tương tự, có lọc điều kiện sử dụng. |
 | Reader | FastAPI đọc nội dung từ SQLite của snapshot. |
-| RAG | E5/FAISS truy xuất đoạn sách; backend gọi Gemini khi có khóa API. |
+| RAG | E5 và FAISS truy xuất đoạn sách. Backend gọi Gemini khi có khóa API. |
 
 React/Vite trong `web/` gọi FastAPI trong `api/`. `pipeline/` chuẩn hóa dữ liệu, tạo embedding và đóng gói snapshot SQLite/FAISS. Caddy và Docker Compose phục vụ triển khai.
 
@@ -36,24 +36,11 @@ npm --prefix web ci
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Đặt cache `intfloat/multilingual-e5-small` đúng revision trong `models/hub/`. Nạp snapshot bàn giao đã được nhóm kiểm quyền và xác minh checksum; nếu cần dựng lại, khôi phục Reader v4 từ archive nội bộ theo [hướng dẫn Scope10](data/reader/scope10/README.md#nguồn-reader-v4-để-dựng-lại). Snapshot và model cache không nằm trong Git. Đặt `SNAPSHOT_ROOT=./data/snapshots`, `CONTROL_ROOT=./data/control/native-local`, `MODEL_ROOT=./models` trong `.env`. `GEMINI_API_KEY` chỉ cần cho câu trả lời RAG qua Gemini.
-
-```powershell
-$env:PYTHONPATH = "api;pipeline"
-.\.venv\Scripts\python.exe -m uvicorn src.main:app --app-dir api --host 127.0.0.1 --port 8000
-```
-
-Ở terminal khác:
-
-```powershell
-npm --prefix web run dev
-```
+Đặt snapshot Scope10 do nhóm bàn giao vào `data/snapshots/local-rag-scope10-rc1/`. Chuẩn bị cache E5 đúng revision trong `models/hub/`. Model cache và snapshot runtime được bàn giao hoặc tạo riêng ngoài Git. [Kiểm tra checksum và dựng lại Scope10](data/reader/scope10/README.md#nguồn-reader-v4-để-dựng-lại) · [Chuẩn bị cache E5](documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5)
 
 ### Cấu hình Libby (RAG với Gemini)
 
-Sau khi clone hoặc pull, thành viên cần lấy snapshot Scope10 đã được nhóm duyệt quyền sử dụng và cache `intfloat/multilingual-e5-small` đúng revision từ nhóm hoặc chuẩn bị theo [hướng dẫn triển khai](documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5). Hai vùng dữ liệu này không nằm trong Git. Đặt snapshot tại `data/snapshots/local-rag-scope10-rc1/` và cache E5 trong `models/hub/` (hoặc đặt `MODEL_ROOT` tới thư mục cache có `hub/`). Không rebuild snapshot chỉ để chạy ứng dụng. Manifest SHA-256 của bản P3 đã đánh giá là `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba`; bản rebuild có thể khác manifest do metadata build.
-
-Tạo `.env` từ `.env.example` nếu chưa có, rồi đặt các giá trị sau cho **API chạy trực tiếp trên Windows**:
+Đặt cấu hình sau trong `.env` trước khi chạy API trực tiếp trên Windows.
 
 ```dotenv
 PUBLIC_ORIGIN=http://localhost:3000
@@ -68,9 +55,20 @@ LLM_BILLING_MODE=free_only
 GEMINI_API_KEY=
 ```
 
-Điền khóa Gemini của **chính người chạy** vào `GEMINI_API_KEY` trong `.env` trên máy đó. `.env` đã được Git ignore; không đưa khóa vào commit, ảnh chụp màn hình hoặc frontend. `LLM_BASE_URL` và khóa đều cần để `rag_ready` có thể bật. Khóa phải có quyền dùng model đã cấu hình; việc có khóa không tự bảo đảm dịch vụ còn quota hoặc trả lời thành công. Khi không cấu hình khóa, Search, Recommendation và Reader vẫn hoạt động nhưng Libby không tạo câu trả lời qua Gemini.
+Điền `GEMINI_API_KEY` trong `.env` nếu cần hỏi đáp qua Gemini. Khi để trống, Search, Recommendation và Reader vẫn chạy với snapshot đã kích hoạt. Git bỏ qua `.env`.
 
-Giữ API chạy bằng lệnh ở trên. Trong một terminal PowerShell khác tại root repository, đặt đường dẫn cho CLI (CLI đọc biến môi trường của terminal, không tự nạp `.env`) rồi xác minh và kích hoạt snapshot:
+Chạy FastAPI và Vite từ gốc repo, mỗi lệnh trong một terminal riêng.
+
+```powershell
+$env:PYTHONPATH = "api;pipeline"
+.\.venv\Scripts\python.exe -m uvicorn src.main:app --app-dir api --host 127.0.0.1 --port 8000
+```
+
+```powershell
+npm --prefix web run dev
+```
+
+Trong terminal thứ ba, đặt đường dẫn cho CLI, xác minh và kích hoạt snapshot. CLI đọc biến môi trường của terminal.
 
 ```powershell
 $env:PYTHONPATH = "api;pipeline"
@@ -82,7 +80,24 @@ Invoke-RestMethod http://127.0.0.1:8000/api/v1/health |
   Select-Object snapshot_id, catalog_ready, search_ready, recommend_ready, rag_ready
 ```
 
-Chỉ tiếp tục khi `validate` và `activate` đều báo `status: ok`. Khi health có `snapshot_id=local-rag-scope10-rc1` và `rag_ready=True`, mở `http://localhost:3000/`, chọn một sách có toàn văn, vào Reader và hỏi Libby trong chương đang đọc. Bước này sẽ gửi yêu cầu tới Gemini và có thể dùng quota của khóa cá nhân. Kiểm tra cấu hình và health không gọi Gemini. Với Docker, `compose.yaml` nạp `.env` cho API; overlay `compose.core.local.yaml` đặt `GEMINI_API_KEY` thành rỗng để chạy core local không gọi Gemini, nên không dùng nguyên overlay đó để thử Libby đầy đủ. Xem thêm [Docker và Caddy](documents/DEPLOY.md). Demo giao diện không cần API: `npm --prefix web run dev:demo -- --port 3001 --strictPort`.
+Khi `validate` và `activate` đều báo `status: ok`, mở `http://localhost:3000/`. Để thử Libby qua Gemini, kiểm tra `rag_ready=True` rồi đặt câu hỏi về chương đang đọc. Lượt hỏi có thể dùng quota của khóa cá nhân. Demo giao diện chạy riêng bằng `npm --prefix web run dev:demo -- --port 3001 --strictPort`. [Hướng dẫn Docker và Caddy](documents/DEPLOY.md)
+
+## Khi nào cần dựng lại E5 và FAISS
+
+| Thay đổi dữ liệu | Việc cần làm |
+| --- | --- |
+| Tiêu đề, tác giả, mô tả hoặc nhãn thể loại/chủ đề làm đổi văn bản đầu vào E5 | Tạo lại embedding của các ấn bản bị đổi. Dựng chỉ mục FAISS sách và mapping cho snapshot mới. |
+| Thêm hoặc bỏ sách khỏi tập được phép lập chỉ mục | Tạo embedding cho sách mới và cập nhật FAISS cùng mapping theo tập sách mới. |
+| Toàn văn, cách chia chương hoặc cách chia chunk thay đổi | Tạo lại chunk, embedding và chỉ mục RAG của các sách bị ảnh hưởng. |
+| Chỉ đổi trường hiển thị hoặc lọc trong danh mục, như năm xuất bản | Dựng lại SQLite trong snapshot. Dùng lại vector khi đầu vào E5 giữ nguyên. |
+| Chuyển kiểu xếp hạng sang hybrid | Chạy lại backend với mã mới. Backend tạo BM25 khi nạp snapshot và dùng lại vector E5 cùng FAISS sách. |
+| Chỉ đổi ảnh bìa, giao diện hoặc vị trí lưu tài liệu | Dùng lại vector và FAISS. |
+
+Bản Scope10 dựng từ Reader v4 đã kiểm checksum dùng lại FAISS sách của Reader v4 và dựng chỉ mục RAG theo chương. Khi chỉ cài hoặc chạy lại ứng dụng, dùng snapshot đã bàn giao. [Dữ liệu và quy trình dựng snapshot](data/README.md)
+
+## Cập nhật bản triển khai Docker
+
+Trên VM, cập nhật checkout tới commit phát hành trên `develop`, build image API, web và pipeline, rồi khởi động lại stack Caddy bằng Compose. Kiểm tra snapshot đang phục vụ, ảnh bìa, Search, Gợi ý và Reader. Với RAG, snapshot public cần có chỉ mục đoạn và API cần khóa Gemini. [Lệnh cập nhật và kiểm tra sau deploy](documents/DEPLOY.md#cập-nhật-và-khôi-phục)
 
 ## Kiểm thử
 
@@ -95,9 +110,9 @@ docker compose config --quiet
 
 ## Kết quả đánh giá và giới hạn
 
-| Tính năng | Kết quả TEST đã khóa | Tình trạng |
+| Tính năng | Kết quả đánh giá | Tình trạng |
 | --- | --- | --- |
-| Semantic Search | nDCG@10: BM25 0,7542; E5 + FAISS 0,8110; RRF 0,7953 | Giữ E5 + FAISS; N01 chưa nghiệm thu chính thức. |
+| Hybrid Search | TEST v3 cân bằng, nDCG@10 **0,8697** với RRF, **0,8619** với BM25 và **0,8548** với E5 + FAISS. | Điểm v3 do AI chấm tạm. N01 cần đo trên bản hybrid ở VM tham chiếu. |
 | Recommendation | E5 P@5 0,916667; nDCG@5 0,769123 | Báo cáo kỹ thuật có điều kiện; TEST tái sử dụng, chưa nghiệm thu chính thức. |
 | RAG | Citation structure 3/3; claim support được xác nhận 6/6; false refusal 3/6 | Phạm vi 10 tác phẩm, 18 câu TEST; answer correctness và semantic citation correctness chưa được chấm riêng. |
 

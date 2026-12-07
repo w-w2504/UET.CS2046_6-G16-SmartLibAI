@@ -20,7 +20,27 @@ tar -xf $archiveZip -C $restoreRoot `
 $readerV4 = Join-Path $restoreRoot 'data/snapshots/local-reader-scope10-v4'
 ```
 
-Đặt cache `intfloat/multilingual-e5-small` ở revision `fd1525a9fd15316a2d503bf26ab031a61d056e98`. Entrypoint hiện hành là `pipeline/scripts/rebuild_scope10_from_handoff.py`; nó yêu cầu `--reader-v4`, `--output-root` mới, `--work-root` và `--tokenizer-cache`. Script kiểm checksum của Reader v4, SQLite và vector mapping trước khi dựng; nó từ chối ghi đè snapshot đã tồn tại. Bản rebuild có thể khác manifest vì metadata build, dù 14 payload khớp. **Không chạy rebuild để kiểm tra cleanup.**
+Đặt cache `intfloat/multilingual-e5-small` ở revision `fd1525a9fd15316a2d503bf26ab031a61d056e98`. Từ gốc repo, dùng đường dẫn `$readerV4` đã đặt ở trên và chọn thư mục đầu ra mới.
+
+```powershell
+$env:PYTHONPATH = "api;pipeline"
+$runRoot = Join-Path $PWD 'data/reports/rag/scope10-rebuild'
+.\.venv\Scripts\python.exe -B -u pipeline/scripts/rebuild_scope10_from_handoff.py `
+  --reader-v4 $readerV4 --output-root "$runRoot/snapshots" `
+  --work-root "$runRoot/work" --tokenizer-cache models/hub
+```
+
+Script xác minh nguồn, dùng lại FAISS của 306 sách và dựng FAISS theo chunk cho RAG. Thư mục nguồn phải tên `local-reader-scope10-v4` theo manifest. Kết quả cần có `release_file_hash_mismatches: []` để đối chiếu đúng 14 payload của bản đánh giá. Hash manifest có thể khác do metadata của lần build.
+
+Kiểm thử truy xuất theo chương và offset dẫn chứng bằng E5 trên máy.
+
+```powershell
+.\.venv\Scripts\python.exe -B pipeline/scripts/verify_scope10_rag.py `
+  --snapshot "$runRoot/snapshots/local-rag-scope10-rc1" `
+  --report "$runRoot/retrieval.json" --tokenizer-cache models/hub
+```
+
+Sau khi xác minh, chép nguyên thư mục `local-rag-scope10-rc1` vào `data/snapshots/` nếu chưa có bản cùng ID ở đó.
 
 ## Provenance và evidence
 

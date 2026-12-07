@@ -19,5 +19,13 @@ FROM alpine:3.20
 
 COPY --from=builder /app/web/dist/ /opt/web/
 
-CMD ["sh", "-ec", "mkdir -p /app/dist/assets; cp -a /opt/web/assets/. /app/dist/assets/; cp /opt/web/index.html /app/dist/.index.html.new; mv /app/dist/.index.html.new /app/dist/index.html"]
+CMD ["sh", "-ec", "\
+    mkdir -p /app/dist/assets; \
+    cp -a /opt/web/assets/. /app/dist/assets/; \
+    if [ -d /opt/web/covers ]; then \
+      mkdir -p /app/dist/covers; \
+      cp -a /opt/web/covers/. /app/dist/covers/; \
+    fi; \
+    cp /opt/web/index.html /app/dist/.index.html.new; \
+    mv /app/dist/.index.html.new /app/dist/index.html"]
 

@@ -43,11 +43,11 @@ Quy trình dựng và xác minh bản bàn giao từ Reader v4 nằm trong [hư�
 
 ## Xuất bundle RAG để kiểm thử local
 
-Chuẩn bị snapshot core và cache E5 theo hướng dẫn triển khai. Từ gốc repo, dùng hai đường dẫn đầu ra mới cho mỗi lần build. [Chuẩn bị snapshot và E5](../documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5)
+Chuẩn bị cache E5. Ví dụ dưới đây dùng biến `$readerV4` từ hướng dẫn khôi phục Reader v4. Từ gốc repo, chọn hai đường dẫn đầu ra mới cho mỗi lần dựng. [Khôi phục Reader v4](../data/reader/scope10/README.md#nguồn-reader-v4-để-dựng-lại)
 
 ```powershell
 $env:PYTHONPATH = "api;pipeline"
-$source = 'data/snapshots/local-reader-scope10-v4'
+$source = $readerV4
 $bundle = 'data/reports/rag/scope10-local-bundle'
 $snapshot = 'data/snapshots/local-rag-scope10-test'
 

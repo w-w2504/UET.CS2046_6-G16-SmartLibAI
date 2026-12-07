@@ -1,14 +1,14 @@
 # Triển khai SmartLibAI
 
-Với corpus Reader/RAG scope10 đã được người dùng nghiệm thu, xem [hồ sơ bàn giao](../data/reader/scope10/README.md) trước khi phân phối hoặc kích hoạt snapshot ngoài localhost. Bản release dùng catalog 306 sách, 10 `work_id` toàn văn và `rag_threshold=-1.0` đúng cấu hình evaluation. Các ví dụ snapshot cũ bên dưới vẫn mô tả quy trình triển khai chung.
+Snapshot Scope10 dùng để chạy local và đánh giá, có 306 ấn bản, 10 tác phẩm toàn văn và `rag_threshold=-1.0`. Chọn snapshot cho VM công khai theo phạm vi phát hành trong hồ sơ nguồn. [Hồ sơ Scope10](../data/reader/scope10/README.md) · [Phạm vi sử dụng toàn văn](../data/reader/scope10/NOTICE.md)
 
-Caddy phục vụ React qua HTTPS và chuyển `/api/v1` tới FastAPI. Backend đọc SQLite và FAISS từ snapshot đã kiểm định. Chuẩn bị mã nguồn, snapshot và cache E5 trên máy chạy. Chọn một ID snapshot mới khi thay dữ liệu.
+Caddy phục vụ React và ảnh bìa qua HTTPS, rồi chuyển `/api/v1` tới FastAPI. Backend dùng hybrid Search. Nó tạo BM25 trong bộ nhớ khi nạp snapshot và dùng lại vector cùng chỉ mục FAISS sách. Dùng ID snapshot mới khi thay dữ liệu.
 
 ## Chuẩn bị snapshot và E5
 
-- Với PR #44, clean checkout có thể tự build `local-rag-scope10-rc1` từ bốn file Reader v4 trong Git và E5 đúng revision theo [hướng dẫn scope10](../data/reader/scope10/README.md#clean-checkout-route-windows-powershell). Chọn snapshot theo phạm vi sử dụng đã duyệt; việc build thành công không tự cấp quyền phân phối Reader v4 hoặc snapshot. `local-core-v2` và `local-rag-qa-v1` là các ví dụ demo cũ, không phải bản dùng chung cho P1/P2.
+- Để dựng lại `local-rag-scope10-rc1`, lấy bốn tệp Reader v4 đã duyệt từ archive nội bộ và chuẩn bị E5 đúng revision. Chọn snapshot theo phạm vi sử dụng ghi trong hồ sơ bàn giao. [Nguồn Reader v4 và lệnh dựng](../data/reader/scope10/README.md#nguồn-reader-v4-để-dựng-lại)
 - Chép nguyên thư mục snapshot, gồm `catalog.sqlite`, `manifest.json` và tất cả tệp được kê trong manifest. Nếu nhận gói nén, so SHA-256 với giá trị từ bên bàn giao trước khi giải nén.
-- Với release scope10, chép thư mục `local-rag-scope10-rc1` từ root bàn giao vào `data/snapshots/` trên máy đích, sau khi kiểm manifest SHA-256 `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba` và `books.faiss` SHA-256 `4b81b880b957ed8216c00356d002ed9fd484685733820def5af8d740d6ae0870`. Không ghép các file của RC1 cũ có `rag=null` vào bản release. Chỉ bàn giao snapshot theo quyền sử dụng được duyệt.
+- Với bản Scope10 bàn giao, đối chiếu SHA-256 của manifest với `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba`. Với bản tự dựng, đối chiếu 14 tệp dữ liệu trong báo cáo rebuild. Mỗi lần cài đặt dùng nguyên thư mục snapshot đã xác minh.
 - Đặt `MODEL_ROOT` trỏ tới thư mục chứa `hub/`. Cache chứa trọng số và tokenizer, được Git bỏ qua. Backend cần E5 để mã hóa truy vấn dù vector sách đã có trong snapshot. [Cấu hình encoder](../pipeline/ai_library/e5_encoder.py)
 
 Trên checkout mới của thành viên, từ thư mục gốc chạy lệnh sau một lần sau khi cài các phụ thuộc embedding trong `.venv`. Model sẽ nằm trong `models/hub/` của dự án.
@@ -46,6 +46,8 @@ $env:CONTROL_ROOT = Join-Path $PWD "data\control\native-local"
 
 Dùng Docker Desktop ở chế độ Linux containers. Đặt cache đúng nơi dùng trong bước build snapshot. Chạy từ thư mục gốc có `compose.core.local.yaml`.
 
+Compose overlay này dùng để thử Catalog, Search, Gợi ý và Reader trên HTTPS localhost. Muốn thử Libby có Gemini trên Windows, dùng cấu hình API trong [README gốc](../README.md#cấu-hình-libby-rag-với-gemini).
+
 ```powershell
 $snapshotId = 'local-core-v2'
 $snapshotPath = (Resolve-Path "data/snapshots/$snapshotId" -ErrorAction Stop).Path
@@ -76,8 +78,8 @@ curl.exe --cacert caddy-local-ca.crt https://localhost:54466/api/v1/health
 ## Deploy lên VM công khai
 
 1. Chuẩn bị VM Linux, Docker Engine và Compose. Trỏ bản ghi A của tên miền tới IP ngoài của VM. Cho Caddy nhận kết nối TCP 80 và 443. FastAPI dùng mạng nội bộ Compose. [Docker Engine trên Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [HTTPS tự động của Caddy](https://caddyserver.com/docs/automatic-https)
-2. Checkout phiên bản phát hành đã duyệt, ưu tiên bản từ PR #38 trở đi có cơ chế kích hoạt xác nhận bằng API. Từ thư mục gốc trên VM, tạo `.env` theo mẫu và điền `PUBLIC_HOSTNAME`, `PUBLIC_ORIGIN` (gồm `https://`) và `ACME_EMAIL`. Để trống `GEMINI_API_KEY` khi chỉ triển khai Catalog, Search, Gợi ý và Reader. [.env.example](../.env.example)
-3. Chép snapshot đã kiểm hash vào `data/snapshots/<id>/`. Chuẩn bị cache tại `models/hub/`. Compose mount cả hai vùng dữ liệu chỉ đọc cho API.
+2. Checkout commit phát hành trên `develop`. Từ gốc repo trên VM, tạo `.env` theo mẫu và điền `PUBLIC_HOSTNAME`, `PUBLIC_ORIGIN` (gồm `https://`) và `ACME_EMAIL`. Đặt `SMARTLIBAI_LOCAL_CORE=false`. Điền `GEMINI_API_KEY` khi bản phát hành có RAG và snapshot public có chỉ mục đoạn. [.env.example](../.env.example)
+3. Chép snapshot đủ điều kiện public và đã kiểm hash vào `data/snapshots/<id>/`. Chuẩn bị cache tại `models/hub/`. Compose mount cả hai vùng dữ liệu chỉ đọc cho API.
 
 ```sh
 sudo docker compose config --quiet
@@ -99,11 +101,32 @@ sudo docker compose run --rm --no-deps pipeline activate --snapshot "$snapshot"
 sudo docker compose ps -a
 ```
 
-5. Mở website qua tên miền và kiểm `/api/v1/health` có đúng `snapshot_id`. Chờ Catalog, Search và Gợi ý báo ready. Thử `/api/v1/books?limit=1`, một truy vấn Search, một lượt Gợi ý và mở một chương Reader từ kết quả. Container build web thoát mã 0 sau khi ghi tệp tĩnh.
+5. Kiểm `/api/v1/health` có đúng `snapshot_id` và Catalog, Search, Gợi ý báo ready. Mở trang chủ, xem một ảnh bìa, gửi một câu Search, nhận Gợi ý và mở một chương. Nếu bản phát hành có RAG, kiểm thêm `rag_ready` và hỏi Libby trong một sách có toàn văn. Container web thoát mã 0 sau khi chép các tệp tĩnh vào volume của Caddy.
 
 ## Cập nhật và khôi phục
 
-- **Cập nhật mã.** Build lại image bị ảnh hưởng và chạy `docker compose up -d caddy` từ phiên bản đã duyệt.
+Trên VM đang chạy từ nhánh `develop`, cập nhật mã và build lại các image. Dừng ở lệnh đầu tiên báo lỗi.
+
+```sh
+git pull --ff-only origin develop
+sudo docker compose config --quiet
+sudo docker compose --profile tools build api web pipeline
+sudo docker compose up -d --no-build caddy
+sudo docker compose ps -a
+```
+
+Kiểm tra HTTPS qua tên miền. Thay giá trị `public_url` bằng URL của VM.
+
+```sh
+public_url=https://smartlib.example.com
+curl -fsS "$public_url/api/v1/health"
+curl -fsS -H 'Content-Type: application/json' \
+  --data-binary '{"q":"sách về đời sống làng quê","k":3}' "$public_url/api/v1/search"
+curl -fsSI "$public_url/covers/SLB_B0005.webp"
+```
+
+Kiểm snapshot ID trong health và `Content-Type: image/webp` ở URL ảnh bìa. Khi cập nhật riêng mã hybrid, dùng lại snapshot đang phục vụ và cache E5 đã chuẩn bị.
+
 - **Cập nhật dữ liệu.** Giữ snapshot cũ, nạp thư mục ID mới, rồi chạy `validate` và `activate`. Kiểm health và tính năng trên ID mới.
 - **Quay lại.** Dùng `docker compose run --rm --no-deps pipeline rollback --snapshot <id-cũ>` với snapshot đã kiểm định. Nếu API chờ quá hạn, kiểm `active.json` và `activation_result.json` trong thư mục control trước khi gọi lại.
 - **Sao lưu.** Giữ mã phiên bản, cấu hình, snapshot, manifest và metadata control cần cho khôi phục. Lưu khóa và thông tin bí mật ở kho riêng. Khi restore, kiểm hash trước khi nạp, rồi lặp lại kiểm tra health và các tính năng.
