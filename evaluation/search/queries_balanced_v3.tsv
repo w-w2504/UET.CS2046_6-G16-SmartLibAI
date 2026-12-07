@@ -1,0 +1,31 @@
+query_id	intent	variant	query_text	filters_json	reference_book_id
+BAL3-N01	need	description	Tôi muốn hiểu chữ viết tiếng Việt bằng mẫu tự Latinh ra đời thế nào, nhất là các tư liệu tìm được ở miền Nam.	{}	B_ca5c968c-a416-4af6-85a0-241adebbbcab
+BAL3-N02	need	description	Có sách nào giải thích tuổi mới lớn thay đổi ra sao khi sống cùng gia đình, với bạn bè và ở trường không?	{}	B_d068429d-12ca-44af-9390-5e0256956050
+BAL3-N03	need	description	Tôi cần học cách chuẩn bị một buổi hỗ trợ tâm lý, tạo sự tin cậy với người đến gặp và giữ đúng đạo đức nghề.	{}	B_33676d9f-48db-46a7-9814-ccf35fda8caa
+BAL3-N04	need	description	Sách nào giúp người trưởng nhóm phân công theo sở trường và xử lý khi một thành viên làm ảnh hưởng kết quả chung?	{}	B_bf1e373d-e132-4380-9c8f-9a20ac64fa8a
+BAL3-N05	need	description	Tôi cần tài liệu thực hành dùng Django với cơ sở dữ liệu PostgreSQL, có bước đưa web lên máy chủ.	{}	B_bdf43a62-b008-407d-b5ec-753abb2a5a6a
+BAL3-N06	need	description	Tôi muốn đọc truyện về một cô bé bắt đầu tìm hiểu triết học phương Tây từ những lá thư đặt câu hỏi về thế giới.	{}	SLB_B0010
+BAL3-N07	need	description	Tôi muốn tìm truyện về một người từng đi tù cố làm lại cuộc đời và nuôi dưỡng một cô bé khi đang bị cảnh sát truy đuổi.	{}	SLB_B0008
+BAL3-N08	need	description	Có sách sưu tầm văn vần truyền miệng ở Đồng Nai và Gia Định, gồm cả chuyện đời thường và lời châm biếm không?	{}	B_ecaf98b7-9c95-4d5f-a461-19db5da75e73
+BAL3-N09	need	description	Tôi hay suy nghĩ luẩn quẩn vì lo lắng, muốn đọc sách có cách xử lý bằng ví dụ đời thường.	{}	B_4eea12fb-aa7e-4ff9-8a6f-1d906a36b0b7
+BAL3-N10	need	description	Tôi cần sách nhập môn giải thích sự phát triển của Phật giáo và các truyền thống Đại thừa, Tiểu thừa.	{"genres":["triet_hoc"]}	B_8122a3fe-c94b-4435-90f4-2f03c336eb2b
+BAL3-N11	need	description	Có sách hướng dẫn làm việc nhà sao cho đỡ tốn thời gian và công sức, như sắp xếp chỗ làm hay nấu ăn không?	{"authors":["Nguyễn Hiến Lê"]}	B_95fcebaf-5ecf-423e-9118-93c79920f7ed
+BAL3-N12	need	description	Tôi muốn đọc truyện về một người cha mất vợ, phải tìm người có thể chăm sóc và thương hai đứa con.	{"has_fulltext":true}	B_88ecc589-bf4f-4521-8fa6-f1157931c797
+BAL3-N13	need	description	Tôi muốn học cách dùng thống kê và lập trình để phân tích số liệu phục vụ quyết định kinh doanh.	{}	B_3adaf906-6b43-4844-b8d3-f840ff5ae0cc
+BAL3-N14	need	description	Có sách khoa học phổ thông giải thích vũ trụ bắt đầu thế nào và vì sao không gian, thời gian liên hệ với nhau không?	{}	SLB_B0012
+BAL3-N15	need	description	Tìm truyện có một cuộc thi giữa nhiều trường phù thủy, nơi các thử thách che giấu một âm mưu.	{}	B_efe108e8-1f14-4ee7-b414-76dc82de281b
+BAL3-T01	title	exact	Sống chết mặc bay	{"has_fulltext":true}	B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b
+BAL3-T02	title	exact	Nhập môn bảo đảm và an ninh thông tin	{"genres":["khoa_hoc_ky_thuat"]}	B_36b89aca-1443-4a81-984a-7f616c224dc7
+BAL3-T03	title	exact	Giông tố	{}	SLB_B0002
+BAL3-T04	title	exact	Trống mái	{}	B_e1624f25-bcba-43db-83bf-cd6fb9cd4e30
+BAL3-T05	title	exact	Nền tảng tâm lý học	{}	B_4fadfede-84dd-4e7f-b0d5-10f1b8e37564
+BAL3-T06	title	partial	Tên tù nhân ngục Azkaban	{}	B_c645734e-e000-49e1-9972-f7e87ddd52f1
+BAL3-T07	title	partial	Văn hóa Đông Sơn 90 năm	{}	B_7bbad463-6b33-41e7-be08-55adea6ebda2
+BAL3-T08	title	partial	thực hành nhập môn lập trình	{}	B_8f07c9f5-d120-41a9-8336-ed81d4c77528
+BAL3-T09	title	partial	làm việc nhóm cho sinh viên lĩnh vực công nghệ thông tin	{}	B_29702a48-38a9-4bcf-ae0d-5760cd0680f1
+BAL3-T10	title	partial	triết học Trung Quốc	{"authors":["Nguyễn Hiến Lê"]}	B_e84e5ba3-35dc-4d4b-a295-6a91ae390496
+BAL3-T11	title	variant	soi toc	{}	B_a05863b4-54fc-48a5-883f-826f06cb96e2
+BAL3-T12	title	variant	ĐỌC   SÁCH THÔNG MINH	{}	B_04a3f5c9-92fd-51e3-8520-4b9d475d4298
+BAL3-T13	title	variant	Viêt Nam sử lược	{}	SLB_B0014
+BAL3-T14	title	variant	Harry Potter va Hoi Phuong Hoang	{}	B_b3795bc8-a1c8-4900-941e-eefdb758bb66
+BAL3-T15	title	variant	Tâm lí học xã hội	{}	B_f8266356-2210-492f-82b0-6f17b2ac0292
