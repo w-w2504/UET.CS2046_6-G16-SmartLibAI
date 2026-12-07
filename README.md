@@ -93,3 +93,7 @@ Nếu chỉ muốn xem giao diện bằng dữ liệu mẫu, chạy `npm --prefi
 - [Triển khai bằng Docker và Caddy](documents/DEPLOY.md)
 - [Cách build snapshot và đầu vào dữ liệu](data/README.md)
 - [Cách chạy kiểm thử frontend](web/README.md)
+
+## Đánh giá chất lượng
+
+- [Báo cáo chất lượng Recommendation trên corpus 306 sách (C40 có điều kiện)](documents/C40-306-quality.md): báo cáo kỹ thuật có điều kiện trên bản dựng local `local-rag-scope10-rc1` (chưa có quyết định nghiệm thu chính thức của nhóm). Nhãn thật, summary, evidence và hồ sơ đối chiếu chi tiết giữ nội bộ ngoài Git public.
