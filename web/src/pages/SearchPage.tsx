@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Filters, SearchItem, SearchResponse, FacetsResponse } from '../types/api';
 import { apiRequest } from '../services/apiClient';
+import { visibleBooks } from '../services/bookVisibility';
 import { loadTabState, saveTabState } from '../services/tabStorage';
 import { BookCard } from '../components/BookCard';
 import { Button, EmptyState, ErrorState, LoadingState } from '../components/ui';
@@ -82,7 +83,7 @@ export function SearchPage({ onNavigate }: { onNavigate: (path: string) => void 
         body: JSON.stringify({ q, k: 10, filters: chosen }),
       });
       if (id !== operation.current) return;
-      setItems(response.data.items);
+      setItems(visibleBooks(response.data.items));
       setWeakMatch(response.data.status === 'weak_match');
       setHasSearched(true);
     } catch (reason) {

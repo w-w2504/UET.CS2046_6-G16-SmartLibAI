@@ -1,11 +1,14 @@
 # Triển khai SmartLibAI
 
+Với corpus Reader/RAG scope10 đã được người dùng nghiệm thu, xem [hồ sơ bàn giao](../data/reader/scope10/README.md) trước khi phân phối hoặc kích hoạt snapshot ngoài localhost. Bản release dùng catalog 306 sách, 10 `work_id` toàn văn và `rag_threshold=-1.0` đúng cấu hình evaluation. Các ví dụ snapshot cũ bên dưới vẫn mô tả quy trình triển khai chung.
+
 Caddy phục vụ React qua HTTPS và chuyển `/api/v1` tới FastAPI. Backend đọc SQLite và FAISS từ snapshot đã kiểm định. Chuẩn bị mã nguồn, snapshot và cache E5 trên máy chạy. Chọn một ID snapshot mới khi thay dữ liệu.
 
 ## Chuẩn bị snapshot và E5
 
-- Chọn snapshot theo phạm vi sử dụng đã duyệt. Bản `local-core-v2` dành cho Catalog, Search, Gợi ý và Reader trên localhost. Bản `local-rag-qa-v1` bổ sung hỏi đáp theo chương trên localhost. Bản công khai dùng snapshot phát hành đã duyệt, ví dụ `public-v1`. [Build snapshot gộp](../data/README.md#build-snapshot-demo-gộp)
+- Với PR #44, clean checkout có thể tự build `local-rag-scope10-rc1` từ bốn file Reader v4 trong Git và E5 đúng revision theo [hướng dẫn scope10](../data/reader/scope10/README.md#clean-checkout-route-windows-powershell). Chọn snapshot theo phạm vi sử dụng đã duyệt; việc build thành công không tự cấp quyền phân phối Reader v4 hoặc snapshot. `local-core-v2` và `local-rag-qa-v1` là các ví dụ demo cũ, không phải bản dùng chung cho P1/P2.
 - Chép nguyên thư mục snapshot, gồm `catalog.sqlite`, `manifest.json` và tất cả tệp được kê trong manifest. Nếu nhận gói nén, so SHA-256 với giá trị từ bên bàn giao trước khi giải nén.
+- Với release scope10, chép thư mục `local-rag-scope10-rc1` từ root bàn giao vào `data/snapshots/` trên máy đích, sau khi kiểm manifest SHA-256 `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba` và `books.faiss` SHA-256 `4b81b880b957ed8216c00356d002ed9fd484685733820def5af8d740d6ae0870`. Không ghép các file của RC1 cũ có `rag=null` vào bản release. Chỉ bàn giao snapshot theo quyền sử dụng được duyệt.
 - Đặt `MODEL_ROOT` trỏ tới thư mục chứa `hub/`. Cache chứa trọng số và tokenizer, được Git bỏ qua. Backend cần E5 để mã hóa truy vấn dù vector sách đã có trong snapshot. [Cấu hình encoder](../pipeline/ai_library/e5_encoder.py)
 
 Trên checkout mới của thành viên, từ thư mục gốc chạy lệnh sau một lần sau khi cài các phụ thuộc embedding trong `.venv`. Model sẽ nằm trong `models/hub/` của dự án.
@@ -31,13 +34,13 @@ $env:CONTROL_ROOT = Join-Path $PWD "data\control\native-local"
 & .\.venv\Scripts\python.exe -m uvicorn src.main:app --app-dir api --host 127.0.0.1 --port 8000
 ```
 
-Để chọn snapshot mặc định trên máy mới, dùng CLI `validate` và `activate` khi API đang chạy. Có thể gửi `snapshot_id` trực tiếp khi thử một phiên bản cụ thể. [Chạy local và thử RAG](../README.md#3-kích-hoạt-snapshot-và-thử-rag)
+Để chọn snapshot mặc định trên máy mới, dùng CLI `validate` và `activate` khi API đang chạy. Có thể gửi `snapshot_id` trực tiếp khi thử một phiên bản cụ thể. [Chạy local và thử RAG](../README.md#cấu-hình-libby-rag-với-gemini)
 
 ### Tệp local và kết nối bên ngoài
 
 - Khi chạy từ gốc repo, API đọc `.env` tại đó. Cấu hình local mặc định trong README đặt model, snapshot và control trong repo. Có thể trỏ các thư mục này sang vị trí khác qua biến môi trường. Trong Docker, `/models` và `/data` là đường dẫn bên trong container, được gắn từ host hoặc volume.
 - Cài dependencies và tải E5 lần đầu cần truy cập các kho gói và Hugging Face. Backend nạp E5 từ cache local. RAG gửi câu hỏi và các đoạn dẫn chứng đã chọn tới Gemini qua `LLM_BASE_URL`. Câu hỏi trực tiếp về tác giả và mô tả dùng SQLite.
-- Danh mục có liên kết ghi nguồn. Trình duyệt mở trang ngoài khi người đọc bấm liên kết và có thể tải ảnh bìa ngoài nếu bản ghi dùng URL ảnh từ xa. Các bìa đã lưu dưới `web/public/covers/` được phục vụ cùng frontend.
+- Trình duyệt mở trang ngoài khi người đọc bấm liên kết ghi nguồn. Frontend lấy ảnh bìa từ đường dẫn `/covers/`.
 
 ## Chạy Docker trên localhost
 

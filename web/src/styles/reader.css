@@ -142,6 +142,8 @@
 .reader-studio[data-tone='night'] .reader-citation-highlight { background: #805e29; color: #fff2d5; }
 .reader-qa-return { align-self: flex-start; min-height: 44px; }
 /* Keep the book and its controls usable beside a non-modal assistant. */
+.reader-footnote-ref { font-size: .67em; vertical-align: super; line-height: 0; margin-left: .1em; }
+.reader-footnote-ref a { color: inherit; text-decoration: underline; text-underline-offset: .12em; }
 .reader-studio.has-assistant .reader-reading-area { padding-left: 56px; padding-right: 56px; }
 .reader-studio.has-assistant .reader-page-arrow-prev { left: -52px; }
 .reader-studio.has-assistant .reader-page-arrow-next { right: -52px; }

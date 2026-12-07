@@ -11,8 +11,8 @@ Hệ thống web có ba chức năng AI chính: tìm kiếm ngữ nghĩa, gợi 
 | Phạm vi | Yêu cầu |
 | --- | --- |
 | Chức năng bắt buộc | Tìm kiếm ngữ nghĩa; gợi ý từ một sách hoặc 1–3 tác phẩm được chọn; hỏi đáp RAG trong một tác phẩm. Danh mục, chi tiết và trình đọc hỗ trợ ba chức năng AI. |
-| Dữ liệu danh mục | 200–300 bản ghi tiếng Việt có tên, tác giả, thể loại và mô tả đã duyệt; mục tiêu 300. |
-| Đọc sách và RAG | 20 tác phẩm khác nhau có ít nhất một ấn bản toàn văn hợp lệ, mục lục, chỉ mục đoạn và hỏi đáp. RAG chỉ lấy nguồn trong book_id đang đọc. Sách chỉ metadata vẫn tham gia tìm/gợi ý, không làm nguồn tình tiết. |
+| Dữ liệu danh mục | Tối thiểu 200 bản ghi tiếng Việt có tên, tác giả, thể loại và mô tả đã duyệt; không giới hạn tối đa 300. |
+| Đọc sách và RAG | Tối thiểu 10 tác phẩm khác nhau có ít nhất một ấn bản toàn văn hợp lệ, mục lục, chỉ mục đoạn và hỏi đáp. RAG chỉ lấy nguồn trong book_id đang đọc. Sách chỉ metadata vẫn tham gia tìm/gợi ý, không làm nguồn tình tiết. |
 | Ràng buộc triển khai | Bản thử nghiệm học phần cho nhóm 4 người trong 6 tuần. Ưu tiên triển khai tìm kiếm và gợi ý trước, tích hợp RAG vào những tuần cuối; bản nghiệm thu phải có đủ ba chức năng AI. |
 | Ngoài phạm vi | Mượn/trả, kho vật lý, bán sách, thanh toán, đăng nhập, ứng dụng di động, gợi ý cộng tác, hội thoại nhiều lượt và hỏi đáp xuyên nhiều sách. |
 
@@ -201,7 +201,7 @@ book_id, work_id, chapter_id và paragraph_id nhận diện thực thể ổn đ
 
 Pipeline duy trì registry cho paragraph_id: khóa tra là chapter_id + hash text chuẩn hóa + số lần xuất hiện của đoạn giống nhau trong chương; khóa đã có dùng lại ID, khóa mới cấp P_UUID và ghi registry trước build. Source ID dùng R_UUID, tra lại theo book_id + content_type + source_url. Không phát UUID mới ở mỗi lần build cho thực thể đã có. Import và registry phải được lưu cùng dữ liệu để tái tạo snapshot.
 
-Nhóm chịu trách nhiệm xác nhận tác phẩm trùng và tác giả chuẩn; pipeline không tự gộp chỉ vì tên giống nhau. Một lỗi khóa ngoại của chương làm cách ly toàn bộ phần toàn văn liên quan; metadata hợp lệ vẫn có thể được nhận với has_fulltext=false. Bản phát hành nghiệm thu phải còn 200–300 sách hợp lệ và ít nhất 20 work_id khác nhau có một book_id đọc được và RAG sẵn sàng. Bản phát triển thiếu phạm vi được ghi rõ, không gắn nhãn đạt nghiệm thu.
+Nhóm chịu trách nhiệm xác nhận tác phẩm trùng và tác giả chuẩn; pipeline không tự gộp chỉ vì tên giống nhau. Một lỗi khóa ngoại của chương làm cách ly toàn bộ phần toàn văn liên quan; metadata hợp lệ vẫn có thể được nhận với has_fulltext=false. Bản phát hành nghiệm thu phải còn tối thiểu 200 sách hợp lệ, không giới hạn tối đa 300, và ít nhất 10 work_id khác nhau có một book_id đọc được và RAG sẵn sàng. Bản phát triển thiếu phạm vi được ghi rõ, không gắn nhãn đạt nghiệm thu.
 
 ### 3.2 Duyệt dữ liệu cho demo và C11 nội bộ
 
@@ -483,7 +483,7 @@ Một encoder hỗ trợ tiếng Việt được cấu hình và cố định mo
 
 3. Mã hóa q theo đúng tokenizer / query prefix của snapshot, chuẩn hóa L2.
 
-4. Tìm toàn bộ N vector sách bằng IndexFlatIP (N ≤300), rồi giữ các ID thuộc tập hợp lệ. Cách này bảo đảm không mất top-k sau lọc.
+4. Tìm toàn bộ N vector sách bằng IndexFlatIP (N là số sách hợp lệ của snapshot), rồi giữ các ID thuộc tập hợp lệ. Cách này bảo đảm không mất top-k sau lọc.
 
 5. Sắp score giảm dần; hòa điểm theo book_id; lấy min(k, số ứng viên). Ghép metadata và trả rank liên tiếp từ 1.
 
@@ -952,7 +952,7 @@ Các kịch bản dưới đây là điều kiện kiểm tra hệ thống hoàn
 
 ### 16.1 Điều kiện nghiệm thu toàn hệ thống
 
-Bản nghiệm thu phải có đầy đủ FR-01–06, đạt E2E-01–10 và N01–08, có 200–300 bản ghi danh mục và 20 tác phẩm hỗ trợ đọc / RAG. Tìm kiếm và gợi ý có báo cáo so baseline; RAG có báo cáo chất lượng đáp án, nguồn và khả năng từ chối.
+Bản nghiệm thu phải có đầy đủ FR-01–06, đạt E2E-01–10 và N01–08, có tối thiểu 200 bản ghi danh mục (không giới hạn tối đa 300) và ít nhất 10 tác phẩm hỗ trợ đọc / RAG. Tìm kiếm và gợi ý có báo cáo so baseline; RAG có báo cáo chất lượng đáp án, nguồn và khả năng từ chối.
 
 Nghiệm thu từng phân hệ có thể diễn ra theo tiến độ triển khai, nhưng chưa có RAG hoặc chưa mở được dẫn chứng thì chưa đạt nghiệm thu toàn hệ thống. Khi LLM tạm lỗi, hệ thống được phép suy giảm riêng chức năng hỏi đáp và phải báo rõ; đây là chế độ phục hồi, không thay thế yêu cầu hoàn thành RAG.
 
@@ -966,8 +966,8 @@ Các mục dưới đây được giữ để thành viên làm thực tế. Ch�
 
 | Mã | Đầu việc của nhóm | Sản phẩm cần bàn giao |
 | --- | --- | --- |
-| TEAM-01 | Thu thập và duyệt catalog | 200–300 sách thật; metadata, mô tả, tác giả chuẩn, nguồn và quyền sử dụng riêng từng loại nội dung. |
-| TEAM-02 | Chuẩn bị toàn văn | Ít nhất 20 tác phẩm khác nhau, chọn ấn bản cụ thể; mục lục, đoạn gốc, đối chiếu nội dung và quyền phục vụ qua RAG. |
+| TEAM-01 | Thu thập và duyệt catalog | Tối thiểu 200 sách thật, không giới hạn tối đa 300; metadata, mô tả, tác giả chuẩn, nguồn và quyền sử dụng riêng từng loại nội dung. |
+| TEAM-02 | Chuẩn bị toàn văn | Ít nhất 10 tác phẩm khác nhau, chọn ấn bản cụ thể; mục lục, đoạn gốc, đối chiếu nội dung và quyền phục vụ qua RAG. |
 | TEAM-03 | Duyệt taxonomy và ID | taxonomy.json, id_registry.json; quyết định work_id cho các ấn bản; nhãn và tác giả chưa biết có căn cứ. |
 | TEAM-04 | Tạo bộ đánh giá | 50 truy vấn search chia 20/30; 20 tình huống gợi ý chia 8/12; ≥30 câu RAG đủ nhóm. Câu hỏi, seed, expected và căn cứ phải dựa trên sách thật. |
 | TEAM-05 | Chấm và hiệu chỉnh | Nhãn 0–2, review chéo ≥20%, biên bản bất đồng; dev threshold; chấm nhận định RAG; báo cáo baseline và test đóng băng. |
@@ -978,6 +978,8 @@ Các mục dưới đây được giữ để thành viên làm thực tế. Ch�
 Tài liệu này chốt giao tiếp và quy tắc; không khẳng định nhóm đã thu thập xong dữ liệu, đã có khóa/tài khoản hợp lệ, đã chạy benchmark hoặc đã đạt chất lượng AI. Chỉ gắn trạng thái hoàn thành khi có sản phẩm và bằng chứng tương ứng.
 
 ## 18 Quyết định đã chốt
+
+Phạm vi toàn văn và RAG được điều chỉnh từ tối thiểu 20 xuống tối thiểu 10 tác phẩm khác nhau (đếm theo `work_id`); danh mục điều chỉnh thành tối thiểu 200 sách, không giới hạn tối đa 300. Người dùng xác nhận các quyết định này thay mặt nhóm ngày 04-12-2026, sau khi trực tiếp nghiệm thu trải nghiệm Reader của 10 tác phẩm trong corpus scope10. Giữ nguyên 306 sách hiện có. Nhóm ưu tiên độ trung thực với nguồn, chất lượng đọc và dẫn chứng RAG đáng tin cậy. Xác nhận trải nghiệm đọc không thay thế chứng nhận hiệu đính học thuật tuyệt đối; các yêu cầu chất lượng, quyền sử dụng và đánh giá RAG khác của SPEC giữ nguyên.
 
 | Mã | Quyết định |
 | --- | --- |

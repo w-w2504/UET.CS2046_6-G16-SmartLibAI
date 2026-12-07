@@ -1,6 +1,7 @@
 import type { BookSummary } from '../types/api';
 import { bookAt, catalogBooksAt, facetsAt } from './recommendationClient';
 import { favoriteBookIds, loadTabState, saveFavorites } from './tabStorage';
+import { requireVisibleBook } from './bookVisibility';
 
 function summary(book: Pick<BookSummary, 'book_id' | 'work_id' | 'title'>) {
   return { book_id: book.book_id, work_id: book.work_id, title: book.title };
@@ -8,6 +9,7 @@ function summary(book: Pick<BookSummary, 'book_id' | 'work_id' | 'title'>) {
 
 export async function selectPreference(book: Pick<BookSummary, 'book_id' | 'work_id' | 'title'>,
   snapshot: string, signal?: AbortSignal) {
+  requireVisibleBook(book);
   const state = loadTabState();
   if (state.snapshot_id && state.snapshot_id !== snapshot && (state.seed_book_ids.length || state.exclude_book_ids.length)) {
     throw new Error('Sở thích đã lưu thuộc phiên bản khác. Hãy chuyển bộ dữ liệu chủ động trước khi dùng sách này.');

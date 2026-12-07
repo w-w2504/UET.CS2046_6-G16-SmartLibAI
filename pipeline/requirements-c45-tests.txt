@@ -1,3 +1,0 @@
-# C45 ASGI and focused Python regression environment.
--r requirements-p3-demo.txt
-pytest>=7.0

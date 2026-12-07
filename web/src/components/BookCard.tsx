@@ -3,12 +3,14 @@ import { Button } from './ui';
 import { genreLabel } from '../services/taxonomy';
 
 import { withSnapshot } from '../services/navigation';
+import { BookCover } from './BookCover';
 
 export function BookCard({ book, onNavigate }: {
   book: BookSummary;
   onNavigate: (path: string) => void;
 }) {
   return <article className="card book-card">
+    <BookCover bookId={book.book_id} coverUrl={book.cover_url} title={book.title} decorative className="search-book-cover" />
     <span className="badge">{book.has_fulltext ? 'Có toàn văn' : 'Chỉ có thông tin sách'}</span>
     <h2><a href={withSnapshot(`/books/${book.book_id}`)} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); onNavigate(`/books/${book.book_id}`); } }}>{book.title}</a></h2>
     <p className="muted">{book.authors.join(', ')}</p>

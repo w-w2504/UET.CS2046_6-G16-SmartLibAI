@@ -1,4 +1,12 @@
 # Operating System & IDE
+# Final handoff: local evidence and generated evaluation outputs stay outside Git.
+/.recommendation-replay-*/
+/recommendation-*-bundle-*.zip
+/*-evidence-*.zip
+/evaluation/generated/
+/search-evaluation/generated/
+*.benchmark.jsonl
+*.latency.csv
 .DS_Store
 Thumbs.db
 .idea/
@@ -61,6 +69,13 @@ web/vite.config.ts.timestamp-*.mjs
 
 # Data, Models, & Pipeline Artefacts
 data/snapshots/*
+data/release/*
+# Scope10 local evidence with source passages; share only public derivatives.
+/data/reader/scope10/hyphen-transform-v3.json
+/data/reader/scope10/reader-final-v4-transform.json
+/data/reader/scope10/deep-preflight.json
+/data/reader/scope10/deep-shortlist-preflight.json
+/data/reader/scope10/song-mon-preflight.json
 !data/snapshots/.gitkeep
 data/raw/*
 # Nguồn toàn văn phục hồi để build Reader cục bộ.
@@ -201,7 +216,6 @@ pytorch_model*.bin
 /data/archive/demo/search/initial-289/*
 !/data/archive/demo/search/v1/
 /data/archive/demo/search/v1/*
-!/data/archive/demo/search/v1/README.md
 !/data/archive/demo/search/v4/
 /data/archive/demo/search/v4/*
 !/data/archive/input/catalog/source-v4/search/
@@ -376,3 +390,31 @@ pytorch_model*.bin
 !/data/archive/input/catalog/search-r8/catalog.jsonl
 !/data/archive/input/catalog/search-r8/taxonomy.json
 !/data/archive/input/catalog/search-r8/handoff_manifest.json
+
+# User-supplied cover assets and discovery checkpoints: local preview only.
+/web/src/data/coverOverrides.local.ts
+/data/reader/covers/scope10/user-provided-local.json
+/data/reader/covers/scope10/v4/search-batches/
+/data/reader/covers/scope10/v4/title-bia-batches/
+/web/public/covers/B_0b294557-ff2f-4ea4-b93a-f0771704a4d3.webp
+/web/public/covers/B_d15d4d77-c7f2-43e0-bdb3-ffde17a1b940.webp
+/web/public/covers/B_bcb8e4d6-1805-4975-bc5a-41c25d00d725.webp
+/web/public/covers/B_639219b7-eb9c-49be-b21a-08259245516b.webp
+/web/public/covers/B_446b0259-9de5-403b-835d-7a479b3a0e71.webp
+# Superseded real covers remain local; shared runtime uses generated SVGs.
+/web/public/covers/B_d4dab4ea-4cd8-44cb-93a2-dc167eaaeb03.webp
+/web/public/covers/SLB_B0014.webp
+# Cached preview pages from public-domain scan, not runtime assets.
+/data/reader/covers/scope10/v4/*-page1-preview.jpg
+
+# V4 batch assets limited to local BTL preview.
+/web/public/covers/B_cdd4a3dc-ce1b-4840-b9ee-3344862da924.webp
+/data/reader/covers/scope10/v4/batch-integration-checkpoint.local.json
+
+# PR44 - Reader v4 reproducible build inputs
+!/data/snapshots/local-reader-scope10-v4/
+/data/snapshots/local-reader-scope10-v4/*
+!/data/snapshots/local-reader-scope10-v4/manifest.json
+!/data/snapshots/local-reader-scope10-v4/catalog.sqlite
+!/data/snapshots/local-reader-scope10-v4/books.faiss
+!/data/snapshots/local-reader-scope10-v4/mapping.jsonl

@@ -1,4 +1,5 @@
 import type { ChapterDetailResponse, ChaptersResponse } from '../types/api';
+import { requireVisibleBook } from './bookVisibility';
 
 async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
   const controller = new AbortController();
@@ -36,6 +37,7 @@ function query(snapshotId?: string): string {
 export async function getReaderChapters(
   bookId: string, snapshotId: string | undefined, signal: AbortSignal, fixture: boolean,
 ): Promise<ChaptersResponse> {
+  requireVisibleBook({ book_id: bookId });
   const data = import.meta.env.DEV && fixture
     ? (await import('../fixtures/reader')).fixtureChapters(bookId, snapshotId)
     : await getJson<ChaptersResponse>(`/books/${encodeURIComponent(bookId)}/chapters${query(snapshotId)}`, signal);
@@ -53,6 +55,7 @@ export async function getReaderChapters(
 export async function getReaderChapter(
   bookId: string, chapterId: string, snapshotId: string, signal: AbortSignal, fixture: boolean, chunkId?: string,
 ): Promise<ChapterDetailResponse> {
+  requireVisibleBook({ book_id: bookId });
   const params = new URLSearchParams({ snapshot_id: snapshotId });
   if (chunkId) params.set('chunk_id', chunkId);
   const data = import.meta.env.DEV && fixture

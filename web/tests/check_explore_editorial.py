@@ -19,7 +19,7 @@ BOOKS = [dict(book_id=f'B_explore_{i:03}', work_id=f'W_explore_{i:03}',
     title=f'Những trang sách {i:03}', authors=[['Nguyễn Hiến Lê', 'Thạch Lam', 'Tô Hoài'][i % 3]],
     genres=[['literature', 'psychology', 'history'][i % 3]],
     summary='Mỗi trang sách mở ra một góc nhìn mới về cuộc sống, con người và thế giới quanh ta.',
-    cover_url='/test-cover.webp' if i == 0 else '/missing-cover.webp' if i == 1 else None,
+    cover_url='/covers/test-cover.webp' if i == 0 else '/covers/missing-cover.webp' if i == 1 else None,
     has_fulltext=i == 0) for i in range(306)]
 BOOKS[0]['title'] = '10 câu chuyện văn chương'
 BOOKS[1]['title'] = 'Đêm trắng'
@@ -32,7 +32,7 @@ GENRES = [dict(code=code, label=label) for code, label in [('literature', 'Văn 
 
 def install_api(page, *, mismatch=False, dated=False, new_snapshot=None):
     calls = []
-    mode = dict(mismatch=mismatch, topic_failure=False, similar_failure=False, similar_mismatch=False)
+    mode = dict(mismatch=mismatch, topic_failure=False, similar_failure=False, similar_mismatch=False, search_calls=[])
 
     def handle(route):
         parsed = urlsplit(route.request.url)
@@ -44,6 +44,20 @@ def install_api(page, *, mismatch=False, dated=False, new_snapshot=None):
         if path == '/health':
             data = dict(envelope, snapshot_id=new_snapshot or SID, catalog_ready=True, search_ready=True,
                         recommend_ready=True, rag_ready=False)
+        elif path == '/search':
+            payload = route.request.post_data_json
+            mode['search_calls'].append(payload)
+            assert route.request.method == 'POST' and payload['snapshot_id'] in (SID, new_snapshot)
+            envelope['snapshot_id'] = payload['snapshot_id']
+            q = payload['q'].casefold()
+            rows = [BOOKS[301]] if q == 'doi viet van' else [BOOKS[20]] if q == '020' else [BOOKS[0]] if q == '10' else []
+            selected = payload.get('filters') or {}
+            rows = [book for book in rows if (not selected.get('authors') or set(book['authors']) & set(selected['authors']))
+                    and (not selected.get('genres') or set(book['genres']) & set(selected['genres']))
+                    and (not selected.get('has_fulltext') or book['has_fulltext'])]
+            data = dict(envelope, status='ok' if rows else 'no_candidates',
+                        message=None if rows else 'Không có sách thỏa bộ lọc',
+                        items=[dict(book, rank=i) for i, book in enumerate(rows, 1)])
         elif path == '/books':
             assert snapshot in (SID, new_snapshot)
             assert params.get('limit') == ['20']
@@ -95,8 +109,8 @@ def install_api(page, *, mismatch=False, dated=False, new_snapshot=None):
 
     cover = io.BytesIO()
     Image.new('RGB', (120, 180), '#B97C61').save(cover, format='WEBP')
-    page.route('**/test-cover.webp', lambda route: route.fulfill(body=cover.getvalue(), content_type='image/webp'))
-    page.route('**/missing-cover.webp', lambda route: route.fulfill(status=404))
+    page.route('**/covers/test-cover.webp', lambda route: route.fulfill(body=cover.getvalue(), content_type='image/webp'))
+    page.route('**/covers/missing-cover.webp', lambda route: route.fulfill(status=404))
     page.route('**/api/v1/**', handle)
     return calls, mode
 
@@ -189,7 +203,9 @@ def run(browser, base_url, output):
     page.reload()
     expect(cards).to_have_count(1)
     expect(page.locator('.explore-filter-trigger .explore-filter-badge')).to_have_text('3')
-    print('PASS search/filter: Vietnamese, all suggestion groups, OR within group, AND across groups/query, topic retry, URL/reload', flush=True)
+    assert any(call['q'] == '020' and call['filters']['authors'] == ['Tô Hoài']
+               and call['filters']['genres'] == ['history'] for call in mode['search_calls'])
+    print('PASS search/filter: Semantic Search POST, supported filters in API, topic postfilter, retry, URL/reload', flush=True)
 
     page.get_by_role('button', name='Xóa từ khóa', exact=True).click()
     filters = panel(page)
@@ -237,7 +253,8 @@ def run(browser, base_url, output):
             page.screenshot(path=str(output / f'filters-{width}.png'))
         page.get_by_role('button', name='Đóng bộ lọc', exact=True).click()
     assert not errors, errors
-    assert not any(path in ['/qa', '/search'] for path, _ in calls)
+    assert not any(path == '/qa' for path, _ in calls)
+    assert mode['search_calls']
     page.close()
     print('PASS responsive: header, grid, filter popup at 320–1920px; no JS errors or RAG requests', flush=True)
 

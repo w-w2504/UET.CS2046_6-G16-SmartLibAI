@@ -1,0 +1,1079 @@
+{
+  "snapshot_id": "local-rag-scope10-v1",
+  "source_snapshot_id": "local-reader-scope10-v4",
+  "acceptance_scope": "Reader experience, not absolute scholarly textual collation",
+  "user_acceptance": "USER_ACCEPTED 10/10 on local-reader-scope10-v4; historical QUALITY_REVIEW_PENDING source notes predate this direct review",
+  "works": [
+    {
+      "book_id": "B_07ec13f8-396a-4f20-a33e-d1dfcd3cd7a8",
+      "work_id": "W_f8d43a45-9991-4ee2-9f6b-f845f3215a7b",
+      "title": "Anh phải sống",
+      "sources": [
+        {
+          "source_id": "R_f7c7f328-4d46-55f5-9eb4-91d42809f891",
+          "content_type": "fulltext",
+          "source_url": "https://vi.wikisource.org/wiki/Anh_phải_sống?oldid=158515",
+          "source_note": "QUALITY_REVIEW_PENDING — 1934; tập truyện ngắn của Nhất Linh và Khái Hưng. All 13 root-linked sections pinned by revision and hash; opening/ending and text heuristics checked. Reader source text keeps original spelling; project attribution is stored here, outside chapters. Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Wikisource work page public-domain notice; site text CC BY-SA. Local Reader staging only, with source URL and attribution shown separately; user quality acceptance and broader release rights are not asserted.",
+          "reviewed_at": "2026-12-03T15:32:28Z",
+          "reviewed_by": "source-evidence-local-staging"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_ae3eb11a-1132-5aff-875c-4055f5c5d127",
+          "title": "Anh phải sống",
+          "order_no": 1,
+          "text_hash": "bb0217ee78bd7094ed95c4aedf0d0d7c65b06f2acd8bb9d63d2b796a96876f8a"
+        },
+        {
+          "chapter_id": "H_f0059e08-34d9-5700-9a72-b24f2e45cdf3",
+          "title": "Tháng ngày qua",
+          "order_no": 2,
+          "text_hash": "2f941b4d784a504005d6c610d6a77b264c148b0bfff8c8b393c0508895086cb9"
+        },
+        {
+          "chapter_id": "H_377be296-feee-51f4-b592-7892ea22895e",
+          "title": "Dưới bóng hoa đào",
+          "order_no": 3,
+          "text_hash": "bc05c240f0ddd76e270fe49f8f743a499549f0099379936486d9370e880af12e"
+        },
+        {
+          "chapter_id": "H_46a00acd-8688-5ddb-8ef7-e62516e800a8",
+          "title": "Bóng người trên sương mù",
+          "order_no": 4,
+          "text_hash": "c75774c59144c513bb8fdd5212427d54d63903406091cd09ea052d53861eeded"
+        },
+        {
+          "chapter_id": "H_0c6c1156-57b9-5bee-8074-85c3f044a798",
+          "title": "Tình tuyệt vọng",
+          "order_no": 5,
+          "text_hash": "575e6ae7044114943c22c24e0a88e7bcd291f0ab2d82d253f1b81b54b7a132de"
+        },
+        {
+          "chapter_id": "H_ef2e4f16-d338-5edd-905c-9aa6448b507d",
+          "title": "Nắng mới trong rừng xuân",
+          "order_no": 6,
+          "text_hash": "8c8cc3299154cb15f6974e708164d3ff0985d780fd36d8382140ed488b8d07a8"
+        },
+        {
+          "chapter_id": "H_1df994f8-fd74-5d6c-ac1b-328cdbe6e100",
+          "title": "Sóng gió Đồ-sơn",
+          "order_no": 7,
+          "text_hash": "67589bcf9cf6a8032d70812bfe0d0227f8e6bd6d88ed7b586600cc60c1cc0c76"
+        },
+        {
+          "chapter_id": "H_3cc0a40b-e303-5914-b745-d6a9abcede0c",
+          "title": "Véo von tiếng địch",
+          "order_no": 8,
+          "text_hash": "db5a6f88825a106a80911bf2c91e144888e0d9ae61666211f2326039faf34709"
+        },
+        {
+          "chapter_id": "H_b33fcf49-ada1-5ec1-b4fc-0628afe07af2",
+          "title": "Giết chồng, báo thù chồng",
+          "order_no": 9,
+          "text_hash": "ea1eff03780b36023e1b267173d8d257bc2ffadebd7a60e414514511e5d2302f"
+        },
+        {
+          "chapter_id": "H_abd3c8ee-13af-5dc9-b4f7-02c62006ad25",
+          "title": "Bên giòng sông Hương",
+          "order_no": 10,
+          "text_hash": "84ff216e06d23a78d210a314a30d819149c28891a9c39064f34e5d1950fa3a11"
+        },
+        {
+          "chapter_id": "H_15dc8a60-da5a-5b87-a385-b4653bc0811b",
+          "title": "Đầu đường xó chợ",
+          "order_no": 11,
+          "text_hash": "9305e105e5b6276c58256cde4cda39f2532c5ba6ddf98138856ccabcbdad4da7"
+        },
+        {
+          "chapter_id": "H_c3735578-0194-5c40-a4e1-a1be419a9bfb",
+          "title": "Nước chảy đôi giòng",
+          "order_no": 12,
+          "text_hash": "1a8f573360e1aa63482bf0ecf86a1bf56eeeabd96453142572f58747acb6520b"
+        },
+        {
+          "chapter_id": "H_9a471817-d29e-59d2-bd07-e06013295c0d",
+          "title": "Tình điên",
+          "order_no": 13,
+          "text_hash": "8348896b1a0b4d564fd156b28bb78cd73160df75d4fc996a8a099f03174382da"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04",
+      "pinned_wikisource": {
+        "root_revision": 158515,
+        "pages": [
+          {
+            "page": "Anh phải sống/Anh phải sống",
+            "revision": 67866,
+            "sha256": "bb0217ee78bd7094ed95c4aedf0d0d7c65b06f2acd8bb9d63d2b796a96876f8a"
+          },
+          {
+            "page": "Anh phải sống/Tháng ngày qua",
+            "revision": 67868,
+            "sha256": "2f941b4d784a504005d6c610d6a77b264c148b0bfff8c8b393c0508895086cb9"
+          },
+          {
+            "page": "Anh phải sống/Dưới bóng hoa đào",
+            "revision": 67869,
+            "sha256": "bc05c240f0ddd76e270fe49f8f743a499549f0099379936486d9370e880af12e"
+          },
+          {
+            "page": "Anh phải sống/Bóng người trên sương mù",
+            "revision": 67870,
+            "sha256": "c75774c59144c513bb8fdd5212427d54d63903406091cd09ea052d53861eeded"
+          },
+          {
+            "page": "Anh phải sống/Tình tuyệt vọng",
+            "revision": 69898,
+            "sha256": "575e6ae7044114943c22c24e0a88e7bcd291f0ab2d82d253f1b81b54b7a132de"
+          },
+          {
+            "page": "Anh phải sống/Nắng mới trong rừng xuân",
+            "revision": 69905,
+            "sha256": "8c8cc3299154cb15f6974e708164d3ff0985d780fd36d8382140ed488b8d07a8"
+          },
+          {
+            "page": "Anh phải sống/Sóng gió Đồ-sơn",
+            "revision": 74235,
+            "sha256": "67589bcf9cf6a8032d70812bfe0d0227f8e6bd6d88ed7b586600cc60c1cc0c76"
+          },
+          {
+            "page": "Anh phải sống/Véo von tiếng địch",
+            "revision": 74236,
+            "sha256": "db5a6f88825a106a80911bf2c91e144888e0d9ae61666211f2326039faf34709"
+          },
+          {
+            "page": "Anh phải sống/Giết chồng, báo thù chồng",
+            "revision": 74249,
+            "sha256": "ea1eff03780b36023e1b267173d8d257bc2ffadebd7a60e414514511e5d2302f"
+          },
+          {
+            "page": "Anh phải sống/Bên giòng sông Hương",
+            "revision": 83941,
+            "sha256": "84ff216e06d23a78d210a314a30d819149c28891a9c39064f34e5d1950fa3a11"
+          },
+          {
+            "page": "Anh phải sống/Đầu đường xó chợ",
+            "revision": 83942,
+            "sha256": "9305e105e5b6276c58256cde4cda39f2532c5ba6ddf98138856ccabcbdad4da7"
+          },
+          {
+            "page": "Anh phải sống/Nước chảy đôi giòng",
+            "revision": 84480,
+            "sha256": "1a8f573360e1aa63482bf0ecf86a1bf56eeeabd96453142572f58747acb6520b"
+          },
+          {
+            "page": "Anh phải sống/Tình điên",
+            "revision": 84518,
+            "sha256": "8348896b1a0b4d564fd156b28bb78cd73160df75d4fc996a8a099f03174382da"
+          }
+        ]
+      }
+    },
+    {
+      "book_id": "SLB_B0001",
+      "work_id": "SLB_W0001",
+      "title": "Cha con nghĩa nặng",
+      "sources": [
+        {
+          "source_id": "R_00812ff1-909c-427f-9829-5c1c87616935",
+          "content_type": "fulltext",
+          "source_url": "https://van-hoc.pages.dev/epub/ho-bieu-chanh-cha-con-nghia-nang.epub",
+          "source_note": "Thân văn Cha con nghĩa nặng của Hồ Biểu Chánh. EPUB dẫn Wikisource: https://vi.wikisource.org/wiki/Cha_con_ngh%C4%A9a_n%E1%BA%B7ng. Phiên bản EPUB 2026-11-06T12:42:08Z. SHA-256: ad37e7fc13e19a5286bab4d003d610fd3c2a401c020143c62d47ed36c398cf49. Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Nguyên tác tiếng Việt có thẻ PVCC-Việt Nam tại mục lục Wikisource đã đối chiếu; tác giả mất1958 (Hồ Biểu Chánh) hoặc1947 (Khái Hưng), căn cứ thời hạn50năm sau năm mất ở Điều27 được Cục Bản quyền tác giả giải thích. Quyền nhân thân/ghi công và toàn vẹn được giữ. Với phần biên tập số hóa thuộc CC BY-SA4.0, giữ ghi công cộng đồng Wikisource/Tủ sách Văn Học Việt Nam, URL phiên bản, giấy phép và thay đổi định dạng theo NOTICE. Duyệt cho Reader localhost tại Việt Nam; không kết luận quyền toàn cầu/ảnh/bản dịch hoặc phát hành server. Đây là rà soát có căn cứ thực, không phải approvalfixture.",
+          "reviewed_at": "2026-11-21T17:55:04Z",
+          "reviewed_by": "AI Codex: independent source, license and EPUB paragraph verification 2026-11-22"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_0252acfd-151c-4af6-a646-2553e6d077fd",
+          "title": "Chương I: Gia đạo thôn phu",
+          "order_no": 1,
+          "text_hash": "3155f24c832cb4d3c67b9955b9678b03b363b1b30c101f111b9f77c33067503d"
+        },
+        {
+          "chapter_id": "H_e60bd4bb-a7df-401b-a004-5167957acca5",
+          "title": "Chương II: Tức mà hỏi vợ",
+          "order_no": 2,
+          "text_hash": "a61d4da7ee71689714fae37c997bb3b10a766fb5d9593f3197703c38955c131c"
+        },
+        {
+          "chapter_id": "H_f927e8a3-407c-4d03-8810-5b3b18be39b5",
+          "title": "Chương III: Rủi tay rồi ăn năn",
+          "order_no": 3,
+          "text_hash": "4c52482d08924c74ca54a18004e81acdd5caf5bf6c0ffcb183d41a43efe6bf78"
+        },
+        {
+          "chapter_id": "H_a4bb5d30-5225-4e0b-94e5-59afab17d0a7",
+          "title": "Chương IV: Quan làng tra xét",
+          "order_no": 4,
+          "text_hash": "1706592c2cc3e28cbcab4f98255ea37b00f30241ab13e3816b88c925047914ab"
+        },
+        {
+          "chapter_id": "H_bf071921-4459-4d05-bd1b-1ee1e6ee101a",
+          "title": "Chương V: Anh em thương nhau",
+          "order_no": 5,
+          "text_hash": "289c4e257381fbf6d649b962f11dddd3f715946fa2b818d8eb3bcb8185153785"
+        },
+        {
+          "chapter_id": "H_9669f347-3f5f-44ca-aefb-22a07acb84ed",
+          "title": "Chương VI: Anh em một nhà",
+          "order_no": 6,
+          "text_hash": "0826392adf3ba34d87d1b0b872dd0921b2865858e5a1eeb48967f204312aeefd"
+        },
+        {
+          "chapter_id": "H_36cb1e28-eb85-4a8c-b098-38b3692617ae",
+          "title": "Chương VII: Anh vô tình, em có nghĩa",
+          "order_no": 7,
+          "text_hash": "4c4b9da573d394838fe8c7a9c8d591b6a9461d31716ab03c02f746199e98f36a"
+        },
+        {
+          "chapter_id": "H_2562ae17-e58d-45ee-949b-a52ae3b6a84e",
+          "title": "Chương VIII: Mẹ tha lỗi, con đền ơn",
+          "order_no": 8,
+          "text_hash": "04696451cc6e78b690c56b83629bab9d14a1f76e5691d8d8d3dfb07b1f55fc0a"
+        },
+        {
+          "chapter_id": "H_b6db621e-bd1e-40b8-a127-2c71036dd0ed",
+          "title": "Chương IX: Con thảo tríu cha lành",
+          "order_no": 9,
+          "text_hash": "d27e00ef15dafe92bea74202b83b098e3129f67e080b3369660dc03a509b80c5"
+        },
+        {
+          "chapter_id": "H_70e20062-f488-4405-a784-2e791e367a65",
+          "title": "Chương X: Rể hiền cứu cha vợ",
+          "order_no": 10,
+          "text_hash": "e159587f915a2df8c214ec69c91211848e6ab68bc6413dc219a8dc2f79157d94"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04"
+    },
+    {
+      "book_id": "B_cdd4a3dc-ce1b-4840-b9ee-3344862da924",
+      "work_id": "W_4b924c46-49cb-4c44-a663-d68075f5cf93",
+      "title": "Con nhà nghèo",
+      "sources": [
+        {
+          "source_id": "R_8efe4e8c-ed59-456e-bd82-d521cc2be0f0",
+          "content_type": "fulltext",
+          "source_url": "https://van-hoc.pages.dev/epub/ho-bieu-chanh-con-nha-ngheo.epub",
+          "source_note": "EPUB từ Wikisource tiếng Việt; 14 mục đọc thuộc 7 chương của bản 1930. SHA-256: b3c48e4f88d9f6bba091fd2f7694b3ca854119e2677f53cce2ce115a8bbc58fa Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Nguyên tác Hồ Biểu Chánh (mất 1958) hết thời hạn quyền tài sản tại Việt Nam; bản quét Đức Lưu Phương 1930 và mục lục Wikisource xác nhận 7 chương. EPUB khớp toàn bộ 14 mục HTML theo ký tự/đoạn và kiểm đầu/cuối Wikisource. Ghi công tác giả, Wikisource và Tủ sách; phần biên tập số hóa theo CC BY-SA 4.0, ghi thay đổi định dạng. Chỉ duyệt Reader demo localhost Việt Nam; không duyệt ảnh, bản dịch hoặc phát hành toàn cầu.",
+          "reviewed_at": "2026-11-22T13:05:14Z",
+          "reviewed_by": "AI Codex: 14-unit EPUB/HTML text verification and source/rights review 2026-11-22"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_9ac749cd-739f-4c8b-87cc-ae0b199407b6",
+          "title": "Chương một — I",
+          "order_no": 1,
+          "text_hash": "5515f89d092248302426bd87f614d04f2c605731583f41d2df8809354f805ec6"
+        },
+        {
+          "chapter_id": "H_2842ebe6-1862-4249-a467-5df3cb51237b",
+          "title": "Chương một — II",
+          "order_no": 2,
+          "text_hash": "a17460dc09e1945892e6e5f392ae93c134926c35a64aed9d2fc85c1c3b07288d"
+        },
+        {
+          "chapter_id": "H_02ddf044-6f6d-4bd3-8a4c-6817e3410b5f",
+          "title": "Chương một — III",
+          "order_no": 3,
+          "text_hash": "41aa4aa9675e91e63c01196812aa307c42d044fe2db87110f504bf2f9693762b"
+        },
+        {
+          "chapter_id": "H_0b2d04e0-851a-4e4c-9753-50907003dca4",
+          "title": "Chương một — IV",
+          "order_no": 4,
+          "text_hash": "990c832358ef4911206928aae94703f2630dd2baca958dabbc1f06138929e10e"
+        },
+        {
+          "chapter_id": "H_bb7eaec1-0b17-4fbe-a8ad-627655dacebd",
+          "title": "Chương một — V",
+          "order_no": 5,
+          "text_hash": "12a8acc0fb5d715f5a29011b41af79d2d893ef838ccb5e0d8e4c1cbcfbc6da41"
+        },
+        {
+          "chapter_id": "H_9db7f98e-1ebd-4da1-8c7f-fadbe2cbaf99",
+          "title": "Chương một — VI",
+          "order_no": 6,
+          "text_hash": "dcde47cf57dcb90c1c88552b20ada69888f91bb868e075f6816dcd800860f68b"
+        },
+        {
+          "chapter_id": "H_2d798b99-5353-495e-992e-7819a9fdc28b",
+          "title": "Chương hai",
+          "order_no": 7,
+          "text_hash": "3e2f7d43f5cf0014cebe46604572cd0d623a2e567fb29fe0b2983f44e3d706ed"
+        },
+        {
+          "chapter_id": "H_8d2c5cb7-b479-425d-8598-4fb030c5b57a",
+          "title": "Chương ba",
+          "order_no": 8,
+          "text_hash": "4b390a2868c2145bf62e0aea7eb0fcf3cc5aca8b5f0c2f8a0868d1997f47466c"
+        },
+        {
+          "chapter_id": "H_c9ef09d7-e757-4ae6-9cf6-06b1b4ded305",
+          "title": "Chương bốn",
+          "order_no": 9,
+          "text_hash": "27dc48d8a1e87cc4545230d0a1cf64149364e1cd5aefa7805a33fded951dfc3d"
+        },
+        {
+          "chapter_id": "H_5937ea53-b328-4006-ab7c-cad8cf346ef1",
+          "title": "Chương năm",
+          "order_no": 10,
+          "text_hash": "47516be0b28a9c1b0d4b9cc464eb110c55f296e8217b3b0065124b3fc4f3b097"
+        },
+        {
+          "chapter_id": "H_1588721f-ab24-4dc1-af24-6c2f147a41e0",
+          "title": "Chương sáu — I",
+          "order_no": 11,
+          "text_hash": "206ffb81771e7d479dcf3ed792af7201fa37075e5e1ec1d832963ad236f898b3"
+        },
+        {
+          "chapter_id": "H_fde37e40-381d-48ef-827f-ee3b4d909df3",
+          "title": "Chương sáu — II",
+          "order_no": 12,
+          "text_hash": "bbb26c0576b82c7cafae041bb4af85e987711a9429091ebce1bbd5067b185ff4"
+        },
+        {
+          "chapter_id": "H_18537ff8-0873-4028-ab2e-e9a6775a3578",
+          "title": "Chương sáu — III",
+          "order_no": 13,
+          "text_hash": "7fdf8d2686611e95a46b0f125b32b33d6e4344441065d1abd9b9d3ebfeb4b524"
+        },
+        {
+          "chapter_id": "H_fc27673f-021f-438b-b610-7b28817f55fe",
+          "title": "Chương bảy",
+          "order_no": 14,
+          "text_hash": "fc4ef083b9c0c3a9ba5d285fffaaa9fdbb95dffb426c2d612260f16a10c570ca"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04"
+    },
+    {
+      "book_id": "B_67af733c-b8eb-462c-8e32-d22924b8f640",
+      "work_id": "W_3e71420b-ff38-418a-8d42-21a0d1134ac8",
+      "title": "Dây oan",
+      "sources": [
+        {
+          "source_id": "R_7e8e1406-292d-5243-861e-003cd0a0ec76",
+          "content_type": "fulltext",
+          "source_url": "https://vi.wikisource.org/wiki/Dây_oan?oldid=106545",
+          "source_note": "QUALITY_REVIEW_PENDING — 1935; Hồ Biểu Chánh. All 8 root-linked sections pinned by revision and hash; opening/ending and text heuristics checked. Reader source text keeps original spelling; project attribution is stored here, outside chapters. Reader v3: chuẩn hóa 1010 dấu gạch nối giữa tiếng Việt theo quy tắc có log; giữ tên riêng, hội thoại, số và dạng chưa chắc chắn. Văn bản Wikisource revision đã pin không đổi; QUALITY_REVIEW_PENDING. Reader v4: nhãn mục đọc dùng tiêu đề nguồn; các phép chuẩn hóa văn bản có log riêng. Tên riêng và dấu hội thoại giữ nguyên; QUALITY_REVIEW_PENDING. Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Wikisource work page public-domain notice; site text CC BY-SA. Local Reader staging only, with source URL and attribution shown separately; user quality acceptance and broader release rights are not asserted.",
+          "reviewed_at": "2026-12-03T15:32:28Z",
+          "reviewed_by": "source-evidence-local-staging"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_3f079827-65d2-58cf-a6d2-081de7333751",
+          "title": "Lời tựa",
+          "order_no": 1,
+          "text_hash": "d86fcd905945557ffd818fc3dfd89fa9e0c411c4eb99cb8589b64f6d6e04f402"
+        },
+        {
+          "chapter_id": "H_c4255996-79b6-5b25-ad6c-f2a676142da6",
+          "title": "Chương I",
+          "order_no": 2,
+          "text_hash": "b8262aacb45187ff48a55680f324926e8b7ad64f30499dc9217dbb1e18b67896"
+        },
+        {
+          "chapter_id": "H_39e800d8-a986-52f5-a4bd-75f34023c498",
+          "title": "Chương II",
+          "order_no": 3,
+          "text_hash": "612dc59654920d9df7daab3cc400e3f99c35998e83fe8547e1dbd686a98964ad"
+        },
+        {
+          "chapter_id": "H_4ec6dadf-7d4b-50d1-a407-ddc0cc5c831b",
+          "title": "Chương III",
+          "order_no": 4,
+          "text_hash": "d24464c11cf67ee66b5789c9e3e1c87e6757170c10949057260f035c024857db"
+        },
+        {
+          "chapter_id": "H_287c5a4a-68b5-5bc0-b773-ca324d367308",
+          "title": "Chương IV",
+          "order_no": 5,
+          "text_hash": "ac930c675e95526f8d579827fc6ba56e4d395b0e28196627c0b69e2fcd0706f6"
+        },
+        {
+          "chapter_id": "H_3d9c1fa3-bd9b-597f-8447-79de48073314",
+          "title": "Chương V",
+          "order_no": 6,
+          "text_hash": "6e56b74117dc4f0a1e4947dfc106e06bc7ced836fbac93afc8d099eea6684f6d"
+        },
+        {
+          "chapter_id": "H_70c5c0f0-0ce8-5226-a95b-f85551dd12b5",
+          "title": "Chương VI",
+          "order_no": 7,
+          "text_hash": "857cbdb1453d4de8cff1bea599becfab14ac28bb04c30fa851b90cb697b038e7"
+        },
+        {
+          "chapter_id": "H_9fac5bd1-66dc-5be2-b5d6-70601561c1f8",
+          "title": "Chương VII",
+          "order_no": 8,
+          "text_hash": "c4926c333fbe7de00bd2815a1daa4fe7a2afbf18ff235b666d251c80f4c5003e"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04",
+      "pinned_wikisource": {
+        "root_revision": 106545,
+        "pages": [
+          {
+            "page": "Dây oan/Lời tựa",
+            "revision": 12851,
+            "sha256": "a0207d4155a7f4b77b231b41feab5fdf38038c330cc987a75bf63996baa4714e"
+          },
+          {
+            "page": "Dây oan/Chương I",
+            "revision": 12853,
+            "sha256": "e8cff96e82d5dc7b413e8580ecafd45a9ff94f36ff37cfd7eb0009e1d24a4f10"
+          },
+          {
+            "page": "Dây oan/Chương II",
+            "revision": 12854,
+            "sha256": "46af39b34a5b47354dc69427629d326b871420409866bdec499e1d9ed8ff76a5"
+          },
+          {
+            "page": "Dây oan/Chương III",
+            "revision": 12855,
+            "sha256": "7d4f21281d49121102b7309014549022cfdbfd38c792e21e78b6d64a78b7e7ad"
+          },
+          {
+            "page": "Dây oan/Chương IV",
+            "revision": 12856,
+            "sha256": "ef28c59c103160dd510c3fc71bc60ee9120d89240dec7da3221fd01212521eaf"
+          },
+          {
+            "page": "Dây oan/Chương V",
+            "revision": 12857,
+            "sha256": "801243de3afafc92c63d3c3bffcddeea875782f486fe0ba06680068c297c1ea9"
+          },
+          {
+            "page": "Dây oan/Chương VI",
+            "revision": 12858,
+            "sha256": "5482d17afd75e1c70a5db07e6e2fa56f08f2f1649fe8e31660df44fc12ed8ea3"
+          },
+          {
+            "page": "Dây oan/Chương VII",
+            "revision": 12859,
+            "sha256": "8d0da1c07f7dc76461eeebe1f2b5f34aadadeb66d0bc0ff2f6bd3baa667835da"
+          }
+        ]
+      }
+    },
+    {
+      "book_id": "B_88ecc589-bf4f-4521-8fa6-f1157931c797",
+      "work_id": "W_acb5b66b-a9ed-4733-978a-e323022d9ada",
+      "title": "Hai Thà cưới vợ",
+      "sources": [
+        {
+          "source_id": "R_bf1d2717-5a2e-532d-a7e1-6c963288db42",
+          "content_type": "fulltext",
+          "source_url": "https://vi.wikisource.org/wiki/Hai_Thà_cưới_vợ?oldid=106551",
+          "source_note": "QUALITY_REVIEW_PENDING — 1944; Hồ Biểu Chánh. All 4 root-linked sections pinned by revision and hash; opening/ending and text heuristics checked. Reader source text keeps original spelling; project attribution is stored here, outside chapters. Reader v3: chuẩn hóa 429 dấu gạch nối giữa tiếng Việt theo quy tắc có log; giữ tên riêng, hội thoại, số và dạng chưa chắc chắn. Văn bản Wikisource revision đã pin không đổi; QUALITY_REVIEW_PENDING. Reader v4: nhãn mục đọc dùng tiêu đề nguồn; các phép chuẩn hóa văn bản có log riêng. Tên riêng và dấu hội thoại giữ nguyên; QUALITY_REVIEW_PENDING. Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Wikisource work page public-domain notice; site text CC BY-SA. Local Reader staging only, with source URL and attribution shown separately; user quality acceptance and broader release rights are not asserted.",
+          "reviewed_at": "2026-12-03T15:32:28Z",
+          "reviewed_by": "source-evidence-local-staging"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_e81ac18a-b5cc-5aab-973f-4177be73b30f",
+          "title": "Chương I",
+          "order_no": 1,
+          "text_hash": "64ee7b4f7c773e71156dba413b4d041dada552006f881cd438cd4788ec78ce63"
+        },
+        {
+          "chapter_id": "H_b641e345-49f5-55c2-bbec-557fb6f9a76e",
+          "title": "Chương II",
+          "order_no": 2,
+          "text_hash": "431ebe904153b843b9ae500af5ffcad16cbd3998819750a9e2695dee1c1d67fb"
+        },
+        {
+          "chapter_id": "H_cf1c4706-0c86-5ef8-85db-696b5eed4255",
+          "title": "Chương III",
+          "order_no": 3,
+          "text_hash": "fc9c6b337d230110c97344efc598e23efbe24901c3cd48d748b74ec7a96245d3"
+        },
+        {
+          "chapter_id": "H_8dc44a8d-e0fc-57c1-95ac-e635db8c6ded",
+          "title": "Chương IV",
+          "order_no": 4,
+          "text_hash": "900583b21b16d1dc79462a5f948dfe28989654aa49ddceb161964e3853e17f52"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04",
+      "pinned_wikisource": {
+        "root_revision": 106551,
+        "pages": [
+          {
+            "page": "Hai Thà cưới vợ/Chương I",
+            "revision": 12967,
+            "sha256": "de7a117c73b6f09c047eb3856c4ffb0c10a13f5e2affaa9546bd7c9c4c120663"
+          },
+          {
+            "page": "Hai Thà cưới vợ/Chương II",
+            "revision": 12968,
+            "sha256": "c6770bc0083ba7b635c5ddece52ea8f9612c1beb22fa04180f23369754936da0"
+          },
+          {
+            "page": "Hai Thà cưới vợ/Chương III",
+            "revision": 12969,
+            "sha256": "78deb7d66274b400713842d44cd19f39d21792ed43bd20fddf1313cb7ed34c60"
+          },
+          {
+            "page": "Hai Thà cưới vợ/Chương IV",
+            "revision": 12970,
+            "sha256": "c43f50a02b12cfd2dc992724da56e38a03a8cfb8a43e00ba91c425aac339f5f3"
+          }
+        ]
+      }
+    },
+    {
+      "book_id": "B_a00f6ca8-6bad-4214-b8fd-20871232352b",
+      "work_id": "W_8642cdc1-0f75-4caa-be6b-2afa0deaca96",
+      "title": "Nửa chừng xuân",
+      "sources": [
+        {
+          "source_id": "R_2169b8cd-8f87-4cb7-8d70-983104e752a7",
+          "content_type": "fulltext",
+          "source_url": "https://van-hoc.pages.dev/epub/khai-hung-nua-chung-xuan.epub",
+          "source_note": "Thân văn Nửa chừng xuân của Khái Hưng. EPUB dẫn Wikisource: https://vi.wikisource.org/wiki/N%E1%BB%ADa_ch%E1%BB%ABng_xu%C3%A2n. Phiên bản EPUB 2026-11-06T12:42:13Z. SHA-256: 16b9bb3230a25fa9b802c29c7be8a6376e4e41cbf2e61bb4610d9e2102cbfec4. Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Nguyên tác tiếng Việt có thẻ PVCC-Việt Nam tại mục lục Wikisource đã đối chiếu; tác giả mất1958 (Hồ Biểu Chánh) hoặc1947 (Khái Hưng), căn cứ thời hạn50năm sau năm mất ở Điều27 được Cục Bản quyền tác giả giải thích. Quyền nhân thân/ghi công và toàn vẹn được giữ. Với phần biên tập số hóa thuộc CC BY-SA4.0, giữ ghi công cộng đồng Wikisource/Tủ sách Văn Học Việt Nam, URL phiên bản, giấy phép và thay đổi định dạng theo NOTICE. Duyệt cho Reader localhost tại Việt Nam; không kết luận quyền toàn cầu/ảnh/bản dịch hoặc phát hành server. Đây là rà soát có căn cứ thực, không phải approvalfixture.",
+          "reviewed_at": "2026-11-21T17:55:04Z",
+          "reviewed_by": "AI Codex: independent source, license and EPUB paragraph verification 2026-11-22"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_dee4bcce-bb6e-4eb7-aa63-88cdf99eff82",
+          "title": "Phần thứ nhất",
+          "order_no": 1,
+          "text_hash": "04800480c76da7762eb2b58dfd6986b5bcf3792ec5ae32204e89c49ab39bc450"
+        },
+        {
+          "chapter_id": "H_81b4a37c-070f-4e1d-a05f-763a4f1fac96",
+          "title": "Ân nhân",
+          "order_no": 2,
+          "text_hash": "0c5c47f933694cf71e1d2630ebcad576813624d28968f56545a41eaf891d6986"
+        },
+        {
+          "chapter_id": "H_d3d978b1-9eb0-4b06-b21a-8c5cbc67d6cd",
+          "title": "Bàn việc nhà",
+          "order_no": 3,
+          "text_hash": "6690376fd20f546c7ec4952e104633f9cf928ef07878e633199ae52bdcfdb1f1"
+        },
+        {
+          "chapter_id": "H_81262144-b590-40df-bd6b-43d0bb65858c",
+          "title": "Bước đầu",
+          "order_no": 4,
+          "text_hash": "6154eab806e6ca2540de780807c6b289ef8ae086ead0f03209be0a8548c75b89"
+        },
+        {
+          "chapter_id": "H_936cbc60-65b9-4178-9b99-dfb9d8ddd06d",
+          "title": "Tiểu gia đình",
+          "order_no": 5,
+          "text_hash": "e737a81f5454a65192cf51cd2d4db4a53b7720d145bdbc0e5ffcb235e9ff2a04"
+        },
+        {
+          "chapter_id": "H_db4a2951-c734-4d39-a7d9-1a84c2f721b1",
+          "title": "Thú thực",
+          "order_no": 6,
+          "text_hash": "324c80beb754e8f860bb5513e290c48d685c00e62b57eab775a942615bbc6cf4"
+        },
+        {
+          "chapter_id": "H_87db180b-5ca3-4326-922a-0cc2d6e43abe",
+          "title": "Mẹ con",
+          "order_no": 7,
+          "text_hash": "47f60e364cfbdbd16c574a641d8a2e58506d01fa6e629aac979ebcf7f3143682"
+        },
+        {
+          "chapter_id": "H_00eb6a7a-6ad4-4c9b-bd76-b93368035290",
+          "title": "Hội kiến",
+          "order_no": 8,
+          "text_hash": "f1de80c7d1c4759d012c09f089e0850ad9e2e3bc95f9aea24a1e90f25abf5607"
+        },
+        {
+          "chapter_id": "H_08b1ca77-d321-4b83-ba6b-5832745e9b3e",
+          "title": "Cô hàng quà",
+          "order_no": 9,
+          "text_hash": "a4b801644e4dfdcfa464cc3e3fe21a2b226f070b7dd9211b21b1308a1ef81ad4"
+        },
+        {
+          "chapter_id": "H_c46d957a-8d90-48ab-8948-63a33dc44289",
+          "title": "Ông thầy thuốc",
+          "order_no": 10,
+          "text_hash": "d782937d760f39d6d75f57960e5d369acc1cd9efa4e1c04efac801934c3a6bc6"
+        },
+        {
+          "chapter_id": "H_f932b384-b568-4f57-a464-0e39e439d724",
+          "title": "Thủ tiết",
+          "order_no": 11,
+          "text_hash": "9f2f104960e5cb8b0d9d96d2970813ecbc28c6acf50d88d4715290fdfe5eaeb8"
+        },
+        {
+          "chapter_id": "H_259c0b07-cc38-4c4b-bc33-481d974990c0",
+          "title": "Họa sĩ",
+          "order_no": 12,
+          "text_hash": "7bc893c34f71f8c8cd54466cf458fab06da9670e613fe1343a9b61b2c267c5f8"
+        },
+        {
+          "chapter_id": "H_46495b38-69f9-43d1-aba3-5128400d1cfe",
+          "title": "Người xưa",
+          "order_no": 13,
+          "text_hash": "0821b257e8c53b8d865bdf3dd7c24c3dd6ee584b0fe6414e77d1615ad775c7b0"
+        },
+        {
+          "chapter_id": "H_ea39fb9a-8852-4148-8ae1-b1b57d79e5a9",
+          "title": "Một bức tranh",
+          "order_no": 14,
+          "text_hash": "8ab1a06ef4468b4f6a281bbd0589e48d498586ac69d9f46f14938d96ca224ab4"
+        },
+        {
+          "chapter_id": "H_359b8484-c023-4a47-bba2-c503ec24d124",
+          "title": "Hai quan niệm",
+          "order_no": 15,
+          "text_hash": "7a86f6230b1426bfc3ed5e25c94cd55d455c36a16fe9a2b53aaf9a3a800454da"
+        },
+        {
+          "chapter_id": "H_15a08734-60f5-4153-92de-a4bf97f27a6b",
+          "title": "Cháu Ái",
+          "order_no": 16,
+          "text_hash": "5fe8769768eae32b3f00c063b7b693921b4e734d832126c8e3401b1f11b901b5"
+        },
+        {
+          "chapter_id": "H_ba863914-ecc7-410d-8f85-fd3685d9a6f4",
+          "title": "Trên đồi",
+          "order_no": 17,
+          "text_hash": "7020a833d571f4099a7b65ea1faf800c4fd25ae108057e7f944f84c3fa5d742c"
+        },
+        {
+          "chapter_id": "H_7b961897-1c68-4feb-8668-b3f4cc7f3b5a",
+          "title": "Bên lò sưởi",
+          "order_no": 18,
+          "text_hash": "f539778d628d9a1aef59c0cf2ddf4bd4c1caa838610a9d015f7d2505963e1537"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04"
+    },
+    {
+      "book_id": "B_acdaa0b8-2348-4cbb-b68c-0f75aa2bc51b",
+      "work_id": "W_1ea1f1e3-b53d-4008-97b1-259ed81c7272",
+      "title": "Sống chết mặc bay",
+      "sources": [
+        {
+          "source_id": "R_2bfb3484-683b-4eed-8516-5335c9d40655",
+          "content_type": "fulltext",
+          "source_url": "https://vi.wikisource.org/wiki/S%E1%BB%91ng_ch%E1%BA%BFt_m%E1%BA%B7c_bay?oldid=203701",
+          "source_note": "Bản chép Wikisource revision203701; lấy trọn từ câu mở đầu đến câu kết, bỏ chỉ số/chú thích biên tập và giao diện, giữ xuống dòng/nội dung. Nguồn không có chương đánh số, lưu một chương Toàn văn. Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Nguyên tác tiếng Việt của Phạm Duy Tốn, đăng Nam Phong số18 tháng12/1918; tác giả mất1924. Wikisource revision203701 ghi public domain (tác giả mất hơn100năm); trang tác gia revision203702 xác nhận tác giả và tác phẩm. Phạm vi: sao chép và hiển thị nguyên tác trong catalog/trình đọc SmartLibAI, giữ ghi công và liên kết nguồn; không gồm ảnh, bản dịch hay chú thích biên tập hiện đại. Không suy quyền từ URL đơn thuần.",
+          "reviewed_at": "2026-11-21T10:00:54Z",
+          "reviewed_by": "AI Codex: source, public-domain notice and extraction review 2026-11-21"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_9fb6f307-f624-463f-885e-7bfcc1f04b9d",
+          "title": "Sống chết mặc bay — Toàn văn",
+          "order_no": 1,
+          "text_hash": "f27f88c1a32fee142f26924ab4876f174a3426c96c0416075517dc60a6177b48"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04"
+    },
+    {
+      "book_id": "SLB_B0005",
+      "work_id": "SLB_W0005",
+      "title": "Sống mòn",
+      "sources": [
+        {
+          "source_id": "R_4983dd70-bcb7-5f3d-8a9c-afab8b3d4e0d",
+          "content_type": "fulltext",
+          "source_url": "https://vi.wikisource.org/wiki/Sống_mòn?oldid=82756",
+          "source_note": "QUALITY_REVIEW_PENDING — viết năm 1944; bản Wikisource 20 phần. All 20 pinned Wikisource parts, including XIII omitted by root TOC; prior EPUB comparison matched 17/20 exactly and found only three small marker/spacing differences. Source text used directly. Reader source text keeps original spelling; project attribution is stored here, outside chapters. Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Wikisource work page public-domain notice; site text CC BY-SA. Local Reader staging only, with source URL and attribution shown separately; user quality acceptance and broader release rights are not asserted.",
+          "reviewed_at": "2026-12-03T15:32:28Z",
+          "reviewed_by": "source-evidence-local-staging"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_8045bd95-cf84-51e6-91b3-cc5d4558d470",
+          "title": "Phần 1",
+          "order_no": 1,
+          "text_hash": "13c59fa8fc9c7bf9352f4723668ea78ab9a04c2d4e1f44097f73113b835499c3"
+        },
+        {
+          "chapter_id": "H_7363917e-2944-5769-b082-ba4858986d03",
+          "title": "Phần 2",
+          "order_no": 2,
+          "text_hash": "46055940e96d6c0f9a593b242ef9de864bc3b147d11473f4bd22413b1dc9b1b4"
+        },
+        {
+          "chapter_id": "H_9104543f-f4d4-5869-b5b2-1ffd031557a3",
+          "title": "Phần 3",
+          "order_no": 3,
+          "text_hash": "f268f0ded50d80ed6f7c0aef2a3d4c4bf39a948afe7e4541af5f55f05a7d4109"
+        },
+        {
+          "chapter_id": "H_f067bbf6-a418-523d-9263-3988b3d98881",
+          "title": "Phần 4",
+          "order_no": 4,
+          "text_hash": "332a0dc8899b159e566103e659720d1082c162776b57ca69e0e274a8297320e8"
+        },
+        {
+          "chapter_id": "H_202f0c37-42a4-5af4-877e-8df266b80284",
+          "title": "Phần 5",
+          "order_no": 5,
+          "text_hash": "35683c59d0de2ffc61c7489499f9a91dae413e4a13824251b896b9453e7eb68b"
+        },
+        {
+          "chapter_id": "H_a063227a-6c25-57a9-b4a8-d619486d7619",
+          "title": "Phần 6",
+          "order_no": 6,
+          "text_hash": "21bae0b871f4e33d05128e184550b012526fc0809162a26ab7d706c4e54c9341"
+        },
+        {
+          "chapter_id": "H_b5085d56-1e59-5d06-ab1d-fe7e5828e7f9",
+          "title": "Phần 7",
+          "order_no": 7,
+          "text_hash": "6084c1497f682008bd680a1156ba989623191502dde21af5bcab1c18e566423b"
+        },
+        {
+          "chapter_id": "H_9bacca22-a2b2-50d9-bf08-327df7103697",
+          "title": "Phần 8",
+          "order_no": 8,
+          "text_hash": "dd59d5c7117ea284b5b98b739e5279c5cfa5328256367886df69e570b6a2fe97"
+        },
+        {
+          "chapter_id": "H_d2305047-cd25-59f0-b9ee-022b8e948ebc",
+          "title": "Phần 9",
+          "order_no": 9,
+          "text_hash": "91f020f5e08ba5145b9fd323dcb4b8a07acf5fc43053588b23518c643b557008"
+        },
+        {
+          "chapter_id": "H_e4c2cfc3-00e3-5988-88fb-a6b612499a17",
+          "title": "Phần 10",
+          "order_no": 10,
+          "text_hash": "eb7f0736d685b1e07c4ec6543f3da8e8867ec8a3b04c9109b1e43539b147cae0"
+        },
+        {
+          "chapter_id": "H_c19d576c-72e4-5fe8-b5ab-e7b210a2bfa8",
+          "title": "Phần 11",
+          "order_no": 11,
+          "text_hash": "b809c1db7c72a850a3af2f35af3cfe6a4ed32723c499c1257287bcf5d7214bf5"
+        },
+        {
+          "chapter_id": "H_89d3aaec-86d5-526d-b805-97d7a4d8e417",
+          "title": "Phần 12",
+          "order_no": 12,
+          "text_hash": "8932a1b0164adb21963d92908f3c91b79151a3bf9bd04f04a430f99222e97627"
+        },
+        {
+          "chapter_id": "H_692c757b-2d95-5513-9d09-f0f31726cfa2",
+          "title": "Phần 13",
+          "order_no": 13,
+          "text_hash": "50e0cc14645792021a41314b61abba614ed8317a7a10821c4e53f208ccef269b"
+        },
+        {
+          "chapter_id": "H_7a5020ef-8b3d-5a30-b84a-f6dd60534c81",
+          "title": "Phần 14",
+          "order_no": 14,
+          "text_hash": "fd1c70956d7e5aafadacf106b62eecf9f14bf23da6ae4d8065ba3b5b32c9ea19"
+        },
+        {
+          "chapter_id": "H_7f55f592-2743-5a47-9ac9-64e960b834af",
+          "title": "Phần 15",
+          "order_no": 15,
+          "text_hash": "ad31aa56f74ad30b384a7488c2658fb46c958c93b7c82102ecf608e42ddd46bc"
+        },
+        {
+          "chapter_id": "H_8f4d646d-81e8-581b-958c-c45a3d2c4cfc",
+          "title": "Phần 16",
+          "order_no": 16,
+          "text_hash": "7c41bfe12322c9f5ab5e63ab38daf02a42ed5e944a7caaae8af9378fd985e00b"
+        },
+        {
+          "chapter_id": "H_d314f0c5-2d64-5a3e-8bad-3a5bf558251c",
+          "title": "Phần 17",
+          "order_no": 17,
+          "text_hash": "effa3fdb0fe05154956cd701d5d338594499ce76dee7b0ac864bbae215db810c"
+        },
+        {
+          "chapter_id": "H_2b3fab02-f773-5163-a362-9f2f63857f23",
+          "title": "Phần 18",
+          "order_no": 18,
+          "text_hash": "2571f3ecc859375e8b7eeaf22f7b1e7e13a5a120356b16098e7a04a9f348a9ae"
+        },
+        {
+          "chapter_id": "H_f4fa45be-c33a-568e-a30e-990b700664fa",
+          "title": "Phần 19",
+          "order_no": 19,
+          "text_hash": "8206c7db2dbf8688d995c245dd4f9b853b305c0ace599c415bfced6ca522b9ff"
+        },
+        {
+          "chapter_id": "H_da9cb4d5-a723-5145-acd8-c4cd7a0b1d92",
+          "title": "Phần 20",
+          "order_no": 20,
+          "text_hash": "28012ff0ec037c971492a4dab7f5528ef51551fd96d9c1c6399eeb2b40ce1f17"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04",
+      "pinned_wikisource": {
+        "root_revision": 82756,
+        "pages": [
+          {
+            "page": "Sống mòn/Phần_I",
+            "revision": 33488,
+            "sha256": "13c59fa8fc9c7bf9352f4723668ea78ab9a04c2d4e1f44097f73113b835499c3"
+          },
+          {
+            "page": "Sống mòn/Phần_II",
+            "revision": 33487,
+            "sha256": "46055940e96d6c0f9a593b242ef9de864bc3b147d11473f4bd22413b1dc9b1b4"
+          },
+          {
+            "page": "Sống mòn/Phần_III",
+            "revision": 33484,
+            "sha256": "f268f0ded50d80ed6f7c0aef2a3d4c4bf39a948afe7e4541af5f55f05a7d4109"
+          },
+          {
+            "page": "Sống mòn/Phần_IV",
+            "revision": 33490,
+            "sha256": "332a0dc8899b159e566103e659720d1082c162776b57ca69e0e274a8297320e8"
+          },
+          {
+            "page": "Sống mòn/Phần_V",
+            "revision": 33491,
+            "sha256": "35683c59d0de2ffc61c7489499f9a91dae413e4a13824251b896b9453e7eb68b"
+          },
+          {
+            "page": "Sống mòn/Phần_VI",
+            "revision": 33493,
+            "sha256": "21bae0b871f4e33d05128e184550b012526fc0809162a26ab7d706c4e54c9341"
+          },
+          {
+            "page": "Sống mòn/Phần_VII",
+            "revision": 166481,
+            "sha256": "6084c1497f682008bd680a1156ba989623191502dde21af5bcab1c18e566423b"
+          },
+          {
+            "page": "Sống mòn/Phần_VIII",
+            "revision": 33496,
+            "sha256": "dd59d5c7117ea284b5b98b739e5279c5cfa5328256367886df69e570b6a2fe97"
+          },
+          {
+            "page": "Sống mòn/Phần_IX",
+            "revision": 33497,
+            "sha256": "91f020f5e08ba5145b9fd323dcb4b8a07acf5fc43053588b23518c643b557008"
+          },
+          {
+            "page": "Sống mòn/Phần_X",
+            "revision": 33498,
+            "sha256": "eb7f0736d685b1e07c4ec6543f3da8e8867ec8a3b04c9109b1e43539b147cae0"
+          },
+          {
+            "page": "Sống mòn/Phần_XI",
+            "revision": 33499,
+            "sha256": "b809c1db7c72a850a3af2f35af3cfe6a4ed32723c499c1257287bcf5d7214bf5"
+          },
+          {
+            "page": "Sống mòn/Phần_XII",
+            "revision": 33500,
+            "sha256": "8932a1b0164adb21963d92908f3c91b79151a3bf9bd04f04a430f99222e97627"
+          },
+          {
+            "page": "Sống mòn/Phần_XIII",
+            "revision": 33425,
+            "sha256": "50e0cc14645792021a41314b61abba614ed8317a7a10821c4e53f208ccef269b"
+          },
+          {
+            "page": "Sống mòn/Phần_XIV",
+            "revision": 33433,
+            "sha256": "fd1c70956d7e5aafadacf106b62eecf9f14bf23da6ae4d8065ba3b5b32c9ea19"
+          },
+          {
+            "page": "Sống mòn/Phần_XV",
+            "revision": 33435,
+            "sha256": "ad31aa56f74ad30b384a7488c2658fb46c958c93b7c82102ecf608e42ddd46bc"
+          },
+          {
+            "page": "Sống mòn/Phần_XVI",
+            "revision": 33437,
+            "sha256": "7c41bfe12322c9f5ab5e63ab38daf02a42ed5e944a7caaae8af9378fd985e00b"
+          },
+          {
+            "page": "Sống mòn/Phần_XVII",
+            "revision": 33444,
+            "sha256": "effa3fdb0fe05154956cd701d5d338594499ce76dee7b0ac864bbae215db810c"
+          },
+          {
+            "page": "Sống mòn/Phần_XVIII",
+            "revision": 33447,
+            "sha256": "2571f3ecc859375e8b7eeaf22f7b1e7e13a5a120356b16098e7a04a9f348a9ae"
+          },
+          {
+            "page": "Sống mòn/Phần_XIX",
+            "revision": 33449,
+            "sha256": "8206c7db2dbf8688d995c245dd4f9b853b305c0ace599c415bfced6ca522b9ff"
+          },
+          {
+            "page": "Sống mòn/Phần_XX",
+            "revision": 33451,
+            "sha256": "28012ff0ec037c971492a4dab7f5528ef51551fd96d9c1c6399eeb2b40ce1f17"
+          }
+        ]
+      }
+    },
+    {
+      "book_id": "B_a05863b4-54fc-48a5-883f-826f06cb96e2",
+      "work_id": "W_dd56a35d-6305-4d50-b161-41d86cead9d6",
+      "title": "Sợi tóc",
+      "sources": [
+        {
+          "source_id": "R_8f42c8d8-ea24-5600-947d-80086b950c08",
+          "content_type": "fulltext",
+          "source_url": "https://vi.wikisource.org/wiki/Sợi_tóc_(truyện_ngắn)?oldid=204927",
+          "source_note": "QUALITY_REVIEW_PENDING — 1942; Nxb Đời nay, Hà Nội; truyện ngắn rút từ tập Sợi tóc. Wikisource story rev 204927; talk rev 151603 names the 1942 edition and says complete; all 75 prose blocks match cached EPUB after newline normalization; one source separator retained. Reader source text keeps original spelling; project attribution is stored here, outside chapters. Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Wikisource Thạch Lam author page public-domain notice; site text CC BY-SA. Local Reader staging only, with source URL and attribution shown separately; user quality acceptance and broader release rights are not asserted.",
+          "reviewed_at": "2026-12-03T15:32:28Z",
+          "reviewed_by": "source-evidence-local-staging"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_052516fa-988a-5838-a2fe-a84f9dbe78d9",
+          "title": "Sợi tóc",
+          "order_no": 1,
+          "text_hash": "4fc520ebaf7c525e85db9851cfe35086c8ddbad3459136d7595ae42b3a67e4c6"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04",
+      "pinned_wikisource": {
+        "root_revision": 204927,
+        "pages": [
+          {
+            "page": "Sợi tóc (truyện ngắn)",
+            "revision": 204927,
+            "sha256": "4fc520ebaf7c525e85db9851cfe35086c8ddbad3459136d7595ae42b3a67e4c6"
+          }
+        ]
+      }
+    },
+    {
+      "book_id": "B_ece10aa1-7984-446c-90c8-b2f1d81704e3",
+      "work_id": "W_5ba17b05-66a6-4e9e-8daf-cc77e5cf9b3b",
+      "title": "Thầy Chung trúng số",
+      "sources": [
+        {
+          "source_id": "R_0a579713-b798-5cc8-9c09-e6242c64608d",
+          "content_type": "fulltext",
+          "source_url": "https://vi.wikisource.org/wiki/Thầy_Chung_trúng_số?oldid=106559",
+          "source_note": "QUALITY_REVIEW_PENDING — 1944; Hồ Biểu Chánh. All 5 root-linked sections pinned by revision and hash; opening/ending and text heuristics checked. Reader source text keeps original spelling; project attribution is stored here, outside chapters. Reader v3: chuẩn hóa 450 dấu gạch nối giữa tiếng Việt theo quy tắc có log; giữ tên riêng, hội thoại, số và dạng chưa chắc chắn. Văn bản Wikisource revision đã pin không đổi; QUALITY_REVIEW_PENDING. Reader v4: nhãn mục đọc dùng tiêu đề nguồn; các phép chuẩn hóa văn bản có log riêng. Dấu [n] là tham chiếu chú thích biên tập của Wikisource; nội dung chú thích tra tại trang nguồn theo chương. Từ ngữ chưa đối chiếu chắc chắn được giữ nguyên; QUALITY_REVIEW_PENDING. Reader UX: USER_ACCEPTED 10/10 by direct user review on 2026-12-04, snapshot local-reader-scope10-v4. This is reading-experience acceptance, not a claim of absolute scholarly collation or new rights approval.",
+          "rights_status": "approved",
+          "rights_note": "Wikisource work page public-domain notice; site text CC BY-SA. Local Reader staging only, with source URL and attribution shown separately; user quality acceptance and broader release rights are not asserted.",
+          "reviewed_at": "2026-12-03T15:32:28Z",
+          "reviewed_by": "source-evidence-local-staging"
+        }
+      ],
+      "chapters": [
+        {
+          "chapter_id": "H_16ec3cdc-9a52-51b8-97e2-7a8217715498",
+          "title": "Lời tựa",
+          "order_no": 1,
+          "text_hash": "5a9e39642aad6de49c85752b8cc5ebb4df93e831ceb58bba17356a07052c0439"
+        },
+        {
+          "chapter_id": "H_5d14031e-de88-5ea1-9441-6648a3fa49e3",
+          "title": "Chương I",
+          "order_no": 2,
+          "text_hash": "300705a1731721da0be89e30eacad6330c8eb38b7dde0aa7543ac2ebf2611272"
+        },
+        {
+          "chapter_id": "H_e0d74459-7c28-5de0-912c-05c9f04f4f29",
+          "title": "Chương II",
+          "order_no": 3,
+          "text_hash": "de8096cca19603d386909f479318cbed8101172c2a9bd6718ef47df259528be7"
+        },
+        {
+          "chapter_id": "H_2ad0ae22-3ca0-58bb-8f58-8e2ba3e5cad1",
+          "title": "Chương III",
+          "order_no": 4,
+          "text_hash": "3040770f87b7c8afedceb2ec8564f4b81850445b974d6ece69eed833b1859f13"
+        },
+        {
+          "chapter_id": "H_478ce43e-ec3b-56d4-8ab5-57f523d0ee57",
+          "title": "Chương IV",
+          "order_no": 5,
+          "text_hash": "b227f1f9203b179acde66bfa46fc3783efecb9a2578b07b1f5c16173aa68d983"
+        }
+      ],
+      "reader_acceptance": "USER_ACCEPTED_2026-12-04",
+      "pinned_wikisource": {
+        "root_revision": 106559,
+        "pages": [
+          {
+            "page": "Thầy Chung trúng số/Lời tựa",
+            "revision": 13335,
+            "sha256": "d909d293737b638f32cfbacd86838e1a8aa1678c04d2033bc19d9034707ecd85"
+          },
+          {
+            "page": "Thầy Chung trúng số/Chương I",
+            "revision": 13340,
+            "sha256": "b5c7f2344547c60ab48aea28e7992a4f1d9b3e90addbe7fbf0a78f1c00c8d5f0"
+          },
+          {
+            "page": "Thầy Chung trúng số/Chương II",
+            "revision": 13350,
+            "sha256": "d550bf9d3085f9def8d5637e5f5f657b2a387e1b90afc46806b8020ed511226d"
+          },
+          {
+            "page": "Thầy Chung trúng số/Chương III",
+            "revision": 13356,
+            "sha256": "2e226a82e433d8c26c2f37b846df849c1f6488a790645ae96a3f85877603acb1"
+          },
+          {
+            "page": "Thầy Chung trúng số/Chương IV",
+            "revision": 13357,
+            "sha256": "6615420abf4a95617eea870bd705b10d21d8476faef9d1d69eaf948a1fbbf072"
+          }
+        ]
+      }
+    }
+  ],
+  "artifact_hashes": {
+    "reader_v4_manifest": {
+      "path": "data\\snapshots\\local-reader-scope10-v4\\manifest.json",
+      "sha256": "973b600fd33086dcc6a4f629a7aacafdac0370462c3ef4da26a1cf0528d79332"
+    },
+    "accepted_core_manifest": {
+      "path": "data\\snapshots\\local-reader-scope10-accepted-v1\\manifest.json",
+      "sha256": "c66f4b567c57f8a474b791ae8251ecdd24b0a55d45a7cd2cb6ca338eb6015727"
+    },
+    "rag_manifest": {
+      "path": "data\\snapshots\\local-rag-scope10-v1\\manifest.json",
+      "sha256": "e04b77f929bc8e24e83a6e6bbf07dd6608de9580edca084341fcbcba94209b77"
+    },
+    "hyphen_v3_log": {
+      "path": "data\\reports\\fulltext-discovery\\hyphen-transform-v3.json",
+      "sha256": "a66645e9d1d1cfb98253642a85b284723c5b58345b53338b22e089d4b12ee63f"
+    },
+    "reader_v4_log": {
+      "path": "data\\reports\\fulltext-discovery\\reader-final-v4-transform.json",
+      "sha256": "6cca20e66f16d3e55b91139e048b7161ec73edca9635edeef12f677f004ff7ef"
+    }
+  }
+}

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowDown, ArrowUpRight, BookOpen, LayoutGrid, List, Search } from 'lucide-react';
 import { motion, PresenceContext } from 'framer-motion';
-import type { BookSummary } from '../types/api';
+import type { BookSummary, SearchItem, SearchResponse } from '../types/api';
 import { ExploreBookCard } from '../components/ExploreBookCard';
 import { ExploreSearchControls, type ExploreFilterSection } from '../components/ExploreSearchControls';
 import { ErrorState } from '../components/ui';
@@ -12,11 +12,14 @@ import { readReadingPosition } from '../services/readingPosition';
 import { genreLabel, topicLabel } from '../services/taxonomy';
 import { hasRecommendationConflicts, loadTabState, recommendationExcludes, saveTabState } from '../services/tabStorage';
 import { recommendAt } from '../services/recommendationClient';
+import { apiRequest } from '../services/apiClient';
+import { isBookHidden, visibleBooks } from '../services/bookVisibility';
 import { loadExploreCatalog, loadExploreTopics, type ExploreBook, type ExploreCatalog } from '../services/exploreCatalog';
-import { EXPLORE_BATCH, explorePath, normalizeVietnamese, readExploreReturn, readExploreState, rememberExplore, type ExploreState, type ExploreFilterKey } from '../services/exploreNavigation';
+import { EXPLORE_BATCH, explorePath, readExploreReturn, readExploreState, rememberExplore, type ExploreState, type ExploreFilterKey } from '../services/exploreNavigation';
 import '../styles/explore.css';
 
 const useClientLayoutEffect = typeof document !== 'undefined' ? useLayoutEffect : useEffect;
+const SEARCH_TIMEOUT_MS = 12_000;
 
 export function ExplorePage({ onNavigate, search, preferencesRevision }: {
   onNavigate: (path: string, previewBook?: BookSummary) => void; search?: string; preferencesRevision?: number;
@@ -34,6 +37,11 @@ export function ExplorePage({ onNavigate, search, preferencesRevision }: {
   const [topicsReady, setTopicsReady] = useState(false);
   const [savedIds, setSavedIds] = useState(readSavedBookIds);
   const [rankedIds, setRankedIds] = useState<string[]>([]);
+  const [searchItems, setSearchItems] = useState<SearchItem[] | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState('');
+  const [weakMatch, setWeakMatch] = useState(false);
+  const [searchRetry, setSearchRetry] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const [searchHost, setSearchHost] = useState<HTMLElement | null>(null);
   const stateRef = useRef(state);
@@ -104,6 +112,46 @@ export function ExplorePage({ onNavigate, search, preferencesRevision }: {
     return () => { controller.abort(); window.clearTimeout(timeout); };
   }, [catalog, preferencesRevision]);
 
+  useEffect(() => {
+    if (!catalog) return;
+    const q = debouncedQuery.normalize('NFC').trim();
+    setSearchItems(null); setSearchError(''); setWeakMatch(false);
+    if (!q) { setSearchLoading(false); return; }
+    if (q.length > 500) { setSearchError('Nội dung tìm kiếm không được vượt quá 500 ký tự.'); return; }
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS);
+    let active = true;
+    setSearchLoading(true);
+    const filters = {
+      ...(state.authors.length ? { authors: state.authors } : {}),
+      ...(state.genres.length ? { genres: state.genres } : {}),
+      ...(state.fulltext ? { has_fulltext: true } : {}),
+    };
+    apiRequest<SearchResponse>('/search', { method: 'POST', signal: controller.signal,
+      body: JSON.stringify({ q, k: 20, filters, snapshot_id: catalog.snapshotId }) })
+      .then(({ data }) => {
+        if (!active) return;
+        if (data.snapshot_id !== catalog.snapshotId || !Array.isArray(data.items)
+          || data.items.some((item, index) => item.rank !== index + 1)
+          || new Set(data.items.map(item => item.book_id)).size !== data.items.length
+          || data.items.some(item => !isBookHidden(item) && !catalog.books.some(book => book.book_id === item.book_id))) {
+          throw new Error('Kết quả tìm kiếm không khớp bộ dữ liệu đang xem.');
+        }
+        setSearchItems(visibleBooks(data.items));
+        setWeakMatch(data.status === 'weak_match');
+      })
+      .catch(reason => {
+        if (!active) return;
+        setSearchError(controller.signal.aborted ? 'Tìm kiếm mất quá nhiều thời gian. Bạn có thể thử lại.'
+          : reason && typeof reason.message === 'string' ? reason.message : 'Không thể tìm kiếm. Vui lòng thử lại.');
+      })
+      .finally(() => {
+        window.clearTimeout(timeout);
+        if (active) setSearchLoading(false);
+      });
+    return () => { active = false; window.clearTimeout(timeout); controller.abort(); };
+  }, [catalog, debouncedQuery, state.authors, state.genres, state.fulltext, searchRetry]);
+
   const genreNames = useMemo(() => new Map(catalog?.facets?.genres.map(item => [item.code, item.label]) ?? []), [catalog]);
   const topicNames = useMemo(() => new Map(catalog?.facets?.topics.map(item => [item.code, item.label]) ?? []), [catalog]);
   const filterSections = useMemo<ExploreFilterSection[]>(() => {
@@ -119,10 +167,7 @@ export function ExplorePage({ onNavigate, search, preferencesRevision }: {
         .map(value => ({ value, label: topicNames.get(value) ?? topicLabel(value) })) },
     ];
   }, [books, genreNames, topicNames, state.authors, state.genres, state.topics]);
-  const query = normalizeVietnamese(debouncedQuery);
-  const topicQuery = query.length >= 2 && [...topicNames].some(([code, label]) =>
-    normalizeVietnamese(`${code} ${label}`).includes(query) || query.includes(normalizeVietnamese(label)));
-  const needsTopics = topicQuery || state.topics.length > 0;
+  const needsTopics = state.topics.length > 0;
 
   useEffect(() => {
     if (!catalog || !needsTopics || topicsReady) return;
@@ -142,31 +187,31 @@ export function ExplorePage({ onNavigate, search, preferencesRevision }: {
     return () => { active = false; controller.abort(); window.clearTimeout(timeout); setLoadingTopics(false); };
   }, [catalog, needsTopics, topicsReady, topicRetry]);
 
-  const index = useMemo(() => books.map(book => ({ book, text: normalizeVietnamese([
-    book.title, ...book.authors, ...book.genres.map(code => genreNames.get(code) ?? genreLabel(code)),
-    ...(book.topics ?? []).map(code => topicNames.get(code) ?? topicLabel(code)), book.summary,
-  ].join(' ')) })), [books, genreNames, topicNames]);
   const results = useMemo(() => {
-    const tokens = query.split(' ').filter(Boolean);
-    const filtered = index.filter(({ book, text }) => tokens.every(token => text.includes(token))
-      && (!state.authors.length || state.authors.some(author => book.authors.includes(author)))
+    if (debouncedQuery.trim()) {
+      if (!searchItems) return [];
+      const details = new Map(books.map(book => [book.book_id, book]));
+      return searchItems.map(item => ({ ...item, topics: details.get(item.book_id)?.topics }))
+        .filter(book => !state.topics.length || state.topics.some(topic => book.topics?.includes(topic)));
+    }
+    const filtered = books.filter(book =>
+      (!state.authors.length || state.authors.some(author => book.authors.includes(author)))
       && (!state.genres.length || state.genres.some(genre => book.genres.includes(genre)))
       && (!state.topics.length || state.topics.some(topic => book.topics?.includes(topic)))
-      && (!state.fulltext || book.has_fulltext))
-      .map(({ book }) => book);
+      && (!state.fulltext || book.has_fulltext));
     if (rankedIds.length) {
       const ranks = new Map(rankedIds.map((id, rank) => [id, rank]));
       filtered.sort((a, b) => (ranks.get(a.book_id) ?? rankedIds.length) - (ranks.get(b.book_id) ?? rankedIds.length));
     }
     return filtered;
-  }, [index, query, state.fulltext, state.authors, state.genres, state.topics, rankedIds]);
+  }, [books, debouncedQuery, searchItems, state.fulltext, state.authors, state.genres, state.topics, rankedIds]);
   const visible = useMemo(() => results.slice(0, state.page * EXPLORE_BATCH), [results, state.page]);
   const positions = useMemo(() => new Map(books.flatMap(book => {
     const position = readReadingPosition(book.book_id, catalog?.snapshotId);
     return position ? [[book.book_id, position] as const] : [];
   })), [books, catalog]);
   const pendingTopics = needsTopics && !topicsReady;
-  const busy = loading || loadingTopics || (pendingTopics && !topicError);
+  const busy = loading || searchLoading || state.q !== debouncedQuery || loadingTopics || (pendingTopics && !topicError);
 
   function remember() {
     if (window.location.pathname !== '/') return;
@@ -233,6 +278,8 @@ export function ExplorePage({ onNavigate, search, preferencesRevision }: {
         onFulltext={() => change({ fulltext: !stateRef.current.fulltext, page: 1 })} />, searchHost)}
     </header>
     <section className="explore-results" aria-label="Danh mục sách" aria-busy={busy}>
+      {!!debouncedQuery.trim() && weakMatch && !searchError && <p className="alert alert-warning" role="status">Kết quả có thể chưa sát nhu cầu.</p>}
+      {!!debouncedQuery.trim() && state.topics.length > 0 && <p className="alert alert-warning" role="status">Bộ lọc Danh mục được áp dụng trong tối đa 20 kết quả tìm kiếm ngữ nghĩa đầu tiên.</p>}
       <div className="explore-results-toolbar">
         <div className="explore-results-count">
           <button type="button" className="explore-fulltext" aria-pressed={state.fulltext}
@@ -248,6 +295,7 @@ export function ExplorePage({ onNavigate, search, preferencesRevision }: {
         </div>
       </div>
       {error ? <ErrorState message={error} onRetry={() => setRetry(value => value + 1)} />
+        : searchError ? <ErrorState message={searchError} onRetry={() => setSearchRetry(value => value + 1)} />
         : pendingTopics && topicError ? <ErrorState message={topicError} onRetry={() => setTopicRetry(value => value + 1)} />
         : busy ? <div className={`explore-grid explore-skeletons${state.view === 'list' ? ' is-list' : ''}`} aria-label="Đang tải danh mục">
           {Array.from({ length: 12 }, (_, i) => <div className="explore-skeleton" key={i} aria-hidden="true"><div /><span /><span /></div>)}

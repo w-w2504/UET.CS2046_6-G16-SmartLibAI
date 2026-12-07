@@ -3,6 +3,7 @@ import { loadTabState, saveTabState } from './tabStorage';
 import { isDemo, demoRequest } from './demo';
 
 import { getSnapshotId } from './navigation';
+import { isHiddenBookRoute, requireVisibleBook, type BookIdentity } from './bookVisibility';
 
 const API_BASE = '/api/v1';
 
@@ -29,8 +30,13 @@ export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<{ data: T; requestId: string }> {
+  if (isHiddenBookRoute(endpoint.split('?')[0])) requireVisibleBook({
+    book_id: decodeURIComponent(endpoint.split('?')[0].split('/')[2]),
+  });
   if (isDemo) {
     const data = await demoRequest(endpoint, options) as T & { request_id: string };
+    const detail = data as { book?: BookIdentity };
+    if (detail.book) requireVisibleBook(detail.book);
     return { data, requestId: data.request_id };
   }
   const headers = new Headers(options.headers || {});
@@ -78,6 +84,8 @@ export async function apiRequest<T>(
   }
 
   const data: T = await response.json();
+  const detail = data as { book?: BookIdentity };
+  if (detail?.book) requireVisibleBook(detail.book);
   return { data, requestId };
 }
 

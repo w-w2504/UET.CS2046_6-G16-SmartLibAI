@@ -172,25 +172,30 @@ select:focus-visible {
 .header-library-link { flex-shrink: 0; }
 
 .brand-title {
-  font-family: var(--font-serif);
-  font-size: 25px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  color: #1C1917;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   min-height: var(--control-min-size);
 }
 
 .brand-title:hover {
-  color: #1C1917;
+  color: var(--text-main);
   opacity: 0.86;
 }
 
-@media (max-width: 650px) {
-  .brand-title {
-    font-size: 22px;
-  }
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--text-main);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Buttons & Inputs */
@@ -392,7 +397,7 @@ select:focus-visible {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 /* Subtle left spine crease on flat covers & front face */
@@ -873,6 +878,13 @@ select:focus-visible {
   gap: 12px;
 }
 
+.book-card .search-book-cover {
+  width: 112px;
+  aspect-ratio: 2 / 3;
+  align-self: center;
+  margin-bottom: 4px;
+}
+
 .book-card h2 {
   font-size: 1.25rem;
   line-height: 1.4;
@@ -1050,4 +1062,13 @@ select:focus-visible {
   .book-grid, .search-filters { grid-template-columns: minmax(0, 1fr); }
   .page { padding-top: 24px; }
   .section-heading { flex-wrap: wrap; }
+}
+
+.cover-attribution {
+  position: relative;
+  z-index: 2;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-decoration: underline;
 }

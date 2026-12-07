@@ -32,6 +32,7 @@ MARKER = re.compile(r"\[\s*[Cc]\s*\d+[^\[\]\r\n]*\]")
 GROUPED_MARKER = re.compile(r"\[\s*(C\d+(?:\s*,\s*C\d+)+)\s*\]")
 CURRENT_CHAPTER = re.compile(r"\bchương (?:đang đọc|hiện tại|này)\b")
 NUMBERED_CHAPTER = re.compile(r"\bchương (?:thứ )?([0-9]{1,6}|đầu tiên|đầu|cuối)\b")
+CHAPTER_TITLE_NUMBER = re.compile(r"^chương\s+([0-9]+|[ivxlcdm]+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\b", re.I)
 CHAPTER_RANGE = re.compile(r"\bchương (?:thứ )?[0-9]+\s*(?:đến|tới|và|[-–—])\s*[0-9]+\b")
 CHAPTER_OVERVIEW = re.compile(
     r"\b(?:(?:tóm tắt|tóm lược)(?: (?:diễn biến|nội dung)(?: của)?)?|"
@@ -151,6 +152,25 @@ def _outside_scope(catalog, question: str) -> bool:
     return False
 
 
+def _number_in_chapter_title(title: str) -> int | None:
+    match = CHAPTER_TITLE_NUMBER.match(title.casefold())
+    if match is None:
+        return None
+    token = match.group(1)
+    if token.isdigit():
+        return int(token)
+    spelled = {'một': 1, 'hai': 2, 'ba': 3, 'bốn': 4, 'năm': 5,
+               'sáu': 6, 'bảy': 7, 'tám': 8, 'chín': 9, 'mười': 10}
+    if token in spelled:
+        return spelled[token]
+    values = {'i': 1, 'v': 5, 'x': 10, 'l': 50, 'c': 100, 'd': 500, 'm': 1000}
+    total = 0
+    for position, char in enumerate(token):
+        current = values[char]
+        total += -current if position + 1 < len(token) and current < values[token[position + 1]] else current
+    return total
+
+
 def _chapter_scope(catalog, payload: QARequest) -> tuple[Row | None, str | None]:
     question = " ".join(payload.question.casefold().split())
     if not re.search(r"\bchương\b(?! trình\b)", question):
@@ -172,13 +192,14 @@ def _chapter_scope(catalog, payload: QARequest) -> tuple[Row | None, str | None]
         remaining, found = re.subn(r"(?<!\w)" + prefix + re.escape(title) + r"(?!\w)", " ", remaining)
         if found:
             matches.extend(row for row in chapters if row["title"].casefold() == title)
+    numbered = [(row, _number_in_chapter_title(row['title'])) for row in chapters]
     for match in NUMBERED_CHAPTER.finditer(remaining):
         number = match.group(1)
-        order = chapters[-1]["order_no"] if number == "cuối" and chapters else (int(number) if number.isdigit() else 1)
-        matching = next((row for row in chapters if row["order_no"] == order), None)
-        if matching is None:
+        target = max((value for _, value in numbered if value is not None), default=None) if number == 'cuối' else (int(number) if number.isdigit() else 1)
+        candidates = [row for row, value in numbered if value == target and target is not None]
+        if len(candidates) != 1:
             return None, f"Không tìm thấy chương {number} trong mục lục của sách này."
-        matches.append(matching)
+        matches.append(candidates[0])
     if CURRENT_CHAPTER.search(remaining):
         current = next((row for row in chapters if row["chapter_id"] == payload.current_chapter_id), None)
         if current is None and (not matches or payload.current_chapter_id is not None):

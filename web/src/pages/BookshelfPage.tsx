@@ -11,6 +11,7 @@ import { getReaderChapters } from '../services/readerClient';
 import { readReadingPosition, type ReadingPosition } from '../services/readingPosition';
 import type { BookDetailResponse } from '../types/api';
 import '../styles/bookshelf.css';
+import { isBookHidden } from '../services/bookVisibility';
 
 type Navigate = (path: string) => void;
 type ShelfKind = 'reading' | 'saved' | 'favorites';
@@ -77,7 +78,7 @@ function Shelf({ kind, onNavigate }: { kind: ShelfKind; onNavigate: Navigate }) 
     const controller = new AbortController();
     setLoading(true);
     void Promise.all(items.slice(0, limit).map(async item => {
-      const snapshot = item.position?.snapshotId || getSnapshotId();
+      const snapshot = getSnapshotId() || item.position?.snapshotId;
       let detail: BookDetailResponse | null = null;
       let chapterNumber = item.position?.chapterNumber ?? 0, chapterCount = item.position?.chapterCount ?? 0;
       try {
@@ -95,7 +96,15 @@ function Shelf({ kind, onNavigate }: { kind: ShelfKind; onNavigate: Navigate }) 
       }
       return { ...item, detail, chapterNumber, chapterCount };
     })).then(result => {
-      if (!controller.signal.aborted) { setRows(result); setLoading(false); }
+      if (!controller.signal.aborted) {
+        setRows(result.filter(row => !isBookHidden(row.detail?.book ?? { book_id: row.bookId })));
+        // A fetched detail may reveal another hidden edition for the first time.
+        // Remove it from this view too so an empty shelf displays its empty state.
+        if (result.some(row => isBookHidden({ book_id: row.bookId }))) {
+          setItems(current => current.filter(item => !isBookHidden({ book_id: item.bookId })));
+        }
+        setLoading(false);
+      }
     });
     return () => controller.abort();
   }, [items, limit, attempt]);
@@ -156,7 +165,7 @@ function Shelf({ kind, onNavigate }: { kind: ShelfKind; onNavigate: Navigate }) 
                     <h3><ShelfLink path={canRead ? resumePath : bookPath} onNavigate={onNavigate}>{title}</ShelfLink></h3>
                     <p className="bookshelf-author">{book?.authors.join(', ') || (book ? 'Chưa có thông tin tác giả' : 'Chưa tải được thông tin sách')}</p>
                     {reading && <div className="bookshelf-reading-actions">
-                      <p className="bookshelf-position">{row.chapterNumber > 0 ? `Chương ${row.chapterNumber}/${row.chapterCount}` : row.history?.chapterTitle || 'Chương đang đọc'}
+                      <p className="bookshelf-position">{row.chapterNumber > 0 ? `Mục ${row.chapterNumber}/${row.chapterCount}` : row.history?.chapterTitle || 'Mục đang đọc'}
                         {row.position ? ` · Trang ${row.position.pageNumber}` : ' · Chưa lưu trang'}</p>
                       <progress max={100} value={progress} aria-label={`Tiến độ đọc ${title}`} />
                       {canRead && <ShelfLink path={resumePath} onNavigate={onNavigate} className="bookshelf-continue">Đọc tiếp</ShelfLink>}
