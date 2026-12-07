@@ -79,3 +79,25 @@ chính thức mới trong ledger cũ và không tự chứng minh đạt protoco
 lập nguyên bản. Sáu seed/work dùng chung giữa dev và test; pool top-20 và 12
 tình huống test không bao phủ mọi nhu cầu hay mọi tác phẩm liên quan. Nghiệm
 thu báo cáo C40 mới cần quyết định của nhóm trên các giới hạn này.
+## Xác minh kết quả trên snapshot P3
+
+Đã phát lại phần Recommendation trên snapshot `local-rag-scope10-rc1` (P3) bằng evaluator hiện có và bộ scenario/ranking của Vân trong bundle P2. Đây là replay offline đã thực hiện; không tính lại đánh giá chất lượng trong lần cập nhật tài liệu này.
+
+- SHA-256 manifest snapshot P3: `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba`.
+- SHA-256 bundle P2 `recommendation-306-bundle-20261207.zip`: `6c36d1d2aad8cd09879e734847411bb31d6480536c75b13892809b6b031b422d`.
+- Đối chiếu snapshot P3 với `search-evaluation/snapshot_lock.json`: **14/14 payload khớp SHA-256**, gồm manifest và toàn bộ payload được lock liệt kê.
+- **60/60 ranking** tái lập khớp thứ tự work ID với ranking của Vân.
+- **60/60 metric theo scenario** khớp P@5 và nDCG@5 với báo cáo thăm dò của Vân.
+
+| Tập | Phương pháp | P@5 | nDCG@5 |
+|---|---|---:|---:|
+| DEV (8 scenario) | E5/FAISS | 0,900000 | 0,789700 |
+| DEV (8 scenario) | TF-IDF | 0,850000 | 0,734102 |
+| DEV (8 scenario) | Same Genre | 0,650000 | 0,423289 |
+| TEST (12 scenario) | E5/FAISS | 0,916667 | 0,769123 |
+| TEST (12 scenario) | TF-IDF | 0,866667 | 0,765506 |
+| TEST (12 scenario) | Same Genre | 0,683333 | 0,433431 |
+
+**Phương pháp:** evaluator Recommendation hiện có nạp snapshot P3 được chỉ định, dùng đúng 20 scenario (8 DEV/12 TEST) của bundle; tạo ba ranking E5/FAISS, TF-IDF và Same Genre; rồi so thứ tự work ID và metric từng scenario với artifact của Vân. Kiểm SHA-256 của 14 payload chỉ xác nhận tính toàn vẹn theo snapshot lock Search, không phải bước đánh giá chất lượng.
+
+**Giới hạn:** 852 cặp nhãn gồm 802 nhãn đề xuất kế thừa chưa được xác nhận lại cho replay P3 và 50 nhãn bổ sung chưa có xác nhận người chấm độc lập cho lượt này. Conditional freeze trong bundle ghi `official_evaluator_freeze=false` và `official_metric_test_authorized=false`; do đó đây **chưa phải nghiệm thu chính thức** hay lượt test chính thức được cấp phép. Các scenario TEST đã được dùng trước đây; kết quả này **không phải một lượt TEST độc lập mới**. Kết luận chỉ xác minh phần Recommendation theo snapshot lock; không suy rộng sang chất lượng Reader/RAG. Không có cơ sở từ replay này để tuyên bố N01 đã đạt.
