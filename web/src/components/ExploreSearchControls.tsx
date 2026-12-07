@@ -9,7 +9,7 @@ export interface ExploreFilterSection {
   options: { value: string; label: string }[];
 }
 
-export function ExploreSearchControls({ state, sections, inputRef, loading, onQuery, onToggle, onSuggest, onFulltext }: {
+export function ExploreSearchControls({ state, sections, inputRef, loading, onQuery, onToggle, onSuggest }: {
   state: ExploreState;
   sections: ExploreFilterSection[];
   inputRef: RefObject<HTMLInputElement>;
@@ -17,14 +17,13 @@ export function ExploreSearchControls({ state, sections, inputRef, loading, onQu
   onQuery: (query: string, immediate?: boolean) => void;
   onToggle: (key: ExploreFilterKey, value: string) => void;
   onSuggest: (key: ExploreFilterKey, value: string) => void;
-  onFulltext: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const filterButton = useRef<HTMLButtonElement>(null);
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filterQuery, setFilterQuery] = useState('');
-  const selectedCount = state.authors.length + state.genres.length + state.topics.length + Number(state.fulltext);
+  const selectedCount = state.authors.length + state.genres.length + state.topics.length;
   const suggestions = useMemo(() => {
     const tokens = normalizeVietnamese(state.q).split(' ').filter(Boolean);
     return sections.map(section => ({ ...section, options: section.options.filter(option =>
@@ -108,9 +107,6 @@ export function ExploreSearchControls({ state, sections, inputRef, loading, onQu
       <div className="explore-filter-heading"><h2>Bộ lọc{selectedCount > 0 && <span>{selectedCount} đã chọn</span>}</h2>
         <button type="button" className="explore-icon-button" aria-label="Đóng bộ lọc" onClick={closeFilters}><X size={18} aria-hidden="true" /></button>
       </div>
-      <label className="explore-filter-option explore-filter-fulltext">
-        <input type="checkbox" checked={state.fulltext} onChange={onFulltext} /><span>Chỉ sách có toàn văn</span>
-      </label>
       <label className="sr-only" htmlFor="explore-filter-query">Tìm trong tùy chọn lọc</label>
       <input id="explore-filter-query" className="explore-filter-query" type="search" placeholder="Tìm tác giả, thể loại, danh mục…"
         autoComplete="off" value={filterQuery} onChange={event => setFilterQuery(event.target.value)} />

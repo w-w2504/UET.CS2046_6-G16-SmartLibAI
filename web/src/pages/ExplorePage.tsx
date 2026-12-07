@@ -274,8 +274,7 @@ export function ExplorePage({ onNavigate, search, preferencesRevision }: {
       {searchHost && createPortal(<ExploreSearchControls state={state} sections={filterSections} inputRef={input} loading={loading}
         onQuery={(q, immediate) => { change({ q, page: 1 }, true); if (immediate) setDebouncedQuery(q); }}
         onToggle={(key, value) => toggleFilter(key, value)}
-        onSuggest={(key, value) => toggleFilter(key, value, true)}
-        onFulltext={() => change({ fulltext: !stateRef.current.fulltext, page: 1 })} />, searchHost)}
+        onSuggest={(key, value) => toggleFilter(key, value, true)} />, searchHost)}
     </header>
     <section className="explore-results" aria-label="Danh mục sách" aria-busy={busy}>
       {!!debouncedQuery.trim() && weakMatch && !searchError && <p className="alert alert-warning" role="status">Kết quả có thể chưa sát nhu cầu.</p>}

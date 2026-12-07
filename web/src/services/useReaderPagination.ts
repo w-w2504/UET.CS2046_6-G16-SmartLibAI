@@ -19,8 +19,10 @@ export function useReaderPagination(chapterKey: string | undefined, fontSize: nu
     const measure = () => {
       if (!active) return;
       const desktop = window.matchMedia('(min-width: 900px)').matches;
-      const gap = parseFloat(getComputedStyle(article).columnGap) || 0;
-      const step = container.clientWidth + gap;
+      const style = getComputedStyle(article);
+      const gap = parseFloat(style.columnGap) || 0;
+      // A rounded width shifts the column boundary a little farther on every spread.
+      const step = parseFloat(style.width) + gap;
       const pages = desktop ? Math.max(1, Math.ceil((article.scrollWidth + gap - 2) / (step / 2))) : 1;
       const spreads = Math.ceil(pages / 2);
       setLayout({ step, spreads, pages, desktop, chapterKey });

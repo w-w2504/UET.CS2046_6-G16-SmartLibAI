@@ -1,5 +1,4 @@
 import type { DemoBookDetail, DemoBookSource, DemoCatalog } from './demoTypes';
-export type { DemoCatalog, DemoChapter } from './demoTypes';
 
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Bản ghi phải là object JSON.');

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, List, Moon, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, List, Moon, Sparkles, Sun } from 'lucide-react';
 import type { BookDetailResponse, BookSummary, ChapterDetail, ChapterSummary, Citation, Highlight } from '../types/api';
 import { recordReading } from '../services/libraryStorage';
 import { getReaderChapter, getReaderChapters } from '../services/readerClient';
@@ -222,13 +222,18 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || closing) return;
+      const target = event.target as HTMLElement;
       if (event.key === 'Escape') {
-        if (assistantOpen) { setAssistantOpen(false); assistantTrigger.current?.focus(); }
-        if (tocExpanded) { setTocExpanded(false); tocTrigger.current?.focus(); }
+        if (tocExpanded && (!assistantOpen || tocPanel.current?.contains(target) || tocTrigger.current?.contains(target))) {
+          setTocExpanded(false);
+          tocTrigger.current?.focus();
+        } else if (assistantOpen) {
+          setAssistantOpen(false);
+          assistantTrigger.current?.focus();
+        }
         return;
       }
-      const target = event.target as HTMLElement;
-      if (tocExpanded || assistantPanel.current?.contains(target) || target.isContentEditable || target.closest('input, textarea, select, button, a, [role="dialog"]')) return;
+      if (tocPanel.current?.contains(target) || assistantPanel.current?.contains(target) || target.isContentEditable || target.closest('input, textarea, select, button, a, [role="dialog"]')) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         turnPage(event.key === 'ArrowLeft' ? -1 : 1);
@@ -239,18 +244,20 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
   });
 
   useEffect(() => {
-    if (!tocExpanded) return;
+    if (!mobile || !tocExpanded) return;
     const dismiss = (event: PointerEvent) => {
-      if (!tocPanel.current?.contains(event.target as Node) && !tocTrigger.current?.contains(event.target as Node)) setTocExpanded(false);
+      const target = event.target;
+      if (!(target instanceof Element) || tocPanel.current?.contains(target) ||
+          tocTrigger.current?.contains(target) || target.closest('.reader-chapter-navigation')) return;
+      setTocExpanded(false);
     };
     document.addEventListener('pointerdown', dismiss);
     return () => document.removeEventListener('pointerdown', dismiss);
-  }, [tocExpanded]);
+  }, [mobile, tocExpanded]);
 
   useEffect(() => {
     if (!assistantOpen) return;
-    const panel = assistantPanel.current;
-    panel?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+    assistantPanel.current?.focus({ preventScroll: true });
   }, [assistantOpen]);
 
   const closeAssistant = () => { setAssistantOpen(false); assistantTrigger.current?.focus(); };
@@ -270,30 +277,34 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
     (position === chapters.length - 1 && (!pagination.desktop || pagination.spread === pagination.spreads - 1));
 
   const tocToggle = <button ref={tocTrigger} type="button" className="reader-tool reader-toc-toggle" aria-expanded={tocExpanded}
-    aria-label="Mục lục" aria-controls="reader-chapters" onClick={() => setTocExpanded(value => !value)}><List size={17} aria-hidden="true" /><span>Mục lục</span></button>;
+    aria-label="Mục lục" aria-controls="reader-chapters" onClick={() => {
+      if (mobile && !tocExpanded) setAssistantOpen(false);
+      setTocExpanded(value => !value);
+    }}><List size={17} aria-hidden="true" /><span>Mục lục</span></button>;
   const aiToggle = <button ref={assistantTrigger} type="button" className="reader-ai-toggle" aria-expanded={assistantOpen}
-    aria-controls="reader-assistant" onClick={() => { setTocExpanded(false); setAssistantOpen(value => !value); }}>
+    aria-controls="reader-assistant" onClick={() => {
+      if (mobile && !assistantOpen) setTocExpanded(false);
+      setAssistantOpen(value => !value);
+    }}>
     <Sparkles size={16} aria-hidden="true" /><span>Libby</span></button>;
   const toc = <aside ref={tocPanel} className="reader-toc-popover" aria-label="Mục lục sách" hidden={!tocExpanded}>
-    <div className="reader-toc-heading"><h2>Mục lục</h2><button type="button" className="reader-tool" aria-label="Đóng mục lục"
-      onClick={() => { setTocExpanded(false); tocTrigger.current?.focus(); }}><X size={18} /></button></div>
     <nav id="reader-chapters" aria-label="Danh sách chương">
       {chapters.map(item => <button type="button" key={item.chapter_id}
         className={`reader-chapter-link ${item.chapter_id === chapterId ? 'is-current' : ''}`}
         aria-current={item.chapter_id === chapterId ? 'page' : undefined}
-        onClick={() => { onNavigate(pathFor(item.chapter_id)); setTocExpanded(false); tocTrigger.current?.focus(); }}>
-        <span className="reader-chapter-number">Mục {item.order_no}</span><span>{item.title}</span></button>)}
+        onClick={() => onNavigate(pathFor(item.chapter_id))}>
+        {item.title}</button>)}
     </nav>
   </aside>;
   const chapterNavigation = <nav className="reader-chapter-navigation" aria-label="Chuyển chương">
     <button type="button" className="reader-tool" disabled={position <= 0 || tocLoading}
-      onClick={() => onNavigate(pathFor(chapters[position - 1].chapter_id))}><ArrowLeft size={16} aria-hidden="true" /> Mục trước</button>
+      onClick={() => onNavigate(pathFor(chapters[position - 1].chapter_id))}><ArrowLeft size={16} aria-hidden="true" /> Chương trước</button>
     <p className="reader-page-label" aria-live="polite">
-      {`Mục ${position >= 0 ? position + 1 : '—'}/${chapters.length || '—'}`}
+      {`Chương ${position >= 0 ? position + 1 : '—'}/${chapters.length || '—'}`}
       {pagination.desktop && visibleChapter && ` · Trang ${firstPage}${firstPage < pagination.pages ? `–${firstPage + 1}` : ''}/${pagination.pages}`}
     </p>
     <button type="button" className="reader-tool" disabled={position < 0 || position === chapters.length - 1 || tocLoading}
-      onClick={() => onNavigate(pathFor(chapters[position + 1].chapter_id))}>Mục sau <ArrowRight size={16} aria-hidden="true" /></button>
+      onClick={() => onNavigate(pathFor(chapters[position + 1].chapter_id))}>Chương sau <ArrowRight size={16} aria-hidden="true" /></button>
   </nav>;
 
   return (
@@ -310,9 +321,7 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
         <button type="button" className="reader-tool reader-back" disabled={closing} onClick={() => setClosing(true)}>
           <ArrowLeft size={18} aria-hidden="true" /><span>Quay lại sách</span>
         </button>
-        <div className="reader-book-context" title={`${title} · ${selected?.title || 'Đang mở sách'}`}>
-          <strong>{title}</strong><span>{selected?.title || 'Đang mở sách'}</span>
-        </div>
+        <strong className="reader-book-context" title={title}>{title}</strong>
         <div className="reader-toolbar" aria-label="Tùy chỉnh trình đọc">
           <div className="reader-font-controls" role="group" aria-label="Cỡ chữ">
             <button type="button" className="reader-tool" aria-label="Giảm cỡ chữ" disabled={fontSize <= 16}
@@ -335,10 +344,9 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
         Dữ liệu mẫu phát triển — chưa phải sách thật hoặc kết quả nghiệm thu API.
       </div>}
       <div className="reader-workspace">
+        {!mobile && <div className="reader-toc-rail">{tocToggle}{toc}</div>}
         <div className="reader-reading-area">
-          <motion.div className="reader-book-stage" layout="position"
-            transition={{ layout: { duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] } }}>
-            {!mobile && <>{tocToggle}{toc}</>}
+          <div className="reader-book-stage">
             <button type="button" className="reader-page-arrow reader-page-arrow-prev" aria-label="Trang trước" disabled={previousDisabled}
               onClick={() => turnPage(-1)}><ChevronLeft size={24} aria-hidden="true" /></button>
             <motion.section className="reader-hardcover" aria-label="Trang sách đang mở" aria-busy={chapterLoading || tocLoading}
@@ -366,7 +374,6 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
                     data-chapter-id={visibleChapter.chapter_id}
                     style={{ visibility: restoringPosition ? 'hidden' : undefined,
                       transform: pagination.desktop ? `translateX(-${pagination.spread * pagination.step}px)` : undefined }}>
-                    <p className="reader-chapter-eyebrow">Mục {position + 1}/{chapters.length}</p>
                     <h1 id="reader-heading">{selected?.title || 'Đọc sách'}</h1>
                     {visibleChapter.paragraphs.map(paragraph => <AnnotatedParagraph key={paragraph.paragraph_id}
                       paragraph={paragraph} annotations={journal.annotations}
@@ -391,7 +398,7 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
             </motion.section>
             <button type="button" className="reader-page-arrow reader-page-arrow-next" aria-label="Trang sau" disabled={nextDisabled}
               onClick={() => turnPage(1)}><ChevronRight size={24} aria-hidden="true" /></button>
-          </motion.div>
+          </div>
           {!mobile && chapterNavigation}
           {chunkId && qa.state.phase === 'result' && <button type="button" className="reader-tool reader-qa-return"
             onClick={() => setAssistantOpen(true)}>Quay lại câu trả lời</button>}
@@ -400,15 +407,15 @@ function ReaderSession({ bookId, chapterId, chunkId, snapshotId, fixture = false
           </span>
         </div>
         <AnimatePresence initial={false}>
-          {assistantOpen && <>
-            <motion.aside ref={assistantPanel} id="reader-assistant" className="reader-assistant" aria-labelledby="reader-assistant-title"
+          {assistantOpen && (
+            <motion.aside ref={assistantPanel} id="reader-assistant" className="reader-assistant" aria-label="Trợ lý Libby" tabIndex={-1}
               initial={{ x: reducedMotion ? 0 : 32, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
               exit={{ x: reducedMotion ? 0 : 16, opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}>
               <ReaderAssistantPanel qa={qa} turns={conversation} bookTitle={title} chapterTitle={selected?.title ?? ''} chapters={chapters}
                 availability={fixture ? 'fixture' : qaAvailability}
                 onRefresh={() => setQACheck(value => value + 1)} onCitation={openCitation} onClose={closeAssistant} />
             </motion.aside>
-          </>}
+          )}
         </AnimatePresence>
       </div>
       <ReaderAnnotationToolbar chapter={visibleChapter} article={pagination.text} viewport={pagination.viewport}

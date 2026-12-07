@@ -45,7 +45,6 @@
 .explore-filter-option:hover { background: #EFECE6; }
 .explore-filter-option input { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: #1C1917; }
 .explore-filter-option span { overflow-wrap: anywhere; }
-.explore-filter-fulltext { margin-bottom: 10px; }
 .explore-filter-query { display: block; width: 100%; min-width: 0; min-height: 44px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid var(--explore-border); border-radius: 6px; background: #FAF8F5; color: #1C1917; font-size: 12px; }
 .explore-filter-group { border-top: 1px solid var(--explore-border); }
 .explore-filter-group > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 0; color: #1C1917; font-size: 13px; font-weight: 500; cursor: pointer; }
