@@ -1,6 +1,6 @@
 # Triển khai SmartLibAI
 
-Snapshot Scope10 dùng để chạy local và đánh giá, có 306 ấn bản, 10 tác phẩm toàn văn và `rag_threshold=-1.0`. Chọn snapshot cho VM công khai theo phạm vi phát hành trong hồ sơ nguồn. [Hồ sơ Scope10](../data/reader/scope10/README.md) · [Phạm vi sử dụng toàn văn](../data/reader/scope10/NOTICE.md)
+Bản demo trên VM đang dùng `public-v2` với 306 ấn bản và 10 tác phẩm toàn văn. Khi triển khai từ checkout `main` hiện tại, dùng `public-rag-scope10-v1` với 300 ấn bản. Snapshot đánh giá `local-rag-scope10-rc1` có 306 ấn bản và `rag_threshold=-1.0`. Chọn gói theo phạm vi phát hành ghi trong hồ sơ nguồn. [Dữ liệu và gói bàn giao](../data/README.md) · [Hồ sơ Scope10](../data/reader/scope10/README.md)
 
 Caddy phục vụ React và ảnh bìa qua HTTPS, rồi chuyển `/api/v1` tới FastAPI. Backend dùng hybrid Search. Nó tạo BM25 trong bộ nhớ khi nạp snapshot và dùng lại vector cùng chỉ mục FAISS sách. Dùng ID snapshot mới khi thay dữ liệu.
 
@@ -8,7 +8,7 @@ Caddy phục vụ React và ảnh bìa qua HTTPS, rồi chuyển `/api/v1` tới
 
 - Để dựng lại `local-rag-scope10-rc1`, lấy bốn tệp Reader v4 đã duyệt từ archive nội bộ và chuẩn bị E5 đúng revision. Chọn snapshot theo phạm vi sử dụng ghi trong hồ sơ bàn giao. [Nguồn Reader v4 và lệnh dựng](../data/reader/scope10/README.md#nguồn-reader-v4-để-dựng-lại)
 - Chép nguyên thư mục snapshot, gồm `catalog.sqlite`, `manifest.json` và tất cả tệp được kê trong manifest. Nếu nhận gói nén, so SHA-256 với giá trị từ bên bàn giao trước khi giải nén.
-- Với bản Scope10 bàn giao, đối chiếu SHA-256 của manifest với `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba`. Với bản tự dựng, đối chiếu 14 tệp dữ liệu trong báo cáo rebuild. Mỗi lần cài đặt dùng nguyên thư mục snapshot đã xác minh.
+- Với snapshot đánh giá `local-rag-scope10-rc1`, đối chiếu SHA-256 của manifest với `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba`. Với bản public 300 ấn bản, đối chiếu SHA-256 của ZIP ở [README](../README.md#2-chuẩn-bị-snapshot-và-model) rồi chạy `validate`. Với bản tự dựng, đối chiếu 14 tệp dữ liệu trong báo cáo rebuild.
 - Đặt `MODEL_ROOT` trỏ tới thư mục chứa `hub/`. Cache chứa trọng số và tokenizer, được Git bỏ qua. Backend cần E5 để mã hóa truy vấn dù vector sách đã có trong snapshot. [Cấu hình encoder](../pipeline/ai_library/e5_encoder.py)
 
 Trên checkout mới của thành viên, từ thư mục gốc chạy lệnh sau một lần sau khi cài các phụ thuộc embedding trong `.venv`. Model sẽ nằm trong `models/hub/` của dự án.
@@ -78,7 +78,7 @@ curl.exe --cacert caddy-local-ca.crt https://localhost:54466/api/v1/health
 ## Deploy lên VM công khai
 
 1. Chuẩn bị VM Linux, Docker Engine và Compose. Trỏ bản ghi A của tên miền tới IP ngoài của VM. Cho Caddy nhận kết nối TCP 80 và 443. FastAPI dùng mạng nội bộ Compose. [Docker Engine trên Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [HTTPS tự động của Caddy](https://caddyserver.com/docs/automatic-https)
-2. Checkout commit phát hành trên `develop`. Từ gốc repo trên VM, tạo `.env` theo mẫu và điền `PUBLIC_HOSTNAME`, `PUBLIC_ORIGIN` (gồm `https://`) và `ACME_EMAIL`. Đặt `SMARTLIBAI_LOCAL_CORE=false`. Điền `GEMINI_API_KEY` khi bản phát hành có RAG và snapshot public có chỉ mục đoạn. [.env.example](../.env.example)
+2. Checkout commit phát hành đã kiểm thử với snapshot dự định dùng. Từ gốc repo trên VM, tạo `.env` theo mẫu và điền `PUBLIC_HOSTNAME`, `PUBLIC_ORIGIN` (gồm `https://`) và `ACME_EMAIL`. Đặt `SMARTLIBAI_LOCAL_CORE=false`. Điền `GEMINI_API_KEY` khi dùng Libby với snapshot có chỉ mục đoạn. [.env.example](../.env.example)
 3. Chép snapshot đủ điều kiện public và đã kiểm hash vào `data/snapshots/<id>/`. Chuẩn bị cache tại `models/hub/`. Compose mount cả hai vùng dữ liệu chỉ đọc cho API.
 
 ```sh
