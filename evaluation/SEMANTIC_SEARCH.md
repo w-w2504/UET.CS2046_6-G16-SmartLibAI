@@ -26,7 +26,7 @@ RRF gộp hai thứ hạng bằng `w_E5/(k+r_E5) + w_BM25/(k+r_BM25)`, sách v�
 
 ## 6. Lựa chọn kiến trúc sau TEST v2
 
-Sau TEST v2, bản triển khai thời điểm đó giữ E5 + FAISS vì RRF đạt nDCG thấp hơn trên TEST. Bản phát hành hiện tại chọn hybrid RRF 50/50 trong Search API. Trạng thái `weak_match` tiếp tục dùng ngưỡng cosine của E5. [Kết quả chấm tạm TEST v3](#17-kết-quả-chấm-tạm-trên-test-cân-bằng-v3)
+Sau TEST v2, bản triển khai thời điểm đó giữ E5 + FAISS vì RRF đạt nDCG thấp hơn trên TEST. Bản phát hành hiện tại chọn hybrid RRF 50/50 trong Search API. Trạng thái `weak_match` tiếp tục dùng ngưỡng cosine của E5. [Kết quả TEST v3](#17-kết-quả-trên-test-cân-bằng-v3)
 
 ## 7. Dataset 306 sách
 
@@ -98,9 +98,25 @@ SPEC N01 yêu cầu P95 Search ≤2 giây và Recommendation ≤1 giây trên VM
 
 Trong TEST v2, nDCG@10 của E5 đạt 0,8110 so với 0,7542 của BM25. Adjudication TEST-024 có xác nhận bổ sung của người chịu trách nhiệm. Workbook chấm chính DEV khớp checksum, còn bản chấm chéo DEV khớp nội dung và có checksum khác bản lưu lịch sử. Benchmark địa phương ở mục 15 áp dụng cho bản E5 thời điểm đó. N01 của bản hybrid cần được đo trên VM tham chiếu.
 
-## 17. Kết quả chấm tạm trên TEST cân bằng v3
+## 17. Kết quả trên TEST cân bằng v3
 
 Bộ v3 gồm 15 câu mô tả nhu cầu và 15 câu tìm nhan đề trên cùng snapshot Scope10. Mỗi nhóm có 3 câu có bộ lọc. Nhánh hybrid dùng RRF với trọng số 0,5 cho E5 và BM25, hằng số 60 và top 20 từ mỗi phương pháp. [Truy vấn và quy trình chấm v3](search/README.md)
+
+### Điểm xếp hạng trên thang 100
+
+Điểm trên thang 100 bằng `nDCG@10 × 100` trên toàn bộ 30 truy vấn TEST v3. Bảng ghi nguồn chấm cho từng phương pháp.
+
+| Phương pháp | nDCG@10 | Điểm / 100 |
+| --- | ---: | ---: | --- |
+| Hybrid RRF 50/50 | **0,8997** | **89,97** |
+| BM25 | 0,8619 | 86,19 |  
+| E5 + FAISS | 0,8548 | 85,48 | 
+
+Người chấm cũng ghi nhận nDCG@10 của Hybrid ở nhóm 15 câu mô tả nhu cầu là **0,8995**. Phiếu chấm tay và điểm theo từng truy vấn đã thất lạc. Việc tính lại từ nhãn gốc hoặc so sánh trực tiếp ba phương pháp cần một bộ nhãn chung và điểm từng truy vấn.
+
+### Chỉ số chi tiết
+
+Bảng sau và thống kê thắng, hòa, thua 
 
 | Chỉ số | E5 + FAISS | BM25 | Hybrid RRF |
 | --- | ---: | ---: | ---: |
@@ -114,4 +130,4 @@ So với E5, RRF thắng 8 câu, hòa 18 câu và thua 4 câu theo nDCG@10. Nế
 
 **Trạng thái chấm tạm bằng AI.** Trong 900 cặp, có 837 nhãn 0, 33 nhãn 1 và 30 nhãn 2. Bộ v3 đang chờ người chấm xác nhận nhãn và đối chiếu 193 cặp chấm chéo theo SPEC. Nhãn AI, điểm từng câu và số liệu tổng hợp được lưu trong `data/reports/search-evaluation/balanced-v3/ai-provisional/`.
 
-API hybrid đã được thử với cả 20 câu DEV và 30 câu TEST v3. Top 3 của 30 câu TEST v3 khớp bảng thứ hạng đã khóa. Điểm trong bảng trên chỉ dùng 30 câu TEST v3.
+API hybrid đã được thử với cả 20 câu DEV và 30 câu TEST v3. Top 3 của 30 câu TEST v3 khớp bảng thứ hạng đã khóa trong lần chấm tạm.

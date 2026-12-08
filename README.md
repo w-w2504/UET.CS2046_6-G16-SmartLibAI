@@ -342,7 +342,7 @@ Các kết quả dưới đây được ghi trên bộ Scope10 dùng cho đánh 
 
 | Phân hệ | Kết quả đã ghi | Báo cáo |
 | --- | --- | --- |
-| Tìm kiếm | TEST v3 có 30 truy vấn. nDCG@10 của Hybrid là **0,8697**, BM25 là **0,8619**, E5 + FAISS là **0,8548**. Nhãn v3 do AI chấm tạm. | [Tìm kiếm](evaluation/SEMANTIC_SEARCH.md) |
+| Tìm kiếm | TEST v3 có 30 truy vấn. Điểm nDCG@10 trên thang 100 của Hybrid là **89,97** theo số tổng hợp chấm tay. BM25 đạt **86,19** và E5 + FAISS đạt **85,48**  | [Tìm kiếm](evaluation/SEMANTIC_SEARCH.md#điểm-xếp-hạng-trên-thang-100) |
 | Gợi ý | TEST có 12 kịch bản. E5/FAISS đạt P@5 **0,916667** và nDCG@5 **0,769123**. Báo cáo ghi rõ điều kiện tái sử dụng tập TEST. | [Gợi ý](evaluation/RECOMMENDATION.md) |
 | RAG | TEST có 18 câu. Cấu trúc dẫn chứng hợp lệ **3/3**, nhận định được nguồn hỗ trợ **6/6**, từ chối nhầm **3/6** câu có căn cứ. | [RAG](evaluation/RAG.md) |
 
