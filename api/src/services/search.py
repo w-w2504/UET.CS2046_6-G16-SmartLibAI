@@ -347,8 +347,9 @@ def _validate_snapshot(directory, sid, classroom_demo, deadline):
         if classroom_demo and len(book_rows) != len(rows):
             raise ValueError("Snapshot demo không nhận index khác index sách")
         count = len(book_rows)
-        max_books = manifest["counts"]["book_count"] if local_core else 300
-        if not 1 <= count <= max_books or [row["row_id"] for row in book_rows] != list(range(count)):
+        max_books = 300 if classroom_demo else manifest["counts"]["book_count"]
+        if (type(max_books) is not int or not 1 <= count <= max_books
+                or [row["row_id"] for row in book_rows] != list(range(count))):
             raise ValueError("Sai row_id hoặc số vector")
         if len({row["object_id"] for row in book_rows}) != count:
             raise ValueError("Trùng book_id trong mapping")
