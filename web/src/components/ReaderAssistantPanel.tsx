@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, X } from 'lucide-react';
 import type { ChapterSummary, Citation, QAResponse } from '../types/api';
 import { QUESTION_LIMIT, type useReaderQA } from '../services/useReaderQA';
 import '../styles/reader-assistant.css';
@@ -139,13 +139,10 @@ export function ReaderAssistantPanel({ qa, turns, bookTitle, chapterTitle, chapt
 
   return <>
     <div className="reader-chat-header">
-      <div className="reader-assistant-heading">
-        <h2 id="reader-assistant-title"><Sparkles size={20} aria-hidden="true" /> Libby</h2>
-        <button type="button" className="reader-tool" onClick={onClose} aria-label="Đóng Libby"><X size={19} aria-hidden="true" /></button>
-      </div>
-      <p className="reader-chat-context" title={`Đang đọc cùng bạn: ${bookTitle}${chapterTitle ? ` · ${chapterTitle}` : ''}`}>
-        <span>Đang đọc cùng bạn: {bookTitle}</span>{chapterTitle && <span>· {chapterTitle}</span>}
+      <p className="reader-chat-context" title={`${bookTitle}${chapterTitle ? ` · ${chapterTitle}` : ''}`}>
+        {bookTitle}{chapterTitle && ` · ${chapterTitle}`}
       </p>
+      <button type="button" className="reader-tool reader-assistant-close" onClick={onClose} aria-label="Đóng Libby"><X size={19} aria-hidden="true" /></button>
     </div>
 
     <div ref={messages} className="reader-chat-messages" role="log" aria-label="Hội thoại đọc sách" aria-live="polite" aria-relevant="additions text"

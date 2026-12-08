@@ -21,7 +21,7 @@ def snapshot(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, 'CONTROL_ROOT', str(tmp_path/'control'))
     monkeypatch.setattr(settings, 'SMARTLIBAI_DEMO_SNAPSHOT', None)
     monkeypatch.setattr(settings, 'CLASSROOM_DEMO_SNAPSHOT', None)
-    monkeypatch.setattr(loader, '_CATALOG_VALIDATIONS', CatalogValidationCache())
+    monkeypatch.setattr(snapshot_service, 'catalog_validation', CatalogValidationCache())
     return directory
 
 
@@ -81,18 +81,27 @@ def test_same_book_other_snapshot_and_active_switch_do_not_mix(snapshot, tmp_pat
     assert 'A' in loader.load_recommendation_snapshot(snapshot.name).eligible_ids
 
 
-def test_default_catalog_callers_do_not_use_recommendation_proofs(snapshot, monkeypatch):
+def test_filtered_proof_does_not_bypass_catalog_source_checks(snapshot):
     loader.load_recommendation_snapshot()
+    with pytest.raises(CatalogError) as caught:
+        with snapshot_service.open_catalog():
+            pass
+    assert caught.value.status == 503
+
+
+def test_recommendation_reuses_strict_catalog_proof(snapshot, monkeypatch):
+    with sqlite3.connect(snapshot/'catalog.sqlite') as conn:
+        conn.execute("UPDATE sources SET rights_status='approved'")
+    refresh(snapshot)
     original = CatalogHandle.validate
     calls = []
     def validate(handle, **kwargs):
-        calls.append(kwargs)
+        calls.append(kwargs['filter_ai_sources'])
         return original(handle, **kwargs)
     monkeypatch.setattr(CatalogHandle, 'validate', validate)
-    for _ in range(2):
-        with snapshot_service.open_catalog(filter_ai_sources=True):
-            pass
-    assert len(calls) == 2
+    assert snapshot_service.is_catalog_ready()
+    assert 'Pending1' in loader.load_recommendation_snapshot().eligible_ids
+    assert calls == [False]
 
 
 def test_proof_keys_include_validation_scope_and_are_bounded(snapshot):
@@ -105,7 +114,8 @@ def test_proof_keys_include_validation_scope_and_are_bounded(snapshot):
     with pytest.raises(CatalogError):
         with open_catalog(snapshot, snapshot.name, validation_cache=cache):
             pass
-    cache.remember(('synthetic-new-version',))
+    with cache.validate_once(('synthetic-new-version',), monotonic() + 1):
+        pass
     assert len(cache._tokens) == 1
 
 
@@ -128,9 +138,9 @@ def test_failed_preflight_does_not_publish_validation_proof(snapshot):
         raise CatalogError(422, 'invalid_input', 'Invalid seed', 'seed_book_ids', 'recommend')
     with pytest.raises(CatalogError):
         loader.load_recommendation_snapshot(validate_catalog=reject)
-    assert not loader._CATALOG_VALIDATIONS._tokens
+    assert not snapshot_service.catalog_validation._tokens
     loader.load_recommendation_snapshot()
-    assert len(loader._CATALOG_VALIDATIONS._tokens) == 1
+    assert len(snapshot_service.catalog_validation._tokens) == 1
 
 
 def test_manifest_bytes_and_resolved_directory_are_part_of_proof(snapshot, tmp_path, monkeypatch):
@@ -148,7 +158,7 @@ def test_manifest_bytes_and_resolved_directory_are_part_of_proof(snapshot, tmp_p
     loader.load_recommendation_snapshot()
     copied = copytree(snapshot, tmp_path/'other'/snapshot.name)
     with open_catalog(copied, snapshot.name, filter_ai_sources=True,
-                      validation_cache=loader._CATALOG_VALIDATIONS):
+                      validation_cache=snapshot_service.catalog_validation):
         pass
     assert calls == [snapshot.name] * 3
 
@@ -182,4 +192,4 @@ def test_expiry_during_sql_validation_does_not_publish_proof(snapshot, monkeypat
     with pytest.raises(CatalogError) as caught:
         loader.load_recommendation_snapshot(deadline=clock[0] + 2)
     assert caught.value.status == 504
-    assert not loader._CATALOG_VALIDATIONS._tokens
+    assert not snapshot_service.catalog_validation._tokens

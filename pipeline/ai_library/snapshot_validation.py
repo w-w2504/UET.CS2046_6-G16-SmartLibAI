@@ -15,7 +15,7 @@ from ai_library.e5_encoder import embedding_config, validate_vectors
 from ai_library.snapshot_control import ID
 
 
-def validate_snapshot_directory(directory: Path, *, allow_local_core=True):
+def validate_snapshot_directory(directory: Path, *, allow_local_core=True, catalog_validation=None):
     # Editable CLI installs run from the repository; packaged Docker installs
     # expose /app/api on PYTHONPATH, alongside the shared pipeline package.
     try:
@@ -33,7 +33,8 @@ def validate_snapshot_directory(directory: Path, *, allow_local_core=True):
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("Không tìm thấy thư mục snapshot an toàn")
     before = (directory / "manifest.json").read_bytes()
-    with open_catalog(directory, directory.name, allow_local_core=allow_local_core) as handle:
+    with open_catalog(directory, directory.name, allow_local_core=allow_local_core,
+                      validation_cache=catalog_validation) as handle:
         manifest = handle.manifest
         files = {entry["path"]: entry for entry in manifest["files"]}
         fingerprints = {}

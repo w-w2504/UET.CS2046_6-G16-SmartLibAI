@@ -2,6 +2,8 @@
 
 import json
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Event
 from types import SimpleNamespace
 from uuid import UUID
 
@@ -285,6 +287,56 @@ def test_catalog_hash_failure(catalog):
     with path.open("ab") as output:
         output.write(b"changed-without-manifest")
     assert client.get("/api/v1/books").status_code == 503
+
+
+def test_public_catalog_reuses_validation_without_accepting_modified_bytes(catalog, monkeypatch):
+    client, fixture = catalog
+    monkeypatch.setattr(settings, "SMARTLIBAI_LOCAL_CORE", False)
+    checked = []
+    validate = service.CatalogHandle.validate
+
+    def record_validation(handle, **kwargs):
+        checked.append(handle.snapshot_id)
+        return validate(handle, **kwargs)
+
+    monkeypatch.setattr(service.CatalogHandle, "validate", record_validation)
+    assert client.get("/api/v1/books").status_code == 200
+    assert client.get(f"/api/v1/books/{BOOK_ID}/chapters").status_code == 200
+    assert snapshot_service.is_catalog_ready()
+    assert checked == [fixture["snapshot_id"]]
+
+    database = fixture["snapshot_dir"] / "catalog.sqlite"
+    data = database.read_bytes()
+    database.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    assert not snapshot_service.is_catalog_ready()
+    assert client.get("/api/v1/books").status_code == 503
+
+
+def test_simultaneous_first_catalog_reads_share_validation(catalog, monkeypatch):
+    _, fixture = catalog
+    snapshot = SnapshotService()
+    started, release = Event(), Event()
+    readers = Barrier(5)
+    checked = []
+    validate = service.CatalogHandle.validate
+
+    def record_validation(handle, **kwargs):
+        checked.append(handle.snapshot_id)
+        started.set()
+        assert release.wait(5)
+        return validate(handle, **kwargs)
+
+    def open_snapshot():
+        readers.wait(timeout=5)
+        return snapshot.is_catalog_ready()
+
+    monkeypatch.setattr(service.CatalogHandle, "validate", record_validation)
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        results = [pool.submit(open_snapshot) for _ in range(5)]
+        assert started.wait(5)
+        release.set()
+        assert all(result.result(timeout=5) for result in results)
+    assert checked == [fixture["snapshot_id"]]
 
 
 def test_slow_catalog_readiness_does_not_block_health(monkeypatch):

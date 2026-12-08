@@ -114,7 +114,7 @@ def run(base, output):
             const toc = box('.reader-toc-toggle'), previous = box('.reader-page-arrow-prev');
             const next = box('.reader-page-arrow-next'), footer = box('.reader-chapter-navigation');
             const label = box('.reader-page-label');
-            const title = box('.reader-book-context strong');
+            const title = box('.reader-book-context');
             return {ratio: book.width / innerWidth, gap: book.top - header.bottom,
                 bottom: footer.bottom, height: innerHeight, tocTop: toc.top - book.top,
                 tocAxis: toc.left + toc.width / 2 - previous.left - previous.width / 2,

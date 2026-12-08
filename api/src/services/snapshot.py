@@ -12,7 +12,7 @@ from src.services.catalog import CatalogError, CatalogValidationCache, ID_PATTER
 
 class SnapshotService:
     def __init__(self):
-        self._local_catalog_validation = CatalogValidationCache()
+        self.catalog_validation = CatalogValidationCache(capacity=None)
 
     def demo_snapshot_dir(self, snapshot_id: str | None) -> Path:
         configured = settings.demo_snapshot
@@ -55,14 +55,10 @@ class SnapshotService:
 
     @contextmanager
     def open_catalog(self, snapshot_id: str | None = None, *, allow_demo: bool = True,
-                     filter_ai_sources: bool = False, validation_cache=None, deadline=None):
+                     filter_ai_sources: bool = False, deadline=None):
         if snapshot_id is not None:
             check_id(snapshot_id, "snapshot_id")
-        options = {}
-        if validation_cache is not None:
-            options["validation_cache"] = validation_cache
-        if deadline is not None:
-            options["deadline"] = deadline
+        options = {"validation_cache": self.catalog_validation, "deadline": deadline}
         if allow_demo and settings.demo_snapshot is not None:
             directory = self.demo_snapshot_dir(snapshot_id)
             with open_catalog(directory, directory.name, classroom_demo=True, filter_ai_sources=filter_ai_sources,
@@ -74,7 +70,6 @@ class SnapshotService:
             raise CatalogError(503, "service_unavailable", "Danh mục chưa sẵn sàng")
         if settings.local_core_enabled:
             options["allow_local_core"] = True
-            options.setdefault("validation_cache", self._local_catalog_validation)
         try:
             with snapshot_lease(settings.control_path, sid):
                 directory = self.get_snapshot_dir(sid)
@@ -90,8 +85,9 @@ class SnapshotService:
 
     def is_catalog_ready(self) -> bool:
         try:
-            with self.open_catalog():
-                return True
+            with self.open_catalog() as handle:
+                handle.rows("SELECT book_id FROM books WHERE snapshot_id=? LIMIT 1", (handle.snapshot_id,))
+            return True
         except CatalogError:
             return False
 

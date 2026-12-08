@@ -18,7 +18,7 @@ from ai_library.book_index import BookIndex
 from ai_library.classroom_demo import LOCAL_CORE_KIND
 from ai_library.e5_encoder import embedding_config, validate_vectors
 from src.schemas.common import BookSummary
-from src.services.catalog import CatalogError, CatalogValidationCache
+from src.services.catalog import CatalogError
 from src.services.eligibility import eligible_book_ids
 from src.services.preference_source import BookMetadata
 from src.services.recommendation import RecommendationRanker
@@ -54,7 +54,6 @@ def _check_catalog_unchanged(directory, manifest, manifest_bytes):
 
 
 _LOAD_GATE = Lock()
-_CATALOG_VALIDATIONS = CatalogValidationCache()
 
 
 def load_recommendation_snapshot(snapshot_id=None, *, deadline=None, validate_catalog=None) -> RecommendationSnapshot:
@@ -85,8 +84,7 @@ def _load_recommendation_snapshot(snapshot_id=None, *, deadline=None, validate_c
     deadline = monotonic() + 10 if deadline is None else deadline
     try:
         # SnapshotService resolves active exactly once and owns connection lifetime.
-        with snapshot_service.open_catalog(snapshot_id, filter_ai_sources=True,
-                                          validation_cache=_CATALOG_VALIDATIONS, deadline=deadline) as handle:
+        with snapshot_service.open_catalog(snapshot_id, filter_ai_sources=True, deadline=deadline) as handle:
             handle.deadline = min(handle.deadline, deadline)
             sid = handle.snapshot_id
             check_deadline(deadline)

@@ -11,6 +11,7 @@ from ai_library.snapshot_control import (
 )
 from ai_library.snapshot_validation import validate_snapshot_directory
 from src.config import settings
+from src.services.snapshot import snapshot_service
 
 logger = logging.getLogger("smartlib.activation")
 
@@ -39,7 +40,10 @@ def process_activation_request():
                 if record.get("state") not in {"validated", "active", "retired"}:
                     raise ValueError("Snapshot chưa được validate")
                 deadline = monotonic() + 60
-                proof = validate_snapshot_directory(directory, allow_local_core=settings.local_core_enabled)
+                proof = validate_snapshot_directory(
+                    directory, allow_local_core=settings.local_core_enabled,
+                    catalog_validation=snapshot_service.catalog_validation,
+                )
                 if proof["manifest_sha256"] != request.get("manifest_sha256") or proof["manifest_sha256"] != record.get("manifest_sha256"):
                     raise ValueError("Snapshot đã thay đổi sau validate")
                 if proof["manifest"]["counts"]["vector_count"].get("books", 0):

@@ -99,16 +99,19 @@ def test_tokenizer_is_required_and_must_supply_offsets():
 
 
 def test_local_loader_locks_revision_and_never_downloads(monkeypatch):
+    revision = "fd1525a9fd15316a2d503bf26ab031a61d056e98"
+    snapshot_dir = f"fixture-cache/models--intfloat--multilingual-e5-small/snapshots/{revision}"
+    resolve_snapshot = Mock(return_value=snapshot_dir)
     factory = Mock(return_value=FixtureTokenizer())
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(snapshot_download=resolve_snapshot))
     monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(
         AutoTokenizer=SimpleNamespace(from_pretrained=factory),
     ))
     tokenizer = TextTokenizerHelper.from_pretrained(cache_dir="fixture-cache")
-    assert factory.call_args.args == ("intfloat/multilingual-e5-small",)
-    assert factory.call_args.kwargs == dict(
-        revision="fd1525a9fd15316a2d503bf26ab031a61d056e98",
-        cache_dir="fixture-cache", use_fast=True, local_files_only=True,
+    resolve_snapshot.assert_called_once_with(
+        "intfloat/multilingual-e5-small", revision=revision, cache_dir="fixture-cache", local_files_only=True,
     )
+    factory.assert_called_once_with(snapshot_dir, use_fast=True, local_files_only=True)
     assert tokenizer.count_tokens("Nội dung") > 0
 
 
@@ -256,6 +259,24 @@ def test_validator_rejects_overlap_of_long_sentence_fragments(helper):
     with pytest.raises(ValueError, match="hoàn chỉnh"):
         validate_chapter_chunks("B", "H", text, paragraphs, chunks, helper,
                                 max_content_tokens=5, max_overlap_tokens=2)
+
+
+def test_validator_rejects_overlap_before_previous_chunk(helper):
+    text, paragraphs = source("Alpha.", "Beta.", "Gamma.")
+    chunks = []
+    for first, last in [(1, 1), (2, 2), (1, 3)]:
+        start = paragraphs[first - 1]["char_start"]
+        end = paragraphs[last - 1]["char_end"]
+        value = text[start:end]
+        chunks.append(dict(
+            chunk_id=generate_chunk_id("B", "H", start, end, value),
+            book_id="B", chapter_id="H", paragraph_start=first, paragraph_end=last,
+            char_start=start, char_end=end, text=value,
+            token_count=helper.count_tokens(value), content_hash=compute_sha256(value),
+        ))
+
+    with pytest.raises(ValueError, match="hậu tố của chunk liền trước"):
+        validate_chapter_chunks("B", "H", text, paragraphs, chunks, helper)
 
 
 def test_bad_offset_mapping_cannot_escape_source():

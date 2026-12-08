@@ -36,7 +36,7 @@ npm --prefix web ci
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Đặt snapshot Scope10 do nhóm bàn giao vào `data/snapshots/local-rag-scope10-rc1/`. Chuẩn bị cache E5 đúng revision trong `models/hub/`. Model cache và snapshot runtime được bàn giao hoặc tạo riêng ngoài Git. [Kiểm tra checksum và dựng lại Scope10](data/reader/scope10/README.md#nguồn-reader-v4-để-dựng-lại) · [Chuẩn bị cache E5](documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5)
+Đặt bản phát hành Scope10 gồm 300 sách và 10 tác phẩm toàn văn vào `data/snapshots/public-rag-scope10-v1/`. Chuẩn bị cache E5 đúng revision trong `models/hub/`. Model cache và snapshot runtime được bàn giao hoặc tạo riêng ngoài Git. [Kiểm tra checksum và dựng lại Scope10](data/reader/scope10/README.md#nguồn-reader-v4-để-dựng-lại) · [Chuẩn bị cache E5](documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5)
 
 ### Cấu hình Libby (RAG với Gemini)
 
@@ -44,7 +44,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 ```dotenv
 PUBLIC_ORIGIN=http://localhost:3000
-SMARTLIBAI_LOCAL_CORE=true
+SMARTLIBAI_LOCAL_CORE=false
 SNAPSHOT_ROOT=./data/snapshots
 CONTROL_ROOT=./data/control/native-local
 MODEL_ROOT=./models
@@ -74,8 +74,8 @@ Trong terminal thứ ba, đặt đường dẫn cho CLI, xác minh và kích ho�
 $env:PYTHONPATH = "api;pipeline"
 $env:SNAPSHOT_ROOT = "$PWD\data\snapshots"
 $env:CONTROL_ROOT = "$PWD\data\control\native-local"
-.\.venv\Scripts\python.exe -m ai_library.cli validate --snapshot local-rag-scope10-rc1
-.\.venv\Scripts\python.exe -m ai_library.cli activate --snapshot local-rag-scope10-rc1
+.\.venv\Scripts\python.exe -m ai_library.cli validate --snapshot public-rag-scope10-v1
+.\.venv\Scripts\python.exe -m ai_library.cli activate --snapshot public-rag-scope10-v1
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/health |
   Select-Object snapshot_id, catalog_ready, search_ready, recommend_ready, rag_ready
 ```

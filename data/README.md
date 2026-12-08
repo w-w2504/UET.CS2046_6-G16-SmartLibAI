@@ -1,19 +1,22 @@
 # Dữ liệu SmartLibAI
 
-**Bản hiện hành:** Scope10 có 306 sách trong catalog và 306 vector sách, 10 tác phẩm toàn văn, 94 mục đọc và 1.385 vector đoạn trong 10 chỉ mục RAG. Snapshot đánh giá `local-rag-scope10-rc1` có manifest SHA-256 `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba`. Snapshot runtime và model cache không được commit; cần kiểm quyền phân phối trước khi bàn giao dữ liệu toàn văn.
+**Bản phục vụ:** `public-rag-scope10-v1` có 300 sách, 10 tác phẩm toàn văn, 94 mục đọc và 1.385 vector đoạn trong 10 chỉ mục RAG. Local và VM dùng bản này. Bộ Scope10 trước khi đóng gói công khai có 306 sách và dùng cho đánh giá, dựng lại dữ liệu. Các gói snapshot và model cache được bàn giao riêng ngoài Git.
 
 ## Tìm đúng dữ liệu
 
 | Thư mục | Vai trò |
 |---|---|
 | `raw/` | Catalog 306 sách và batch mẫu dùng cho kiểm thử |
-| `snapshots/local-rag-scope10-rc1/` | Snapshot runtime cuối, chỉ ở máy vận hành và Git ignore |
+| `snapshots/public-rag-scope10-v1/` | Snapshot phục vụ trên local và VM |
+| `snapshots/local-rag-scope10-rc1/` | Bộ Scope10 306 sách dùng khi đối chiếu đánh giá hoặc dựng lại bản công khai |
 | `reader/scope10/` | Checksum, provenance, giới hạn quyền và [hướng dẫn rebuild chính](reader/scope10/README.md) |
 | [`../evaluation/`](../evaluation/RAG.md) | Ba báo cáo cuối; protocol và artifact chi tiết nằm trong archive nội bộ được dẫn tại báo cáo |
 | `reports/` | Đích ghi report khi chạy công cụ local; output được Git ignore |
 | `control/` | Trạng thái kích hoạt runtime, bỏ qua trong Git |
 
 Mỗi snapshot có manifest riêng, không trộn file giữa các ID. Các gói demo và input lịch sử nằm trong archive nội bộ được dẫn từ ba báo cáo cuối.
+
+Dùng `python -m ai_library.public_snapshot --help` để đóng gói bản công khai từ bộ Scope10 306 sách và hồ sơ duyệt khớp với manifest nguồn. Lệnh giữ 10 tác phẩm toàn văn và xuất 300 sách cùng các chỉ mục.
 
 ## Rebuild từ clean checkout
 

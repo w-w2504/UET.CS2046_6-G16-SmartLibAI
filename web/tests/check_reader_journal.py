@@ -167,5 +167,5 @@ def run(base, output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(); parser.add_argument('--base-url', default='http://127.0.0.1:3102')
-    parser.add_argument('--output-dir', type=Path, default=Path('reader-journal-evidence'))
+    parser.add_argument('--output-dir', type=Path, default=Path('data/reports/reader-journal'))
     args = parser.parse_args(); run(args.base_url, args.output_dir)

@@ -49,7 +49,7 @@ Dùng Docker Desktop ở chế độ Linux containers. Đặt cache đúng nơi 
 Compose overlay này dùng để thử Catalog, Search, Gợi ý và Reader trên HTTPS localhost. Muốn thử Libby có Gemini trên Windows, dùng cấu hình API trong [README gốc](../README.md#cấu-hình-libby-rag-với-gemini).
 
 ```powershell
-$snapshotId = 'local-core-v2'
+$snapshotId = 'public-rag-scope10-v1'
 $snapshotPath = (Resolve-Path "data/snapshots/$snapshotId" -ErrorAction Stop).Path
 $env:SMARTLIBAI_CORE_MODELS = (Resolve-Path 'models' -ErrorAction Stop).Path
 $env:SMARTLIBAI_CORE_SNAPSHOT_VOLUME = 'smartlib-core-local-snapshot'
@@ -94,7 +94,7 @@ sudo docker run --rm --entrypoint python \
 4. Kiểm định snapshot, khởi động dịch vụ rồi kích hoạt. Đặt giá trị `snapshot` đúng theo bản đã nạp. Dừng nếu một lệnh báo lỗi.
 
 ```sh
-snapshot=public-v1
+snapshot=public-rag-scope10-v1
 sudo docker compose run --rm --no-deps pipeline validate --snapshot "$snapshot"
 sudo docker compose up -d --no-build caddy
 sudo docker compose run --rm --no-deps pipeline activate --snapshot "$snapshot"
@@ -105,10 +105,11 @@ sudo docker compose ps -a
 
 ## Cập nhật và khôi phục
 
-Trên VM đang chạy từ nhánh `develop`, cập nhật mã và build lại các image. Dừng ở lệnh đầu tiên báo lỗi.
+Khi có commit mới trên `main`, GitHub Actions chạy các kiểm tra `contract` và `c25-icu` trước khi gọi `smartlib-deploy` trên VM. Theo dõi job `deploy-production` trong [workflow của repository](../.github/workflows/contracts.yml).
+
+Khi cần cập nhật thủ công, chọn đúng commit đã kiểm thử trên VM, rồi build lại các image. Dừng ở lệnh đầu tiên báo lỗi.
 
 ```sh
-git pull --ff-only origin develop
 sudo docker compose config --quiet
 sudo docker compose --profile tools build api web pipeline
 sudo docker compose up -d --no-build caddy
