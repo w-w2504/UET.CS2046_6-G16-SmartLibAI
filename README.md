@@ -17,7 +17,7 @@ Video demo trên YouTube sẽ được bổ sung.
 
 ## Chạy local trên Windows
 
-Chạy các lệnh trong PowerShell tại thư mục gốc repo. Dùng Python 3.13 theo CI và Node.js 22 theo cấu hình build web. Các lệnh dưới đây dùng snapshot 300 ấn bản tương thích với nhánh `main`.
+Chạy các lệnh trong PowerShell tại thư mục gốc repo. Dùng Python 3.13 theo CI và Node.js 22 theo cấu hình build web. Dùng bản backend đã hỗ trợ `public-v2` với 306 ấn bản. Nếu checkout vẫn giới hạn snapshot public ở 300 vector, cần cập nhật bộ nạp Search và Gợi ý trước khi kích hoạt.
 
 ### 1. Cài phụ thuộc
 
@@ -32,13 +32,13 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 ### 2. Chuẩn bị snapshot và model
 
-Nhận `smartlibai-public-rag-scope10-v1.zip` từ gói bàn giao của nhóm. Kiểm SHA-256 của ZIP, rồi chép thư mục `public-rag-scope10-v1/` vào `data/snapshots/`. Sau khi chép, tệp manifest nằm tại `data/snapshots/public-rag-scope10-v1/manifest.json`.
+Nhận `public-v2.zip` từ gói bàn giao của nhóm. Kiểm SHA-256 của ZIP, rồi chép thư mục `public-v2/` vào `data/snapshots/`. Sau khi chép, tệp manifest nằm tại `data/snapshots/public-v2/manifest.json`.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\smartlibai-public-rag-scope10-v1.zip
+Get-FileHash -Algorithm SHA256 .\public-v2.zip
 ```
 
-SHA-256 của gói `smartlibai-public-rag-scope10-v1.zip` là `1bd2819734c954237608364537ba5100818c9054b95dc0f404f9e9d9304f80cf`. Tải đúng revision của E5 vào `models/hub/` theo [hướng dẫn chuẩn bị dữ liệu và E5](documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5).
+SHA-256 của gói `public-v2.zip` là `1f1346f36f9ee99d38211787f91c5d4e2b8fa07cf3f0f622d54599763741734a`. Tải đúng revision của E5 vào `models/hub/` theo [hướng dẫn chuẩn bị dữ liệu và E5](documents/DEPLOY.md#chuẩn-bị-snapshot-và-e5).
 
 ### Cấu hình Libby (RAG với Gemini)
 
@@ -73,13 +73,13 @@ Khi API đã lắng nghe, dùng terminal thứ ba để kiểm định và kích
 $env:PYTHONPATH = "api;pipeline"
 $env:SNAPSHOT_ROOT = "$PWD\data\snapshots"
 $env:CONTROL_ROOT = "$PWD\data\control\native-local"
-.\.venv\Scripts\python.exe -X utf8 -m ai_library.cli validate --snapshot public-rag-scope10-v1
-.\.venv\Scripts\python.exe -X utf8 -m ai_library.cli activate --snapshot public-rag-scope10-v1
+.\.venv\Scripts\python.exe -X utf8 -m ai_library.cli validate --snapshot public-v2
+.\.venv\Scripts\python.exe -X utf8 -m ai_library.cli activate --snapshot public-v2
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/health |
   Select-Object snapshot_id, catalog_ready, search_ready, recommend_ready, rag_ready
 ```
 
-Mở [SmartLibAI trên localhost](http://localhost:3000/). Kết quả mong đợi là `snapshot_id` bằng `public-rag-scope10-v1` và ba cờ Catalog, Search, Gợi ý bằng `True`. Kiểm `rag_ready` trước khi thử hỏi Libby. Xem [triển khai Docker, VM và rollback](documents/DEPLOY.md) để vận hành ngoài luồng chạy nhanh này.
+Mở [SmartLibAI trên localhost](http://localhost:3000/). Kết quả mong đợi là `snapshot_id` bằng `public-v2` và ba cờ Catalog, Search, Gợi ý bằng `True`. Kiểm `rag_ready` trước khi thử hỏi Libby. Xem [triển khai Docker, VM và rollback](documents/DEPLOY.md) để vận hành ngoài luồng chạy nhanh này.
 
 ## Kiến trúc và cấu trúc repo
 

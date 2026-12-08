@@ -1,6 +1,6 @@
 # Triển khai SmartLibAI
 
-Bản demo trên VM đang dùng `public-v2` với 306 ấn bản và 10 tác phẩm toàn văn. Khi triển khai từ checkout `main` hiện tại, dùng `public-rag-scope10-v1` với 300 ấn bản. Snapshot đánh giá `local-rag-scope10-rc1` có 306 ấn bản và `rag_threshold=-1.0`. Chọn gói theo phạm vi phát hành ghi trong hồ sơ nguồn. [Dữ liệu và gói bàn giao](../data/README.md) · [Hồ sơ Scope10](../data/reader/scope10/README.md)
+VM phục vụ `public-v2`, gồm 306 ấn bản và 10 tác phẩm có toàn văn. Khi triển khai lại, dùng bản backend đã hỗ trợ snapshot public 306 ấn bản. Snapshot đánh giá `local-rag-scope10-rc1` có cùng quy mô và `rag_threshold=-1.0`. Chọn gói theo phạm vi phát hành ghi trong hồ sơ nguồn. [Dữ liệu và gói bàn giao](../data/README.md) · [Hồ sơ Scope10](../data/reader/scope10/README.md)
 
 Caddy phục vụ React và ảnh bìa qua HTTPS, rồi chuyển `/api/v1` tới FastAPI. Backend dùng hybrid Search. Nó tạo BM25 trong bộ nhớ khi nạp snapshot và dùng lại vector cùng chỉ mục FAISS sách. Dùng ID snapshot mới khi thay dữ liệu.
 
@@ -8,7 +8,7 @@ Caddy phục vụ React và ảnh bìa qua HTTPS, rồi chuyển `/api/v1` tới
 
 - Để dựng lại `local-rag-scope10-rc1`, lấy bốn tệp Reader v4 đã duyệt từ archive nội bộ và chuẩn bị E5 đúng revision. Chọn snapshot theo phạm vi sử dụng ghi trong hồ sơ bàn giao. [Nguồn Reader v4 và lệnh dựng](../data/reader/scope10/README.md#nguồn-reader-v4-để-dựng-lại)
 - Chép nguyên thư mục snapshot, gồm `catalog.sqlite`, `manifest.json` và tất cả tệp được kê trong manifest. Nếu nhận gói nén, so SHA-256 với giá trị từ bên bàn giao trước khi giải nén.
-- Với snapshot đánh giá `local-rag-scope10-rc1`, đối chiếu SHA-256 của manifest với `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba`. Với bản public 300 ấn bản, đối chiếu SHA-256 của ZIP ở [README](../README.md#2-chuẩn-bị-snapshot-và-model) rồi chạy `validate`. Với bản tự dựng, đối chiếu 14 tệp dữ liệu trong báo cáo rebuild.
+- Với bản đánh giá `local-rag-scope10-rc1`, đối chiếu SHA-256 của manifest với `28388dc76381eb60c1c41ec7c6b1adc95df7bdf8e6127418982b31fdeb82c4ba`. Với `public-v2`, đối chiếu SHA-256 của ZIP ở [README](../README.md#2-chuẩn-bị-snapshot-và-model), rồi chạy `validate` để kiểm các tệp trong snapshot. Với bản tự dựng, đối chiếu 14 tệp dữ liệu trong báo cáo rebuild.
 - Đặt `MODEL_ROOT` trỏ tới thư mục chứa `hub/`. Cache chứa trọng số và tokenizer, được Git bỏ qua. Backend cần E5 để mã hóa truy vấn dù vector sách đã có trong snapshot. [Cấu hình encoder](../pipeline/ai_library/e5_encoder.py)
 
 Trên checkout mới của thành viên, từ thư mục gốc chạy lệnh sau một lần sau khi cài các phụ thuộc embedding trong `.venv`. Model sẽ nằm trong `models/hub/` của dự án.
@@ -49,7 +49,7 @@ Dùng Docker Desktop ở chế độ Linux containers. Đặt cache đúng nơi 
 Compose overlay này dùng để thử Catalog, Search, Gợi ý và Reader trên HTTPS localhost. Muốn thử Libby có Gemini trên Windows, dùng cấu hình API trong [README gốc](../README.md#cấu-hình-libby-rag-với-gemini).
 
 ```powershell
-$snapshotId = 'public-rag-scope10-v1'
+$snapshotId = 'public-v2'
 $snapshotPath = (Resolve-Path "data/snapshots/$snapshotId" -ErrorAction Stop).Path
 $env:SMARTLIBAI_CORE_MODELS = (Resolve-Path 'models' -ErrorAction Stop).Path
 $env:SMARTLIBAI_CORE_SNAPSHOT_VOLUME = 'smartlib-core-local-snapshot'
@@ -94,7 +94,7 @@ sudo docker run --rm --entrypoint python \
 4. Kiểm định snapshot, khởi động dịch vụ rồi kích hoạt. Đặt giá trị `snapshot` đúng theo bản đã nạp. Dừng nếu một lệnh báo lỗi.
 
 ```sh
-snapshot=public-rag-scope10-v1
+snapshot=public-v2
 sudo docker compose run --rm --no-deps pipeline validate --snapshot "$snapshot"
 sudo docker compose up -d --no-build caddy
 sudo docker compose run --rm --no-deps pipeline activate --snapshot "$snapshot"
