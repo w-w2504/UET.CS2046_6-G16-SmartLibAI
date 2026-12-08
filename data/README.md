@@ -1,13 +1,13 @@
 # Dữ liệu SmartLibAI
 
-**Bản phục vụ:** `public-rag-scope10-v1` có 300 sách, 10 tác phẩm toàn văn, 94 mục đọc và 1.385 vector đoạn trong 10 chỉ mục RAG. Local và VM dùng bản này. Bộ Scope10 trước khi đóng gói công khai có 306 sách và dùng cho đánh giá, dựng lại dữ liệu. Các gói snapshot và model cache được bàn giao riêng ngoài Git.
+**Bản phục vụ:** `public-v2` có 306 ấn bản, 10 tác phẩm toàn văn, 94 mục đọc và 1.385 vector đoạn trong 10 chỉ mục RAG. Gói snapshot và model cache được bàn giao riêng ngoài Git. [Kiểm SHA-256 và chạy local](../README.md#chạy-local-trên-windows)
 
 ## Tìm đúng dữ liệu
 
 | Thư mục | Vai trò |
 |---|---|
 | `raw/` | Catalog 306 sách và batch mẫu dùng cho kiểm thử |
-| `snapshots/public-rag-scope10-v1/` | Snapshot phục vụ trên local và VM |
+| `snapshots/public-v2/` | Snapshot 306 ấn bản của bản demo đang chạy |
 | `snapshots/local-rag-scope10-rc1/` | Bộ Scope10 306 sách dùng khi đối chiếu đánh giá hoặc dựng lại bản công khai |
 | `reader/scope10/` | Checksum, provenance, giới hạn quyền và [hướng dẫn rebuild chính](reader/scope10/README.md) |
 | [`../evaluation/`](../evaluation/RAG.md) | Ba báo cáo cuối; protocol và artifact chi tiết nằm trong archive nội bộ được dẫn tại báo cáo |
@@ -15,8 +15,6 @@
 | `control/` | Trạng thái kích hoạt runtime, bỏ qua trong Git |
 
 Mỗi snapshot có manifest riêng, không trộn file giữa các ID. Các gói demo và input lịch sử nằm trong archive nội bộ được dẫn từ ba báo cáo cuối.
-
-Dùng `python -m ai_library.public_snapshot --help` để đóng gói bản công khai từ bộ Scope10 306 sách và hồ sơ duyệt khớp với manifest nguồn. Lệnh giữ 10 tác phẩm toàn văn và xuất 300 sách cùng các chỉ mục.
 
 ## Rebuild từ clean checkout
 

@@ -32,7 +32,7 @@ Cả ba phương pháp dùng cùng snapshot, bộ lọc và đơn vị `book_id`
 
 Mỗi người chấm nhận tệp annotation tương ứng. Trong tệp này, thứ tự sách đã được xáo và các cột phương pháp, thứ hạng, sách tham chiếu được ẩn. Chấm **2** khi đáp ứng trực tiếp, **1** khi đáp ứng một phần, **0** khi không đáp ứng. Với câu nhan đề, đánh giá theo đầu sách người đọc muốn tìm. Sau khi xử lý bất đồng, báo nDCG@10 và P@5 cho từng nhóm và toàn bộ 30 câu. Báo thêm Hit@1 cho nhóm nhan đề để thấy bao nhiêu lần sách cần tìm đứng đầu.
 
-Bộ v3 có kết quả chấm tạm bằng AI trong [báo cáo Semantic Search](../SEMANTIC_SEARCH.md#17-kết-quả-chấm-tạm-trên-test-cân-bằng-v3). Hai tệp annotation dành cho người chấm vẫn để trống. Các trọng số được chọn trên DEV và khóa trước khi tính điểm TEST v3.
+[Báo cáo Semantic Search](../SEMANTIC_SEARCH.md#17-kết-quả-trên-test-cân-bằng-v3) lưu số tổng hợp chấm tay của Hybrid và bảng chi tiết từ lần AI chấm tạm. Phiếu chấm tay đã thất lạc. Hai tệp annotation trong quy trình chấm dùng để ghi nhãn và đối chiếu giữa người chấm. Các trọng số được chọn trên DEV và khóa trước khi tính điểm TEST v3.
 
 ## Chọn thuật toán trong backend
 
